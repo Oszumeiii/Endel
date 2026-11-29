@@ -69,7 +69,7 @@ void main() {
     expect(find.text('FOCUS'), findsOneWidget);
     expect(find.text('SLEEP'), findsOneWidget);
     expect(find.text('ACTIVITY'), findsOneWidget);
-    expect(find.text('MOVE'), findsOneWidget);
+    expect(find.text('MOVE'), findsNothing);
     expect(find.text('ADHD'), findsOneWidget);
 
     await tester.tap(find.text('FOCUS'));

@@ -6,7 +6,7 @@ abstract class SoundscapeRepository {
   /// Lấy toàn bộ danh sách soundscape
   List<SoundscapeItem> getAllSoundscapes();
 
-  /// Lọc soundscape theo danh mục (Relax, Focus, Sleep, Move)
+  /// Lọc soundscape theo danh mục.
   List<SoundscapeItem> getByCategory(SoundscapeCategory category);
 
   /// Lấy soundscape theo id

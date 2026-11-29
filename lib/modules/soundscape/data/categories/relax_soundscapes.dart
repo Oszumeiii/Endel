@@ -76,4 +76,20 @@ const List<SoundscapeItem> relaxSoundscapes = [
     audioFile: 'song_2.mp3',
     tags: ['harmony', 'balance', 'zen'],
   ),
+  SoundscapeItem(
+    id: 'relax_billion',
+    title: 'Billion',
+    subtitle: 'Uplifting rhythmic drive for everyday commutes',
+    category: SoundscapeCategory.relax,
+    audioFile: 'billion.mp3',
+    tags: ['commute', 'drive', 'uptempo'],
+  ),
+  SoundscapeItem(
+    id: 'relax_fakie_dakie',
+    title: 'Fakie Dakie',
+    subtitle: 'Playful cadence keeping steps light and energized',
+    category: SoundscapeCategory.relax,
+    audioFile: 'fakie_dakie.mp3',
+    tags: ['cadence', 'steps', 'light'],
+  ),
 ];

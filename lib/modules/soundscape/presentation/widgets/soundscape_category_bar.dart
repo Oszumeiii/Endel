@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/enums/soundscape_category.dart';
 
-/// Thanh chuyển đổi các chế độ âm thanh (Relax, Focus, Sleep, Activity, Move, ADHD)
+/// Thanh chuyển đổi các chế độ âm thanh.
 /// Thiết kế thanh trượt ngang mượt mà, hỗ trợ thêm bao nhiêu danh mục tùy thích
 /// mà không bao giờ bị tràn pixel (overflow) hay co thắt giao diện.
 class SoundscapeCategoryBar extends StatelessWidget {

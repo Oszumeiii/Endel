@@ -35,7 +35,7 @@ enum SoundscapeCategory {
     circadianPhase: 'COGNITIVE PEAK',
     description: 'Boosts productivity by helping you concentrate for longer',
     defaultTheme: VisualThemeConfig(
-      waveStyle: WaveStyle.constellation,
+      waveStyle: WaveStyle.pulse,
       primaryColor: Color(0xFFE3F2FD),
       accentColor: Color(0xFF6488B4),
       waveSpeed: 1.2,
@@ -70,21 +70,6 @@ enum SoundscapeCategory {
       accentColor: Color(0xFF607D8B),
       waveSpeed: 1.4,
       layerCount: 4,
-      deformationIntensity: 1.2,
-    ),
-  ),
-  move(
-    id: 'move',
-    label: 'Move',
-    bpmLabel: '140 BPM',
-    circadianPhase: 'PHYSICAL CADENCE',
-    description: 'Adaptive tempo pulses for walking, sports and commute',
-    defaultTheme: VisualThemeConfig(
-      waveStyle: WaveStyle.pulse,
-      primaryColor: Color(0xFFDCECEB),
-      accentColor: Color(0xFF4F8A8B),
-      waveSpeed: 1.3,
-      layerCount: 3,
       deformationIntensity: 1.2,
     ),
   ),
@@ -137,8 +122,6 @@ enum SoundscapeCategory {
         return 48;
       case SoundscapeCategory.activity:
         return 135;
-      case SoundscapeCategory.move:
-        return 140;
       case SoundscapeCategory.adhd:
         return 110;
     }

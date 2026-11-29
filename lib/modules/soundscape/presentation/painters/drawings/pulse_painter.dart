@@ -4,8 +4,8 @@ import '../../../domain/entities/visual_theme_config.dart';
 import '../visual_painter_strategy.dart';
 import 'visual_effects_helper.dart';
 
-/// 5. MOVE: Xung radar lan tỏa theo nhịp tuần hoàn thể lực (Radar Pulse & Cadence Rings)
-/// Tái hiện chuẩn xác phong cách Endel Move:
+/// 5. PULSE: Xung radar lan tỏa theo nhịp tuần hoàn thể lực (Radar Pulse & Cadence Rings)
+/// Hiển thị các vòng xung theo nhịp:
 /// - Các vòng sóng âm lan truyền liên tục từ tâm ra ngoài (Concentric Propagating Wavefronts)
 /// - Chùm quét radar quét 360 độ lưu luyến vệt phát quang phosphorescent
 /// - Các điểm tiêu cự / trạm định vị (Cadence Beacon Nodes) bừng sáng khi chùm quét đi qua

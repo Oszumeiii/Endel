@@ -44,4 +44,20 @@ const List<SoundscapeItem> adhdSoundscapes = [
     audioFile: 'relaxing.mp3',
     tags: ['cocoon', 'sensory', 'orbit'],
   ),
+  SoundscapeItem(
+    id: 'adhd_wealthy3',
+    title: 'Wealthy Rhythm',
+    subtitle: 'Smooth rhythmic groove for confident strides',
+    category: SoundscapeCategory.adhd,
+    audioFile: 'wealthy3.mp3',
+    tags: ['groove', 'strides', 'urban'],
+  ),
+  SoundscapeItem(
+    id: 'adhd_woke2',
+    title: 'Woke Beat',
+    subtitle: 'Vibrant cadence waking up physical energy',
+    category: SoundscapeCategory.adhd,
+    audioFile: 'woke2.mp3',
+    tags: ['vibrant', 'woke', 'cadence'],
+  ),
 ];

@@ -7,27 +7,42 @@ import 'package:just_audio_background/just_audio_background.dart';
 import '../domain/entities/soundscape_item.dart';
 import '../domain/services/audio_player_service.dart';
 
-/// JustAudio implementation with looping playback, background service, volume boost,
+/// JustAudio implementation with looping playback, background service, safe loudness boost,
 /// and cancellable fades supporting both MP3 and WAV files seamlessly.
 class JustAudioPlayerService implements AudioPlayerService {
   JustAudioPlayerService({
     AudioPlayer? player,
     AndroidLoudnessEnhancer? loudnessEnhancer,
-  })  : _loudnessEnhancer = loudnessEnhancer ?? AndroidLoudnessEnhancer(),
-        _player = player ?? _createPlayerWithBoost(loudnessEnhancer ?? AndroidLoudnessEnhancer()) {
+    double targetGainDb = defaultTargetGainDb,
+  })  : _targetGainDb = targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
+        _loudnessEnhancer = loudnessEnhancer ?? AndroidLoudnessEnhancer(),
+        _player = player ??
+            _createPlayerWithBoost(
+              loudnessEnhancer ?? AndroidLoudnessEnhancer(),
+              targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
+            ) {
     _initStreams();
     _applyAudioBoost();
   }
 
-  /// Target gain in decibels for Android hardware loudness enhancer (+18 dB boost)
-  static const double _targetGainDb = 18.0;
+  /// Gentle Android loudness boost (+3.5 dB) to lift quiet ambient tracks on
+  /// mobile speakers without triggering limiter clipping or compressor pumping
+  /// that distorts audio and ducks quieter frequencies.
+  static const double defaultTargetGainDb = 3.5;
 
-  /// Volume gain multiplier (+25% gain boost for higher output volume)
-  static const double _volumeGainMultiplier = 1.25;
+  /// Upper bound for safe loudness boost to preserve original track dynamics.
+  static const double maxSafeTargetGainDb = 6.0;
 
-  static AudioPlayer _createPlayerWithBoost(AndroidLoudnessEnhancer loudnessEnhancer) {
-    unawaited(loudnessEnhancer.setTargetGain(_targetGainDb));
-    unawaited(loudnessEnhancer.setEnabled(true));
+  /// Unity gain (1.0) prevents digital overdrive/clipping in the audio mixer.
+  static const double _maxPlayerVolume = 1.0;
+
+  static AudioPlayer _createPlayerWithBoost(
+    AndroidLoudnessEnhancer loudnessEnhancer,
+    double targetGainDb,
+  ) {
+    final shouldBoost = targetGainDb > 0.0;
+    unawaited(loudnessEnhancer.setTargetGain(targetGainDb));
+    unawaited(loudnessEnhancer.setEnabled(shouldBoost));
 
     return AudioPlayer(
       audioPipeline: AudioPipeline(
@@ -38,6 +53,7 @@ class JustAudioPlayerService implements AudioPlayerService {
     );
   }
 
+  final double _targetGainDb;
   final AndroidLoudnessEnhancer _loudnessEnhancer;
   final AudioPlayer _player;
   final StreamController<AudioEngineStatus> _statusController =
@@ -51,7 +67,8 @@ class JustAudioPlayerService implements AudioPlayerService {
 
   Future<void> _applyAudioBoost() async {
     try {
-      await _loudnessEnhancer.setEnabled(true);
+      final shouldBoost = _targetGainDb > 0.0;
+      await _loudnessEnhancer.setEnabled(shouldBoost);
       await _loudnessEnhancer.setTargetGain(_targetGainDb);
     } catch (e) {
       debugPrint('[JustAudioPlayerService] Loudness enhancer activation error: $e');
@@ -171,7 +188,7 @@ class JustAudioPlayerService implements AudioPlayerService {
 
   void _fadeVolumeInBackground(Duration duration) {
     unawaited(
-      _fadeVolume(from: _player.volume, to: _volumeGainMultiplier, duration: duration).catchError((
+      _fadeVolume(from: _player.volume, to: _maxPlayerVolume, duration: duration).catchError((
         Object error,
         StackTrace stackTrace,
       ) {
@@ -196,7 +213,7 @@ class JustAudioPlayerService implements AudioPlayerService {
         );
       }
       await _player.pause();
-      await _player.setVolume(_volumeGainMultiplier);
+      await _player.setVolume(_maxPlayerVolume);
       _updateStatus(AudioEngineStatus.paused);
     } catch (error, stackTrace) {
       debugPrint('[JustAudioPlayerService] Pause failed: $error\n$stackTrace');
@@ -260,7 +277,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   @override
   Future<void> setVolume(double volume) async {
     _cancelFade();
-    final target = (volume * _volumeGainMultiplier).clamp(0.0, _volumeGainMultiplier);
+    final target = (volume * _maxPlayerVolume).clamp(0.0, _maxPlayerVolume);
     await _player.setVolume(target.toDouble());
   }
 
@@ -276,7 +293,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   }) async {
     final generation = ++_fadeGeneration;
     if (duration <= Duration.zero) {
-      await _player.setVolume(to.clamp(0.0, _volumeGainMultiplier).toDouble());
+      await _player.setVolume(to.clamp(0.0, _maxPlayerVolume).toDouble());
       return;
     }
 
@@ -290,7 +307,7 @@ class JustAudioPlayerService implements AudioPlayerService {
       if (generation != _fadeGeneration) return;
       final progress = step / steps;
       final volume = from + ((to - from) * progress);
-      await _player.setVolume(volume.clamp(0.0, _volumeGainMultiplier).toDouble());
+      await _player.setVolume(volume.clamp(0.0, _maxPlayerVolume).toDouble());
     }
   }
 

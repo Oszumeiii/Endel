@@ -23,7 +23,7 @@ class SoundscapeState extends Equatable {
   /// Danh sách các bài soundscape khả dụng theo category hiện tại
   final List<SoundscapeItem> availableSoundscapes;
 
-  /// Danh mục hiện tại (Relax, Focus, Sleep, Activity, Move, ADHD)
+  /// Danh mục hiện tại.
   final SoundscapeCategory selectedCategory;
 
   /// Trạng thái phát nhạc

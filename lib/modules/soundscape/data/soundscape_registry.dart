@@ -3,7 +3,6 @@ import '../domain/enums/soundscape_category.dart';
 import 'categories/activity_soundscapes.dart';
 import 'categories/adhd_soundscapes.dart';
 import 'categories/focus_soundscapes.dart';
-import 'categories/move_soundscapes.dart';
 import 'categories/relax_soundscapes.dart';
 import 'categories/sleep_soundscapes.dart';
 
@@ -29,7 +28,6 @@ class SoundscapeRegistry {
     ...focusSoundscapes,
     ...sleepSoundscapes,
     ...activitySoundscapes,
-    ...moveSoundscapes,
     ...adhdSoundscapes,
   ];
 

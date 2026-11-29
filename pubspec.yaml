@@ -97,7 +97,6 @@ flutter:
     - assets/audio/focus/
     - assets/audio/sleep/
     - assets/audio/activity/
-    - assets/audio/move/
     - assets/audio/adhd/
     - .env
   fonts:

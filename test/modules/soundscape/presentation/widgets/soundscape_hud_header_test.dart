@@ -23,7 +23,7 @@ void main() {
                   title: 'Activity',
                   subtitle: 'Activity soundscape',
                   category: SoundscapeCategory.activity,
-                  audioPath: 'assets/audio/move.wav',
+                  audioPath: 'assets/audio/activity/beatnik.mp3',
                   themeConfig: VisualThemeConfig(waveStyle: WaveStyle.activity),
                 ),
                 audioStatus: AudioEngineStatus.idle,

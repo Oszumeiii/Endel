@@ -141,6 +141,10 @@ void main() {
   });
 
   test('selecting category updates category and available soundscapes', () async {
+    await cubit.selectCategory(SoundscapeCategory.focus);
+    expect(cubit.state.isAutoVisual, isTrue);
+    expect(cubit.state.activeWaveStyle, WaveStyle.pulse);
+
     await cubit.selectCategory(SoundscapeCategory.activity);
     expect(cubit.state.selectedCategory, SoundscapeCategory.activity);
     expect(cubit.state.selectedSoundscape.category, SoundscapeCategory.activity);
