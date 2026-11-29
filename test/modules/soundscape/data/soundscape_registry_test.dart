@@ -1,44 +1,61 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rvc_mobile_application/modules/soundscape/data/soundscape_registry.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/enums/soundscape_category.dart';
 
 void main() {
-  test('registers former Move tracks in their new categories', () {
-    final movedTracks = {
-      'activity_beatnik': 'assets/audio/activity/beatnik.mp3',
-      'activity_farm': 'assets/audio/activity/farm.mp3',
-      'activity_moments': 'assets/audio/activity/moments.mp3',
-      'activity_rush': 'assets/audio/activity/rush.mp3',
-      'activity_sakuriasis': 'assets/audio/activity/sakuriasis.mp3',
-      'activity_trailer': 'assets/audio/activity/trailer.mp3',
-      'activity_vox': 'assets/audio/activity/vox.mp3',
-      'adhd_wealthy3': 'assets/audio/adhd/wealthy3.mp3',
-      'adhd_woke2': 'assets/audio/adhd/woke2.mp3',
-      'relax_billion': 'assets/audio/relax/billion.mp3',
-      'relax_fakie_dakie': 'assets/audio/relax/fakie_dakie.mp3',
-    };
+  test('every registered soundscape exists on disk and uses mp3 or m4a', () {
+    final all = SoundscapeRegistry.allSoundscapes;
+    final ids = <String>{};
 
-    for (final entry in movedTracks.entries) {
-      final soundscape = SoundscapeRegistry.getById(entry.key);
-      expect(soundscape, isNotNull, reason: entry.key);
-      expect(soundscape!.audioPath, entry.value, reason: entry.key);
+    for (final item in all) {
+      expect(ids.add(item.id), isTrue, reason: 'Duplicate id: ${item.id}');
+      final lowerPath = item.audioPath.toLowerCase();
+      expect(
+        lowerPath.endsWith('.mp3') || lowerPath.endsWith('.m4a'),
+        isTrue,
+        reason: 'Unsupported audio extension for ${item.id}: ${item.audioPath}',
+      );
+      expect(
+        lowerPath.endsWith('.wav'),
+        isFalse,
+        reason: 'WAV should not be registered: ${item.audioPath}',
+      );
+      expect(
+        File(item.audioPath).existsSync(),
+        isTrue,
+        reason: 'Missing asset file for ${item.id}: ${item.audioPath}',
+      );
+    }
+  });
+
+  test('all mp3 and m4a assets in each category are registered', () {
+    for (final category in SoundscapeCategory.values) {
+      final dir = Directory(category.audioDir);
+      expect(dir.existsSync(), isTrue, reason: 'Missing dir: ${category.audioDir}');
+
+      final assetPaths = dir
+          .listSync()
+          .whereType<File>()
+          .map((file) => file.path.replaceAll('\\', '/'))
+          .where((path) {
+            final lower = path.toLowerCase();
+            return lower.endsWith('.mp3') || lower.endsWith('.m4a');
+          })
+          .toSet();
+
+      final registeredPaths = SoundscapeRegistry.getByCategory(category)
+          .map((item) => item.audioPath)
+          .toSet();
+
+      expect(
+        registeredPaths,
+        equals(assetPaths),
+        reason: 'Registry out of sync for category ${category.id}',
+      );
     }
 
-    expect(
-      SoundscapeRegistry.getByCategory(SoundscapeCategory.activity),
-      hasLength(12),
-    );
-    expect(
-      SoundscapeRegistry.getByCategory(SoundscapeCategory.adhd),
-      hasLength(7),
-    );
-    expect(
-      SoundscapeRegistry.getByCategory(SoundscapeCategory.relax),
-      hasLength(11),
-    );
-    expect(
-      SoundscapeCategory.values.map((category) => category.id),
-      isNot(contains('move')),
-    );
+    expect(SoundscapeRegistry.allSoundscapes, hasLength(30));
   });
 }

@@ -8,7 +8,7 @@ import '../domain/entities/soundscape_item.dart';
 import '../domain/services/audio_player_service.dart';
 
 /// JustAudio implementation with looping playback, background service, safe loudness boost,
-/// and cancellable fades supporting both MP3 and WAV files seamlessly.
+/// and cancellable fades supporting both MP3 and M4A files seamlessly.
 class JustAudioPlayerService implements AudioPlayerService {
   JustAudioPlayerService({
     AudioPlayer? player,
@@ -132,6 +132,12 @@ class JustAudioPlayerService implements AudioPlayerService {
     _updateStatus(AudioEngineStatus.loading);
 
     try {
+      if (soundscape.audioPath.toLowerCase().endsWith('.wav')) {
+        throw UnsupportedError(
+          'WAV playback is no longer supported. Use MP3 or M4A instead: ${soundscape.audioPath}',
+        );
+      }
+
       if (_player.playing) {
         await _fadeVolume(
           from: _player.volume,
@@ -152,7 +158,7 @@ class JustAudioPlayerService implements AudioPlayerService {
       if (soundscape.isRemote) {
         audioSource = AudioSource.uri(Uri.parse(soundscape.audioPath), tag: mediaItem);
       } else {
-        // Hỗ trợ mượt mà cả mp3 lẫn wav, tự động encode ký tự đặc biệt nếu có
+        // Hỗ trợ mượt mà cả mp3 lẫn m4a, tự động encode ký tự đặc biệt nếu có
         final safeUri = Uri.parse(Uri.encodeFull('asset:///${soundscape.audioPath}'));
         audioSource = AudioSource.uri(safeUri, tag: mediaItem);
       }
