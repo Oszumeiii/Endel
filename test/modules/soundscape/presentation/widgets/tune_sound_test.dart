@@ -76,14 +76,21 @@ void main() {
         final sdAudio = TuneSoundMapper.mapToAudioParams(mode, softDense);
         final ssAudio = TuneSoundMapper.mapToAudioParams(mode, softSparse);
 
-        // Intense > Soft for energy & loudness
+        // Intense > Soft for energy, loudness, mid/high EQ, and playback speed
         expect(idAudio.energyGain, greaterThan(sdAudio.energyGain));
         expect(isAudio.energyGain, greaterThan(ssAudio.energyGain));
         expect(idAudio.loudnessBoostDb, greaterThan(sdAudio.loudnessBoostDb));
+        expect(idAudio.eqMidDb, greaterThan(sdAudio.eqMidDb));
+        expect(idAudio.eqHighDb, greaterThan(sdAudio.eqHighDb));
+        expect(idAudio.playbackSpeed, greaterThan(sdAudio.playbackSpeed));
+        expect(ssAudio.energyGain, 0.0);
 
-        // Dense > Sparse for texture layer gain
+        // Dense > Sparse for texture layer gain & low-frequency warmth EQ
         expect(idAudio.textureGain, greaterThan(isAudio.textureGain));
         expect(sdAudio.textureGain, greaterThan(ssAudio.textureGain));
+        expect(idAudio.eqLowDb, greaterThan(isAudio.eqLowDb));
+        expect(sdAudio.eqLowDb, greaterThan(ssAudio.eqLowDb));
+        expect(ssAudio.textureGain, 0.0);
 
         // Visuals: Intense > Soft for speed, deformation, brightness; Dense > Sparse for layers & stroke
         final idVisual = TuneSoundMapper.mapToVisualParams(mode, intenseDense);

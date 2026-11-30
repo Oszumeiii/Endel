@@ -68,7 +68,7 @@ class TunePosition extends Equatable {
   List<Object?> get props => [x, y];
 }
 
-/// Real-time audio mixer parameters derived from [TunePosition] and mode.
+/// Real-time audio mixer, EQ, and tempo parameters derived from [TunePosition] and mode.
 class TuneAudioParams extends Equatable {
   const TuneAudioParams({
     required this.masterGain,
@@ -76,6 +76,11 @@ class TuneAudioParams extends Equatable {
     required this.textureGain,
     required this.energyGain,
     required this.loudnessBoostDb,
+    this.eqLowDb = 0.0,
+    this.eqMidDb = 0.0,
+    this.eqHighDb = 0.0,
+    this.playbackSpeed = 1.0,
+    this.pitch = 1.0,
   });
 
   static const TuneAudioParams neutral = TuneAudioParams(
@@ -83,7 +88,12 @@ class TuneAudioParams extends Equatable {
     coreGain: 0.90,
     textureGain: 0.35,
     energyGain: 0.25,
-    loudnessBoostDb: 3.5,
+    loudnessBoostDb: 2.5,
+    eqLowDb: 0.0,
+    eqMidDb: 0.0,
+    eqHighDb: 0.0,
+    playbackSpeed: 1.0,
+    pitch: 1.0,
   );
 
   /// Overall output volume multiplier (0.0 .. 1.0).
@@ -101,6 +111,23 @@ class TuneAudioParams extends Equatable {
   /// Android loudness enhancer / presence boost in dB (0.0 .. 6.0).
   final double loudnessBoostDb;
 
+  /// Low-frequency / bass & warmth EQ shelf in dB (-12.0 .. +12.0).
+  /// Driven primarily by Dense (warmth/anchor) vs Sparse (thin/airy).
+  final double eqLowDb;
+
+  /// Mid-frequency / presence & structure EQ in dB (-12.0 .. +12.0).
+  final double eqMidDb;
+
+  /// High-frequency / treble & brightness EQ in dB (-12.0 .. +12.0).
+  /// Driven primarily by Intense (bright/crisp) vs Soft (warm/muted).
+  final double eqHighDb;
+
+  /// Real-time playback speed / tempo multiplier (0.80 .. 1.15).
+  final double playbackSpeed;
+
+  /// Subtle harmonic pitch shift (0.96 .. 1.04).
+  final double pitch;
+
   @override
   List<Object?> get props => [
         masterGain,
@@ -108,6 +135,11 @@ class TuneAudioParams extends Equatable {
         textureGain,
         energyGain,
         loudnessBoostDb,
+        eqLowDb,
+        eqMidDb,
+        eqHighDb,
+        playbackSpeed,
+        pitch,
       ];
 }
 

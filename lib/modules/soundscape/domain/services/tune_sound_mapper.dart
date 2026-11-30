@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../entities/tune_sound_config.dart';
 import '../enums/soundscape_category.dart';
 
@@ -22,6 +24,10 @@ abstract final class TuneSoundMapper {
   }
 
   /// Maps [position] to real-time [TuneAudioParams] according to [category].
+  ///
+  /// Uses perceptual (logarithmic-feeling) curves for amplitude, 3-band EQ
+  /// (warmth/anchor on Dense↔Sparse, brightness/presence on Soft↔Intense),
+  /// and subtle tempo/pitch modulation so every movement is clearly felt.
   static TuneAudioParams mapToAudioParams(
     SoundscapeCategory category,
     TunePosition position,
@@ -29,57 +35,143 @@ abstract final class TuneSoundMapper {
     final intensity = position.intensity; // 0 = Soft, 1 = Intense
     final density = position.density; // 0 = Sparse, 1 = Dense
 
-    switch (category) {
-      case SoundscapeCategory.focus:
-        // Intense+Dense = deep work drive; Soft+Sparse = light creative focus.
-        return TuneAudioParams(
-          masterGain: _lerp(0.68, 1.0, 0.65 * intensity + 0.35 * density),
-          coreGain: _lerp(0.75, 1.0, 0.55 * intensity + 0.45 * density),
-          textureGain: _lerp(0.08, 0.78, density),
-          energyGain: _lerp(0.06, 0.80, intensity),
-          loudnessBoostDb: _lerp(1.5, 5.5, intensity),
-        );
+    // Perceptual curves: steeper contrast at extremes so Soft/Sparse truly
+    // opens up & quiets down, while Intense/Dense builds rich energy.
+    final pIntensity = _perceptual(intensity, exponent: 1.45);
+    final pDensity = _perceptual(density, exponent: 1.35);
 
-      case SoundscapeCategory.relax:
-        // Prioritizes Soft region; keeps energy layer gentle even near top.
-        return TuneAudioParams(
-          masterGain: _lerp(0.58, 0.90, 0.60 * intensity + 0.40 * density),
-          coreGain: _lerp(0.68, 0.94, 0.50 * intensity + 0.50 * density),
-          textureGain: _lerp(0.06, 0.72, density),
-          energyGain: _lerp(0.0, 0.48, intensity),
-          loudnessBoostDb: _lerp(0.8, 3.8, intensity),
-        );
+    final profile = _audioProfiles[category]!;
+    final drive = (profile.intensityWeight * pIntensity) +
+        ((1.0 - profile.intensityWeight) * pDensity);
 
-      case SoundscapeCategory.sleep:
-        // Guides user toward Soft+Sparse; heavily attenuates Intense stimulation.
-        return TuneAudioParams(
-          masterGain: _lerp(0.48, 0.78, 0.55 * intensity + 0.45 * density),
-          coreGain: _lerp(0.58, 0.85, 0.45 * intensity + 0.55 * density),
-          textureGain: _lerp(0.04, 0.58, density),
-          energyGain: _lerp(0.0, 0.28, intensity),
-          loudnessBoostDb: _lerp(0.0, 2.2, intensity),
-        );
+    // Core ducks slightly as Dense texture rises so the 2nd stem is clearly heard.
+    final coreBase = _lerp(profile.coreMin, profile.coreMax, pIntensity);
+    final coreGain = (coreBase - 0.12 * pDensity).clamp(0.45, 1.0).toDouble();
 
-      case SoundscapeCategory.activity:
-        // High physical drive & rhythmic push.
-        return TuneAudioParams(
-          masterGain: _lerp(0.72, 1.0, 0.70 * intensity + 0.30 * density),
-          coreGain: _lerp(0.78, 1.0, 0.60 * intensity + 0.40 * density),
-          textureGain: _lerp(0.12, 0.80, density),
-          energyGain: _lerp(0.14, 0.90, intensity),
-          loudnessBoostDb: _lerp(2.2, 6.0, intensity),
-        );
+    return TuneAudioParams(
+      masterGain: _lerp(profile.masterMin, profile.masterMax, drive),
+      coreGain: coreGain,
+      textureGain: _lerp(0.0, profile.textureMax, pDensity),
+      energyGain: _lerp(0.0, profile.energyMax, pIntensity),
+      loudnessBoostDb: _lerp(profile.boostMin, profile.boostMax, pIntensity),
+      eqLowDb: _lerp(profile.eqLowSparse, profile.eqLowDense, density),
+      eqMidDb: _lerp(profile.eqMidSoft, profile.eqMidIntense, intensity),
+      eqHighDb: _lerp(profile.eqHighSoft, profile.eqHighIntense, intensity),
+      playbackSpeed: _lerp(profile.speedMin, profile.speedMax, intensity),
+      pitch: _lerp(profile.pitchMin, profile.pitchMax, intensity),
+    );
+  }
 
-      case SoundscapeCategory.adhd:
-        // Dense acts as steady anchor; Soft controls overstimulation.
-        return TuneAudioParams(
-          masterGain: _lerp(0.64, 0.96, 0.50 * intensity + 0.50 * density),
-          coreGain: _lerp(0.72, 0.98, 0.35 * intensity + 0.65 * density),
-          textureGain: _lerp(0.12, 0.84, density),
-          energyGain: _lerp(0.04, 0.68, intensity),
-          loudnessBoostDb: _lerp(1.2, 4.8, intensity),
-        );
-    }
+  static const Map<SoundscapeCategory, _ModeAudioProfile> _audioProfiles = {
+    SoundscapeCategory.focus: _ModeAudioProfile(
+      intensityWeight: 0.72,
+      masterMin: 0.45,
+      masterMax: 1.00,
+      coreMin: 0.78,
+      coreMax: 0.98,
+      textureMax: 0.88,
+      energyMax: 0.90,
+      boostMin: 0.5,
+      boostMax: 5.5,
+      eqLowSparse: -2.5,
+      eqLowDense: 4.0,
+      eqMidSoft: -2.5,
+      eqMidIntense: 3.5,
+      eqHighSoft: -6.5,
+      eqHighIntense: 4.5,
+      speedMin: 0.93,
+      speedMax: 1.06,
+      pitchMin: 0.99,
+      pitchMax: 1.02,
+    ),
+    SoundscapeCategory.relax: _ModeAudioProfile(
+      intensityWeight: 0.65,
+      masterMin: 0.38,
+      masterMax: 0.86,
+      coreMin: 0.72,
+      coreMax: 0.92,
+      textureMax: 0.80,
+      energyMax: 0.52,
+      boostMin: 0.0,
+      boostMax: 3.8,
+      eqLowSparse: -2.0,
+      eqLowDense: 5.0,
+      eqMidSoft: -4.0,
+      eqMidIntense: 1.5,
+      eqHighSoft: -9.0,
+      eqHighIntense: 2.0,
+      speedMin: 0.88,
+      speedMax: 1.02,
+      pitchMin: 0.98,
+      pitchMax: 1.00,
+    ),
+    SoundscapeCategory.sleep: _ModeAudioProfile(
+      intensityWeight: 0.60,
+      masterMin: 0.28,
+      masterMax: 0.72,
+      coreMin: 0.64,
+      coreMax: 0.84,
+      textureMax: 0.68,
+      energyMax: 0.28,
+      boostMin: 0.0,
+      boostMax: 2.0,
+      eqLowSparse: -1.5,
+      eqLowDense: 4.5,
+      eqMidSoft: -5.5,
+      eqMidIntense: -0.5,
+      eqHighSoft: -11.5,
+      eqHighIntense: -2.0,
+      speedMin: 0.84,
+      speedMax: 0.96,
+      pitchMin: 1.00,
+      pitchMax: 1.00,
+    ),
+    SoundscapeCategory.activity: _ModeAudioProfile(
+      intensityWeight: 0.78,
+      masterMin: 0.48,
+      masterMax: 1.00,
+      coreMin: 0.80,
+      coreMax: 1.00,
+      textureMax: 0.92,
+      energyMax: 0.96,
+      boostMin: 1.0,
+      boostMax: 6.0,
+      eqLowSparse: -2.0,
+      eqLowDense: 5.5,
+      eqMidSoft: -2.0,
+      eqMidIntense: 4.0,
+      eqHighSoft: -5.5,
+      eqHighIntense: 5.5,
+      speedMin: 0.88,
+      speedMax: 1.12,
+      pitchMin: 0.98,
+      pitchMax: 1.02,
+    ),
+    SoundscapeCategory.adhd: _ModeAudioProfile(
+      intensityWeight: 0.58,
+      masterMin: 0.36,
+      masterMax: 0.96,
+      coreMin: 0.74,
+      coreMax: 0.95,
+      textureMax: 0.92,
+      energyMax: 0.75,
+      boostMin: 0.5,
+      boostMax: 4.8,
+      eqLowSparse: -3.0,
+      eqLowDense: 4.5,
+      eqMidSoft: -2.5,
+      eqMidIntense: 3.5,
+      eqHighSoft: -8.5,
+      eqHighIntense: 3.0,
+      speedMin: 0.92,
+      speedMax: 1.05,
+      pitchMin: 1.00,
+      pitchMax: 1.00,
+    ),
+  };
+
+  static double _perceptual(double t, {double exponent = 1.4}) {
+    return math.pow(t.clamp(0.0, 1.0), exponent).toDouble();
   }
 
   /// Maps [position] to real-time [TuneVisualParams] according to [category].
@@ -186,4 +278,48 @@ abstract final class TuneSoundMapper {
     final clamped = t.clamp(0.0, 1.0);
     return a + (b - a) * clamped;
   }
+}
+
+class _ModeAudioProfile {
+  const _ModeAudioProfile({
+    required this.intensityWeight,
+    required this.masterMin,
+    required this.masterMax,
+    required this.coreMin,
+    required this.coreMax,
+    required this.textureMax,
+    required this.energyMax,
+    required this.boostMin,
+    required this.boostMax,
+    required this.eqLowSparse,
+    required this.eqLowDense,
+    required this.eqMidSoft,
+    required this.eqMidIntense,
+    required this.eqHighSoft,
+    required this.eqHighIntense,
+    required this.speedMin,
+    required this.speedMax,
+    required this.pitchMin,
+    required this.pitchMax,
+  });
+
+  final double intensityWeight;
+  final double masterMin;
+  final double masterMax;
+  final double coreMin;
+  final double coreMax;
+  final double textureMax;
+  final double energyMax;
+  final double boostMin;
+  final double boostMax;
+  final double eqLowSparse;
+  final double eqLowDense;
+  final double eqMidSoft;
+  final double eqMidIntense;
+  final double eqHighSoft;
+  final double eqHighIntense;
+  final double speedMin;
+  final double speedMax;
+  final double pitchMin;
+  final double pitchMax;
 }

@@ -16,16 +16,22 @@ class JustAudioPlayerService implements AudioPlayerService {
     AudioPlayer? texturePlayer,
     AudioPlayer? energyPlayer,
     AndroidLoudnessEnhancer? loudnessEnhancer,
+    AndroidEqualizer? equalizer,
     double targetGainDb = defaultTargetGainDb,
-  })  : _targetGainDb = targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
-        _loudnessEnhancer = loudnessEnhancer ?? AndroidLoudnessEnhancer(),
-        _texturePlayer = texturePlayer ?? AudioPlayer(handleAudioSessionActivation: false),
-        _energyPlayer = energyPlayer ?? AudioPlayer(handleAudioSessionActivation: false),
-        _player = player ??
-            _createPlayerWithBoost(
-              loudnessEnhancer ?? AndroidLoudnessEnhancer(),
-              targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
-            ) {
+  }) : _targetGainDb = targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
+       _loudnessEnhancer = loudnessEnhancer ?? AndroidLoudnessEnhancer(),
+       _equalizer = equalizer ?? AndroidEqualizer(),
+       _texturePlayer =
+           texturePlayer ?? AudioPlayer(handleAudioSessionActivation: false),
+       _energyPlayer =
+           energyPlayer ?? AudioPlayer(handleAudioSessionActivation: false),
+       _player =
+           player ??
+           _createPlayerWithEffects(
+             loudnessEnhancer ?? AndroidLoudnessEnhancer(),
+             equalizer ?? AndroidEqualizer(),
+             targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
+           ) {
     _initStreams();
     _applyAudioBoost();
   }
@@ -41,17 +47,19 @@ class JustAudioPlayerService implements AudioPlayerService {
   /// Unity gain (1.0) prevents digital overdrive/clipping in the audio mixer.
   static const double _maxPlayerVolume = 1.0;
 
-  static AudioPlayer _createPlayerWithBoost(
+  static AudioPlayer _createPlayerWithEffects(
     AndroidLoudnessEnhancer loudnessEnhancer,
+    AndroidEqualizer equalizer,
     double targetGainDb,
   ) {
     final shouldBoost = targetGainDb > 0.0;
     unawaited(loudnessEnhancer.setTargetGain(targetGainDb));
     unawaited(loudnessEnhancer.setEnabled(shouldBoost));
+    unawaited(equalizer.setEnabled(true));
 
     return AudioPlayer(
       audioPipeline: AudioPipeline(
-        androidAudioEffects: [loudnessEnhancer],
+        androidAudioEffects: [loudnessEnhancer, equalizer],
       ),
       handleAudioSessionActivation: true,
       androidApplyAudioAttributes: true,
@@ -60,6 +68,7 @@ class JustAudioPlayerService implements AudioPlayerService {
 
   final double _targetGainDb;
   final AndroidLoudnessEnhancer _loudnessEnhancer;
+  final AndroidEqualizer _equalizer;
   final AudioPlayer _player;
   final AudioPlayer _texturePlayer;
   final AudioPlayer _energyPlayer;
@@ -80,6 +89,13 @@ class JustAudioPlayerService implements AudioPlayerService {
   double _lastAppliedTextureVol = -1.0;
   double _lastAppliedEnergyVol = -1.0;
   double _lastAppliedBoostDb = -1.0;
+  double _lastAppliedSpeed = -1.0;
+  double _lastAppliedPitch = -1.0;
+  double _lastAppliedEqLow = double.nan;
+  double _lastAppliedEqMid = double.nan;
+  double _lastAppliedEqHigh = double.nan;
+  AndroidEqualizerParameters? _eqParams;
+  bool _eqParamsRequested = false;
   int _fadeGeneration = 0;
   bool _errorLatched = false;
 
@@ -96,7 +112,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   double get _targetTextureVolume =>
       (_currentTuneParams.masterGain *
               _currentTuneParams.textureGain *
-              0.72 *
+              0.95 *
               _masterVolumeScale)
           .clamp(0.0, _maxPlayerVolume)
           .toDouble();
@@ -104,7 +120,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   double get _targetEnergyVolume =>
       (_currentTuneParams.masterGain *
               _currentTuneParams.energyGain *
-              0.72 *
+              0.95 *
               _masterVolumeScale)
           .clamp(0.0, _maxPlayerVolume)
           .toDouble();
@@ -114,11 +130,83 @@ class JustAudioPlayerService implements AudioPlayerService {
       final gainDb = (overrideGainDb ?? _currentTuneParams.loudnessBoostDb)
           .clamp(0.0, maxSafeTargetGainDb)
           .toDouble();
-      final shouldBoost = gainDb > 0.0 || _targetGainDb > 0.0;
+      final shouldBoost = gainDb > 0.05;
       await _loudnessEnhancer.setEnabled(shouldBoost);
-      await _loudnessEnhancer.setTargetGain(gainDb);
+      if (shouldBoost) {
+        await _loudnessEnhancer.setTargetGain(gainDb);
+      }
     } catch (e) {
       debugPrint('[JustAudioPlayerService] Loudness enhancer activation error: $e');
+    }
+  }
+
+  Future<void> _applyEqualizer(TuneAudioParams params) async {
+    try {
+      await _equalizer.setEnabled(true);
+      if (_eqParams == null) {
+        if (!_eqParamsRequested) {
+          _eqParamsRequested = true;
+          unawaited(
+            _equalizer.parameters.then((eqParams) {
+              _eqParams = eqParams;
+              unawaited(_applyEqualizerBands(eqParams, _currentTuneParams));
+            }).catchError((Object e) {
+              debugPrint('[JustAudioPlayerService] Equalizer params error: $e');
+            }),
+          );
+        }
+        return;
+      }
+      await _applyEqualizerBands(_eqParams!, params);
+    } catch (e) {
+      debugPrint('[JustAudioPlayerService] Equalizer error: $e');
+    }
+  }
+
+  Future<void> _applyEqualizerBands(
+    AndroidEqualizerParameters eqParams,
+    TuneAudioParams params,
+  ) async {
+    final minDb = eqParams.minDecibels;
+    final maxDb = eqParams.maxDecibels;
+    for (final band in eqParams.bands) {
+      final freq = band.centerFrequency;
+      final double targetDb;
+      if (freq < 300.0) {
+        targetDb = params.eqLowDb;
+      } else if (freq < 2500.0) {
+        targetDb = params.eqMidDb;
+      } else {
+        targetDb = params.eqHighDb;
+      }
+      await band.setGain(targetDb.clamp(minDb, maxDb).toDouble());
+    }
+  }
+
+  Future<void> _applySpeedAndPitch(TuneAudioParams params) async {
+    final speed = params.playbackSpeed.clamp(0.80, 1.15).toDouble();
+    final pitch = params.pitch.clamp(0.95, 1.05).toDouble();
+
+    if ((speed - _lastAppliedSpeed).abs() >= 0.005) {
+      _lastAppliedSpeed = speed;
+      await _player.setSpeed(speed).catchError((_) {});
+      if (_hasTextureStemLoaded) {
+        unawaited(_texturePlayer.setSpeed(speed).catchError((_) {}));
+      }
+      if (_hasEnergyStemLoaded) {
+        unawaited(_energyPlayer.setSpeed(speed).catchError((_) {}));
+      }
+    }
+
+    if ((pitch - _lastAppliedPitch).abs() >= 0.003) {
+      _lastAppliedPitch = pitch;
+      await _player.setPitch(pitch).catchError((_) {});
+      if (_hasTextureStemLoaded) {
+        unawaited(_texturePlayer.setPitch(pitch).catchError((_) {}));
+      }
+      if (_hasEnergyStemLoaded) {
+        unawaited(_energyPlayer.setPitch(pitch).catchError((_) {}));
+      }
     }
   }
 
@@ -220,6 +308,8 @@ class JustAudioPlayerService implements AudioPlayerService {
       _fadeVolumeInBackground(fadeInDuration);
       unawaited(_prepareAndStartStems(soundscape));
       unawaited(_applyAudioBoost());
+      unawaited(_applyEqualizer(_currentTuneParams));
+      unawaited(_applySpeedAndPitch(_currentTuneParams));
     } catch (error, stackTrace) {
       debugPrint(
         '[JustAudioPlayerService] Failed to load or play soundscape: '
@@ -303,6 +393,8 @@ class JustAudioPlayerService implements AudioPlayerService {
       await stemPlayer.setAudioSource(source);
       await stemPlayer.setLoopMode(LoopMode.one);
       await stemPlayer.setVolume(initialVolume);
+      unawaited(stemPlayer.setSpeed(_currentTuneParams.playbackSpeed).catchError((_) {}));
+      unawaited(stemPlayer.setPitch(_currentTuneParams.pitch).catchError((_) {}));
       unawaited(stemPlayer.play().catchError((Object _) {}));
       return true;
     } catch (e) {
@@ -363,6 +455,8 @@ class JustAudioPlayerService implements AudioPlayerService {
       _updateStatus(AudioEngineStatus.playing);
       _fadeVolumeInBackground(const Duration(milliseconds: 600));
       unawaited(_applyAudioBoost());
+      unawaited(_applyEqualizer(_currentTuneParams));
+      unawaited(_applySpeedAndPitch(_currentTuneParams));
     } catch (error, stackTrace) {
       debugPrint('[JustAudioPlayerService] Resume failed: $error\n$stackTrace');
       _updateStatus(AudioEngineStatus.error);
@@ -482,6 +576,22 @@ class JustAudioPlayerService implements AudioPlayerService {
     if ((params.loudnessBoostDb - _lastAppliedBoostDb).abs() >= 0.05) {
       _lastAppliedBoostDb = params.loudnessBoostDb;
       await _applyAudioBoost(params.loudnessBoostDb);
+    }
+
+    final eqChanged = _lastAppliedEqLow.isNaN ||
+        (params.eqLowDb - _lastAppliedEqLow).abs() >= 0.15 ||
+        (params.eqMidDb - _lastAppliedEqMid).abs() >= 0.15 ||
+        (params.eqHighDb - _lastAppliedEqHigh).abs() >= 0.15;
+    if (eqChanged) {
+      _lastAppliedEqLow = params.eqLowDb;
+      _lastAppliedEqMid = params.eqMidDb;
+      _lastAppliedEqHigh = params.eqHighDb;
+      await _applyEqualizer(params);
+    }
+
+    if (_loadedSoundscapeId != null &&
+        _currentStatus == AudioEngineStatus.playing) {
+      await _applySpeedAndPitch(params);
     }
   }
 
