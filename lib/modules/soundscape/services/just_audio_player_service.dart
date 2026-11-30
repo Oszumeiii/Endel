@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -9,7 +10,8 @@ import '../domain/entities/tune_sound_config.dart';
 import '../domain/services/audio_player_service.dart';
 
 /// JustAudio implementation with looping playback, background service, safe loudness boost,
-/// multi-layer real-time Tune Sound stem mixer, and cancellable fades supporting MP3 and M4A.
+/// multi-layer real-time Tune Sound stem mixer with exponential parameter smoothing,
+/// headroom-safe gain staging, and cancellable fades supporting MP3 and M4A.
 class JustAudioPlayerService implements AudioPlayerService {
   JustAudioPlayerService({
     AudioPlayer? player,
@@ -33,7 +35,7 @@ class JustAudioPlayerService implements AudioPlayerService {
              targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
            ) {
     _initStreams();
-    _applyAudioBoost();
+    _initEffects();
   }
 
   /// Gentle Android loudness boost (+3.5 dB) to lift quiet ambient tracks on
@@ -42,19 +44,34 @@ class JustAudioPlayerService implements AudioPlayerService {
   static const double defaultTargetGainDb = 3.5;
 
   /// Upper bound for safe loudness boost to preserve original track dynamics.
-  static const double maxSafeTargetGainDb = 6.0;
+  static const double maxSafeTargetGainDb = 3.5;
+
+  /// Upper bound for positive EQ band boost so biquad filters never clip hot stems.
+  static const double _maxSafeEqBoostDb = 3.5;
+
+  /// Combined multi-stem linear amplitude ceiling to prevent mixer/DAC clipping.
+  static const double _multiStemHeadroomCeiling = 1.05;
 
   /// Unity gain (1.0) prevents digital overdrive/clipping in the audio mixer.
   static const double _maxPlayerVolume = 1.0;
+
+  /// Ramp tick interval (~33 Hz) for silky volume & EQ interpolation.
+  static const Duration _tuneRampInterval = Duration(milliseconds: 30);
+
+  /// Exponential smoothing factor per ramp tick (~180ms settle time).
+  static const double _tuneRampAlpha = 0.22;
+
+  /// Debounce before applying subtle tempo changes so Sonic time-stretcher
+  /// never smears transients or drifts stems out of sync while dragging.
+  static const Duration _speedSettleDelay = Duration(milliseconds: 240);
 
   static AudioPlayer _createPlayerWithEffects(
     AndroidLoudnessEnhancer loudnessEnhancer,
     AndroidEqualizer equalizer,
     double targetGainDb,
   ) {
-    final shouldBoost = targetGainDb > 0.0;
-    unawaited(loudnessEnhancer.setTargetGain(targetGainDb));
-    unawaited(loudnessEnhancer.setEnabled(shouldBoost));
+    unawaited(loudnessEnhancer.setTargetGain(targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble()));
+    unawaited(loudnessEnhancer.setEnabled(true));
     unawaited(equalizer.setEnabled(true));
 
     return AudioPlayer(
@@ -80,76 +97,99 @@ class JustAudioPlayerService implements AudioPlayerService {
   String? _loadedSoundscapeId;
   List<SoundscapeItem> _stemCandidates = const [];
   TuneAudioParams _currentTuneParams = TuneAudioParams.neutral;
+  TuneAudioParams _smoothedTuneParams = TuneAudioParams.neutral;
   double _masterVolumeScale = 1.0;
   bool _hasTextureStemLoaded = false;
   bool _hasEnergyStemLoaded = false;
-  bool _isApplyingTune = false;
-  TuneAudioParams? _queuedTuneParams;
+  bool _isApplyingTuneStep = false;
+  Timer? _tuneRampTimer;
+  Timer? _speedSettleTimer;
   double _lastAppliedCoreVol = -1.0;
   double _lastAppliedTextureVol = -1.0;
   double _lastAppliedEnergyVol = -1.0;
   double _lastAppliedBoostDb = -1.0;
   double _lastAppliedSpeed = -1.0;
-  double _lastAppliedPitch = -1.0;
   double _lastAppliedEqLow = double.nan;
   double _lastAppliedEqMid = double.nan;
   double _lastAppliedEqHigh = double.nan;
+  final Map<int, double> _lastAppliedBandGains = <int, double>{};
   AndroidEqualizerParameters? _eqParams;
   bool _eqParamsRequested = false;
+  bool _effectsInitialized = false;
+  bool _isFading = false;
   int _fadeGeneration = 0;
   bool _errorLatched = false;
 
-  /// Current real-time mixer parameters applied to the audio engine.
+  /// Current real-time mixer parameters targeted by the audio engine.
   TuneAudioParams get currentTuneParams => _currentTuneParams;
 
-  double get _targetCoreVolume =>
-      (_currentTuneParams.masterGain *
-              _currentTuneParams.coreGain *
-              _masterVolumeScale)
+  ({double core, double texture, double energy}) _computeStemVolumes(
+    TuneAudioParams params,
+  ) {
+    final rawCore = params.masterGain * params.coreGain;
+    final rawTex = _hasTextureStemLoaded
+        ? params.masterGain * params.textureGain * 0.85
+        : 0.0;
+    final rawEnergy = _hasEnergyStemLoaded
+        ? params.masterGain * params.energyGain * 0.85
+        : 0.0;
+
+    final linearSum = rawCore + rawTex + rawEnergy;
+    final peakScale = linearSum > _multiStemHeadroomCeiling
+        ? (_multiStemHeadroomCeiling / linearSum)
+        : 1.0;
+
+    return (
+      core: (rawCore * peakScale * _masterVolumeScale)
           .clamp(0.0, _maxPlayerVolume)
-          .toDouble();
+          .toDouble(),
+      texture: (rawTex * peakScale * _masterVolumeScale)
+          .clamp(0.0, _maxPlayerVolume)
+          .toDouble(),
+      energy: (rawEnergy * peakScale * _masterVolumeScale)
+          .clamp(0.0, _maxPlayerVolume)
+          .toDouble(),
+    );
+  }
+
+  double get _targetCoreVolume => _computeStemVolumes(_smoothedTuneParams).core;
 
   double get _targetTextureVolume =>
-      (_currentTuneParams.masterGain *
-              _currentTuneParams.textureGain *
-              0.95 *
-              _masterVolumeScale)
-          .clamp(0.0, _maxPlayerVolume)
-          .toDouble();
+      _computeStemVolumes(_smoothedTuneParams).texture;
 
   double get _targetEnergyVolume =>
-      (_currentTuneParams.masterGain *
-              _currentTuneParams.energyGain *
-              0.95 *
-              _masterVolumeScale)
-          .clamp(0.0, _maxPlayerVolume)
-          .toDouble();
+      _computeStemVolumes(_smoothedTuneParams).energy;
+
+  void _initEffects() {
+    if (_effectsInitialized) return;
+    _effectsInitialized = true;
+    unawaited(_loudnessEnhancer.setEnabled(true).catchError((_) {}));
+    unawaited(_equalizer.setEnabled(true).catchError((_) {}));
+    unawaited(_applyAudioBoost(_targetGainDb));
+  }
 
   Future<void> _applyAudioBoost([double? overrideGainDb]) async {
     try {
-      final gainDb = (overrideGainDb ?? _currentTuneParams.loudnessBoostDb)
+      final rawDb = overrideGainDb ?? _smoothedTuneParams.loudnessBoostDb;
+      // Scale mapper's 0..6 dB into safe 0..3.5 dB to avoid Android limiter pumping.
+      final safeGainDb = (rawDb * 0.55)
           .clamp(0.0, maxSafeTargetGainDb)
           .toDouble();
-      final shouldBoost = gainDb > 0.05;
-      await _loudnessEnhancer.setEnabled(shouldBoost);
-      if (shouldBoost) {
-        await _loudnessEnhancer.setTargetGain(gainDb);
-      }
+      await _loudnessEnhancer.setTargetGain(safeGainDb);
     } catch (e) {
-      debugPrint('[JustAudioPlayerService] Loudness enhancer activation error: $e');
+      debugPrint('[JustAudioPlayerService] Loudness enhancer error: $e');
     }
   }
 
   Future<void> _applyEqualizer(TuneAudioParams params) async {
     try {
-      await _equalizer.setEnabled(true);
       if (_eqParams == null) {
         if (!_eqParamsRequested) {
           _eqParamsRequested = true;
           unawaited(
             _equalizer.parameters.then((eqParams) {
               _eqParams = eqParams;
-              unawaited(_applyEqualizerBands(eqParams, _currentTuneParams));
+              unawaited(_applyEqualizerBands(eqParams, _smoothedTuneParams));
             }).catchError((Object e) {
               debugPrint('[JustAudioPlayerService] Equalizer params error: $e');
             }),
@@ -168,8 +208,11 @@ class JustAudioPlayerService implements AudioPlayerService {
     TuneAudioParams params,
   ) async {
     final minDb = eqParams.minDecibels;
-    final maxDb = eqParams.maxDecibels;
-    for (final band in eqParams.bands) {
+    final maxDb = math.min(eqParams.maxDecibels, _maxSafeEqBoostDb);
+    final futures = <Future<void>>[];
+
+    for (var i = 0; i < eqParams.bands.length; i++) {
+      final band = eqParams.bands[i];
       final freq = band.centerFrequency;
       final double targetDb;
       if (freq < 300.0) {
@@ -179,35 +222,34 @@ class JustAudioPlayerService implements AudioPlayerService {
       } else {
         targetDb = params.eqHighDb;
       }
-      await band.setGain(targetDb.clamp(minDb, maxDb).toDouble());
+      final clampedDb = targetDb.clamp(minDb, maxDb).toDouble();
+      final prevDb = _lastAppliedBandGains[i];
+      if (prevDb == null || (clampedDb - prevDb).abs() >= 0.25) {
+        _lastAppliedBandGains[i] = clampedDb;
+        futures.add(band.setGain(clampedDb).catchError((_) {}));
+      }
+    }
+
+    if (futures.isNotEmpty) {
+      await Future.wait(futures);
     }
   }
 
-  Future<void> _applySpeedAndPitch(TuneAudioParams params) async {
-    final speed = params.playbackSpeed.clamp(0.80, 1.15).toDouble();
-    final pitch = params.pitch.clamp(0.95, 1.05).toDouble();
+  Future<void> _applySettledSpeed(TuneAudioParams params) async {
+    // Keep speed in a subtle, artifact-free range and never modulate pitch
+    // dynamically so Sonic time-stretcher does not smear or detune stems.
+    final speed = params.playbackSpeed.clamp(0.94, 1.06).toDouble();
+    if ((speed - _lastAppliedSpeed).abs() < 0.015) return;
+    _lastAppliedSpeed = speed;
 
-    if ((speed - _lastAppliedSpeed).abs() >= 0.005) {
-      _lastAppliedSpeed = speed;
-      await _player.setSpeed(speed).catchError((_) {});
-      if (_hasTextureStemLoaded) {
-        unawaited(_texturePlayer.setSpeed(speed).catchError((_) {}));
-      }
-      if (_hasEnergyStemLoaded) {
-        unawaited(_energyPlayer.setSpeed(speed).catchError((_) {}));
-      }
-    }
-
-    if ((pitch - _lastAppliedPitch).abs() >= 0.003) {
-      _lastAppliedPitch = pitch;
-      await _player.setPitch(pitch).catchError((_) {});
-      if (_hasTextureStemLoaded) {
-        unawaited(_texturePlayer.setPitch(pitch).catchError((_) {}));
-      }
-      if (_hasEnergyStemLoaded) {
-        unawaited(_energyPlayer.setPitch(pitch).catchError((_) {}));
-      }
-    }
+    final futures = <Future<void>>[
+      _player.setSpeed(speed).catchError((_) {}),
+      if (_hasTextureStemLoaded)
+        _texturePlayer.setSpeed(speed).catchError((_) {}),
+      if (_hasEnergyStemLoaded)
+        _energyPlayer.setSpeed(speed).catchError((_) {}),
+    ];
+    await Future.wait(futures);
   }
 
   void _initStreams() {
@@ -308,8 +350,8 @@ class JustAudioPlayerService implements AudioPlayerService {
       _fadeVolumeInBackground(fadeInDuration);
       unawaited(_prepareAndStartStems(soundscape));
       unawaited(_applyAudioBoost());
-      unawaited(_applyEqualizer(_currentTuneParams));
-      unawaited(_applySpeedAndPitch(_currentTuneParams));
+      unawaited(_applyEqualizer(_smoothedTuneParams));
+      unawaited(_applySettledSpeed(_smoothedTuneParams));
     } catch (error, stackTrace) {
       debugPrint(
         '[JustAudioPlayerService] Failed to load or play soundscape: '
@@ -393,8 +435,9 @@ class JustAudioPlayerService implements AudioPlayerService {
       await stemPlayer.setAudioSource(source);
       await stemPlayer.setLoopMode(LoopMode.one);
       await stemPlayer.setVolume(initialVolume);
-      unawaited(stemPlayer.setSpeed(_currentTuneParams.playbackSpeed).catchError((_) {}));
-      unawaited(stemPlayer.setPitch(_currentTuneParams.pitch).catchError((_) {}));
+      final settledSpeed =
+          _smoothedTuneParams.playbackSpeed.clamp(0.94, 1.06).toDouble();
+      unawaited(stemPlayer.setSpeed(settledSpeed).catchError((_) {}));
       unawaited(stemPlayer.play().catchError((Object _) {}));
       return true;
     } catch (e) {
@@ -455,8 +498,8 @@ class JustAudioPlayerService implements AudioPlayerService {
       _updateStatus(AudioEngineStatus.playing);
       _fadeVolumeInBackground(const Duration(milliseconds: 600));
       unawaited(_applyAudioBoost());
-      unawaited(_applyEqualizer(_currentTuneParams));
-      unawaited(_applySpeedAndPitch(_currentTuneParams));
+      unawaited(_applyEqualizer(_smoothedTuneParams));
+      unawaited(_applySettledSpeed(_smoothedTuneParams));
     } catch (error, stackTrace) {
       debugPrint('[JustAudioPlayerService] Resume failed: $error\n$stackTrace');
       _updateStatus(AudioEngineStatus.error);
@@ -526,77 +569,133 @@ class JustAudioPlayerService implements AudioPlayerService {
   @override
   Future<void> applyTuneParams(TuneAudioParams params) async {
     _currentTuneParams = params;
-    if (_isApplyingTune) {
-      _queuedTuneParams = params;
+
+    // Debounce tempo changes until the user settles so Sonic time-stretching
+    // does not smear transients or knock stems out of sync during active drags.
+    _speedSettleTimer?.cancel();
+    if (_loadedSoundscapeId != null &&
+        _currentStatus == AudioEngineStatus.playing) {
+      _speedSettleTimer = Timer(_speedSettleDelay, () {
+        if (_loadedSoundscapeId != null &&
+            _currentStatus == AudioEngineStatus.playing) {
+          unawaited(_applySettledSpeed(_currentTuneParams));
+        }
+      });
+    }
+
+    if (_loadedSoundscapeId == null ||
+        _currentStatus != AudioEngineStatus.playing) {
+      // Not actively playing: snap smoothed params immediately so next play starts clean.
+      _smoothedTuneParams = params;
+      _tuneRampTimer?.cancel();
+      _tuneRampTimer = null;
+      await _applySmoothedParamsStep(_smoothedTuneParams);
       return;
     }
 
-    _isApplyingTune = true;
+    // Start smooth 30ms exponential ramp if not already running.
+    _tuneRampTimer ??= Timer.periodic(_tuneRampInterval, (_) {
+      unawaited(_tickTuneRamp());
+    });
+  }
+
+  Future<void> _tickTuneRamp() async {
+    final target = _currentTuneParams;
+    final curr = _smoothedTuneParams;
+
+    final next = TuneAudioParams(
+      masterGain: _lerpStep(curr.masterGain, target.masterGain),
+      coreGain: _lerpStep(curr.coreGain, target.coreGain),
+      textureGain: _lerpStep(curr.textureGain, target.textureGain),
+      energyGain: _lerpStep(curr.energyGain, target.energyGain),
+      loudnessBoostDb: _lerpStep(curr.loudnessBoostDb, target.loudnessBoostDb),
+      eqLowDb: _lerpStep(curr.eqLowDb, target.eqLowDb),
+      eqMidDb: _lerpStep(curr.eqMidDb, target.eqMidDb),
+      eqHighDb: _lerpStep(curr.eqHighDb, target.eqHighDb),
+      playbackSpeed: target.playbackSpeed,
+      pitch: target.pitch,
+    );
+
+    final converged =
+        (next.masterGain - target.masterGain).abs() < 0.002 &&
+        (next.coreGain - target.coreGain).abs() < 0.002 &&
+        (next.textureGain - target.textureGain).abs() < 0.002 &&
+        (next.energyGain - target.energyGain).abs() < 0.002 &&
+        (next.loudnessBoostDb - target.loudnessBoostDb).abs() < 0.04 &&
+        (next.eqLowDb - target.eqLowDb).abs() < 0.06 &&
+        (next.eqMidDb - target.eqMidDb).abs() < 0.06 &&
+        (next.eqHighDb - target.eqHighDb).abs() < 0.06;
+
+    _smoothedTuneParams = converged ? target : next;
+
+    if (converged) {
+      _tuneRampTimer?.cancel();
+      _tuneRampTimer = null;
+    }
+
+    if (_isApplyingTuneStep) return;
+    _isApplyingTuneStep = true;
     try {
-      TuneAudioParams? next = params;
-      while (next != null) {
-        _queuedTuneParams = null;
-        await _applyTuneParamsInternal(next);
-        next = _queuedTuneParams;
-      }
+      await _applySmoothedParamsStep(_smoothedTuneParams);
     } finally {
-      _isApplyingTune = false;
+      _isApplyingTuneStep = false;
     }
   }
 
-  Future<void> _applyTuneParamsInternal(TuneAudioParams params) async {
-    _currentTuneParams = params;
-    _cancelFade();
+  double _lerpStep(double current, double target) {
+    return current + ((target - current) * _tuneRampAlpha);
+  }
+
+  Future<void> _applySmoothedParamsStep(TuneAudioParams params) async {
+    final futures = <Future<void>>[];
 
     if (_loadedSoundscapeId != null &&
         _currentStatus == AudioEngineStatus.playing) {
-      final coreVol = _targetCoreVolume;
-      if ((coreVol - _lastAppliedCoreVol).abs() >= 0.004) {
-        _lastAppliedCoreVol = coreVol;
-        await _player.setVolume(coreVol).catchError((_) {});
+      final vols = _computeStemVolumes(params);
+
+      // Do not fight an active fade-in / fade-out on the core player.
+      if (!_isFading && (vols.core - _lastAppliedCoreVol).abs() >= 0.003) {
+        _lastAppliedCoreVol = vols.core;
+        futures.add(_player.setVolume(vols.core).catchError((_) {}));
       }
 
-      if (_hasTextureStemLoaded) {
-        final texVol = _targetTextureVolume;
-        if ((texVol - _lastAppliedTextureVol).abs() >= 0.004) {
-          _lastAppliedTextureVol = texVol;
-          await _texturePlayer.setVolume(texVol).catchError((_) {});
-        }
+      if (_hasTextureStemLoaded &&
+          (vols.texture - _lastAppliedTextureVol).abs() >= 0.003) {
+        _lastAppliedTextureVol = vols.texture;
+        futures.add(_texturePlayer.setVolume(vols.texture).catchError((_) {}));
       }
 
-      if (_hasEnergyStemLoaded) {
-        final energyVol = _targetEnergyVolume;
-        if ((energyVol - _lastAppliedEnergyVol).abs() >= 0.004) {
-          _lastAppliedEnergyVol = energyVol;
-          await _energyPlayer.setVolume(energyVol).catchError((_) {});
-        }
+      if (_hasEnergyStemLoaded &&
+          (vols.energy - _lastAppliedEnergyVol).abs() >= 0.003) {
+        _lastAppliedEnergyVol = vols.energy;
+        futures.add(_energyPlayer.setVolume(vols.energy).catchError((_) {}));
       }
     }
 
-    if ((params.loudnessBoostDb - _lastAppliedBoostDb).abs() >= 0.05) {
+    if ((params.loudnessBoostDb - _lastAppliedBoostDb).abs() >= 0.12) {
       _lastAppliedBoostDb = params.loudnessBoostDb;
-      await _applyAudioBoost(params.loudnessBoostDb);
+      futures.add(_applyAudioBoost(params.loudnessBoostDb));
     }
 
     final eqChanged = _lastAppliedEqLow.isNaN ||
-        (params.eqLowDb - _lastAppliedEqLow).abs() >= 0.15 ||
-        (params.eqMidDb - _lastAppliedEqMid).abs() >= 0.15 ||
-        (params.eqHighDb - _lastAppliedEqHigh).abs() >= 0.15;
+        (params.eqLowDb - _lastAppliedEqLow).abs() >= 0.20 ||
+        (params.eqMidDb - _lastAppliedEqMid).abs() >= 0.20 ||
+        (params.eqHighDb - _lastAppliedEqHigh).abs() >= 0.20;
     if (eqChanged) {
       _lastAppliedEqLow = params.eqLowDb;
       _lastAppliedEqMid = params.eqMidDb;
       _lastAppliedEqHigh = params.eqHighDb;
-      await _applyEqualizer(params);
+      futures.add(_applyEqualizer(params));
     }
 
-    if (_loadedSoundscapeId != null &&
-        _currentStatus == AudioEngineStatus.playing) {
-      await _applySpeedAndPitch(params);
+    if (futures.isNotEmpty) {
+      await Future.wait(futures);
     }
   }
 
   void _cancelFade() {
     _fadeGeneration++;
+    _isFading = false;
   }
 
   /// Tối ưu tần suất gọi MethodChannel (stepInterval = 100ms) để không gây nghẽn UI/Bridge.
@@ -606,28 +705,39 @@ class JustAudioPlayerService implements AudioPlayerService {
     required Duration duration,
   }) async {
     final generation = ++_fadeGeneration;
-    if (duration <= Duration.zero) {
-      await _player.setVolume(to.clamp(0.0, _maxPlayerVolume).toDouble());
-      return;
-    }
+    _isFading = true;
+    try {
+      if (duration <= Duration.zero) {
+        await _player.setVolume(to.clamp(0.0, _maxPlayerVolume).toDouble());
+        return;
+      }
 
-    const stepInterval = Duration(milliseconds: 100);
-    final steps = (duration.inMilliseconds ~/ stepInterval.inMilliseconds)
-        .clamp(1, 150);
-    final delay = Duration(milliseconds: duration.inMilliseconds ~/ steps);
+      const stepInterval = Duration(milliseconds: 100);
+      final steps = (duration.inMilliseconds ~/ stepInterval.inMilliseconds)
+          .clamp(1, 150);
+      final delay = Duration(milliseconds: duration.inMilliseconds ~/ steps);
 
-    for (var step = 1; step <= steps; step++) {
-      await Future<void>.delayed(delay);
-      if (generation != _fadeGeneration) return;
-      final progress = step / steps;
-      final volume = from + ((to - from) * progress);
-      await _player.setVolume(volume.clamp(0.0, _maxPlayerVolume).toDouble());
+      for (var step = 1; step <= steps; step++) {
+        await Future<void>.delayed(delay);
+        if (generation != _fadeGeneration) return;
+        final progress = step / steps;
+        final volume = from + ((to - from) * progress);
+        await _player.setVolume(volume.clamp(0.0, _maxPlayerVolume).toDouble());
+      }
+    } finally {
+      if (generation == _fadeGeneration) {
+        _isFading = false;
+      }
     }
   }
 
   @override
   Future<void> dispose() async {
     _cancelFade();
+    _tuneRampTimer?.cancel();
+    _tuneRampTimer = null;
+    _speedSettleTimer?.cancel();
+    _speedSettleTimer = null;
     await _playerStateSubscription?.cancel();
     await _player.dispose();
     await _texturePlayer.dispose();

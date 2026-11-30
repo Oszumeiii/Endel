@@ -28,7 +28,7 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
   static const minimumCustomDuration = Duration(minutes: 5);
   static const maximumCustomDuration = Duration(hours: 8);
   static const _endFadeDuration = Duration(seconds: 15);
-  static const _tuneAudioThrottleInterval = Duration(milliseconds: 65);
+  static const _tuneAudioThrottleInterval = Duration(milliseconds: 35);
 
   final SoundscapeRepository _repository;
   final AudioPlayerService _audioService;
