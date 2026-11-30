@@ -20,6 +20,8 @@ class _Keys {
   static const soundscapeCategory = 'soundscape_category';
   static const soundscapeTrackPrefix = 'soundscape_track_';
   static const soundscapeWaveStyle = 'soundscape_wave_style';
+  static const soundscapeTuneXPrefix = 'soundscape_tune_x_';
+  static const soundscapeTuneYPrefix = 'soundscape_tune_y_';
 }
 
 class Storage {
@@ -168,6 +170,21 @@ class Storage {
 
   static Future<void> setSoundscapeWaveStyleId(String? waveStyleId) =>
       _set(_Keys.soundscapeWaveStyle, waveStyleId);
+
+  static double? soundscapeTuneX(String categoryId) =>
+      _get<double>('${_Keys.soundscapeTuneXPrefix}$categoryId');
+
+  static double? soundscapeTuneY(String categoryId) =>
+      _get<double>('${_Keys.soundscapeTuneYPrefix}$categoryId');
+
+  static Future<void> setSoundscapeTunePosition(
+    String categoryId,
+    double x,
+    double y,
+  ) async {
+    await _set('${_Keys.soundscapeTuneXPrefix}$categoryId', x);
+    await _set('${_Keys.soundscapeTuneYPrefix}$categoryId', y);
+  }
 
   static String? get deviceName => _get(_Keys.deviceName);
 

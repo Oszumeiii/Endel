@@ -6,10 +6,12 @@ import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
 
 import '../../data/repositories/soundscape_repository_impl.dart';
 import '../../domain/entities/soundscape_item.dart';
+import '../../domain/entities/tune_sound_config.dart';
 import '../../domain/enums/soundscape_category.dart';
 import '../../domain/enums/wave_style.dart';
 import '../../domain/repositories/soundscape_repository.dart';
 import '../../domain/services/audio_player_service.dart';
+import '../../domain/services/tune_sound_mapper.dart';
 import '../../services/just_audio_player_service.dart';
 import 'soundscape_state.dart';
 
@@ -26,6 +28,7 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
   static const minimumCustomDuration = Duration(minutes: 5);
   static const maximumCustomDuration = Duration(hours: 8);
   static const _endFadeDuration = Duration(seconds: 15);
+  static const _tuneAudioThrottleInterval = Duration(milliseconds: 65);
 
   final SoundscapeRepository _repository;
   final AudioPlayerService _audioService;
@@ -39,6 +42,8 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
 
   StreamSubscription<AudioEngineStatus>? _audioStatusSubscription;
   Timer? _tickerTimer;
+  Timer? _tuneAudioThrottleTimer;
+  TuneAudioParams? _pendingTuneAudioParams;
   Duration _lastTickerElapsed = Duration.zero;
   String? _loadedSoundscapeId;
   bool _isFadingOutAtEnd = false;
@@ -66,18 +71,31 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     final manualWaveStyle = WaveStyle.values.where(
       (style) => style.id == savedWaveStyleId,
     );
+    final tunePosition = _loadTunePosition(category);
     return SoundscapeState(
       selectedSoundscape: selectedSoundscape,
       availableSoundscapes: items,
       selectedCategory: category,
       manualWaveStyle: manualWaveStyle.isEmpty ? null : manualWaveStyle.first,
+      tunePosition: tunePosition,
     );
+  }
+
+  static TunePosition _loadTunePosition(SoundscapeCategory category) {
+    final savedX = Storage.soundscapeTuneX(category.id);
+    final savedY = Storage.soundscapeTuneY(category.id);
+    if (savedX != null && savedY != null) {
+      return TunePosition.clamped(savedX, savedY);
+    }
+    return TuneSoundMapper.defaultPositionFor(category);
   }
 
   void _init() {
     if (_audioService.currentStatus != AudioEngineStatus.idle) {
       emit(state.copyWith(audioStatus: _audioService.currentStatus));
     }
+    unawaited(_audioService.configureStems(state.availableSoundscapes));
+    unawaited(_audioService.applyTuneParams(state.tuneAudioParams));
     _audioStatusSubscription = _audioService.statusStream.listen(
       _handleAudioStatus,
       onError: (Object error, StackTrace stackTrace) {
@@ -123,14 +141,31 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     List<SoundscapeItem>? items,
   }) async {
     final wasPlaying = state.isPlaying;
+    final categoryChanged = state.selectedCategory != soundscape.category;
+    final nextTunePosition = categoryChanged
+        ? _loadTunePosition(soundscape.category)
+        : state.tunePosition;
+    final resolvedItems =
+        items ?? _repository.getByCategory(soundscape.category);
+
     await Storage.setSoundscapeCategoryId(soundscape.category.id);
     await Storage.setSoundscapeTrackId(soundscape.category.id, soundscape.id);
     emit(
       state.copyWith(
         selectedSoundscape: soundscape,
         selectedCategory: soundscape.category,
-        availableSoundscapes:
-            items ?? _repository.getByCategory(soundscape.category),
+        availableSoundscapes: resolvedItems,
+        tunePosition: nextTunePosition,
+      ),
+    );
+
+    unawaited(_audioService.configureStems(resolvedItems));
+    unawaited(
+      _audioService.applyTuneParams(
+        TuneSoundMapper.mapToAudioParams(
+          soundscape.category,
+          nextTunePosition,
+        ),
       ),
     );
 
@@ -268,6 +303,62 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     emit(state.copyWith(manualWaveStyle: () => waveStyle));
   }
 
+  /// Cập nhật tọa độ puck Tune Sound theo thời gian thực.
+  ///
+  /// - Cập nhật state & visual ngay lập tức (60/120 FPS).
+  /// - Throttle & coalesce tham số gửi xuống [AudioPlayerService] mỗi 65ms
+  ///   để tránh nghẽn MethodChannel gây giật âm/lag khi kéo nhanh.
+  /// - Khi [persist] = true (khi thả tay hoặc thoát), flush ngay và lưu theo mode.
+  Future<void> updateTunePosition(
+    TunePosition position, {
+    bool persist = false,
+  }) async {
+    final clamped = TunePosition.clamped(position.x, position.y);
+    emit(state.copyWith(tunePosition: clamped));
+    final params = TuneSoundMapper.mapToAudioParams(
+      state.selectedCategory,
+      clamped,
+    );
+
+    if (persist) {
+      _tuneAudioThrottleTimer?.cancel();
+      _tuneAudioThrottleTimer = null;
+      _pendingTuneAudioParams = null;
+      unawaited(_audioService.applyTuneParams(params));
+      await Storage.setSoundscapeTunePosition(
+        state.selectedCategory.id,
+        clamped.x,
+        clamped.y,
+      );
+      return;
+    }
+
+    _pendingTuneAudioParams = params;
+    if (_tuneAudioThrottleTimer == null) {
+      unawaited(_audioService.applyTuneParams(params));
+      _pendingTuneAudioParams = null;
+      _tuneAudioThrottleTimer = Timer(_tuneAudioThrottleInterval, _flushTuneAudio);
+    }
+  }
+
+  void _flushTuneAudio() {
+    _tuneAudioThrottleTimer = null;
+    final pending = _pendingTuneAudioParams;
+    _pendingTuneAudioParams = null;
+    if (pending != null) {
+      unawaited(_audioService.applyTuneParams(pending));
+      _tuneAudioThrottleTimer = Timer(_tuneAudioThrottleInterval, _flushTuneAudio);
+    }
+  }
+
+  /// Đặt lại vị trí Tune Sound về mặc định tối ưu của mode hiện tại.
+  Future<void> resetTunePosition() async {
+    final defaultPos = TuneSoundMapper.defaultPositionFor(
+      state.selectedCategory,
+    );
+    await updateTunePosition(defaultPos, persist: true);
+  }
+
   void _startTicker() {
     if (_tickerTimer != null) return;
     _tickerStopwatch
@@ -349,6 +440,8 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
   @override
   Future<void> close() async {
     _stopTicker();
+    _tuneAudioThrottleTimer?.cancel();
+    _tuneAudioThrottleTimer = null;
     await _audioStatusSubscription?.cancel();
     await _audioService.dispose();
     return super.close();

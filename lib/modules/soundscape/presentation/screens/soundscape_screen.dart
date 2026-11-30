@@ -12,6 +12,7 @@ import '../widgets/endel_visual_selector.dart';
 import '../widgets/endel_visualizer.dart';
 import '../widgets/soundscape_category_bar.dart';
 import '../widgets/soundscape_hud_header.dart';
+import '../widgets/tune_sound_sheet.dart';
 import '../widgets/visual_selector_sheet.dart';
 
 /// Màn hình chính của Endel Soundscape:
@@ -63,6 +64,53 @@ class _SoundscapeView extends StatelessWidget {
     );
   }
 
+  void _showTuneSoundSheet(
+    BuildContext context,
+    SoundscapeCubit cubit,
+  ) {
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Dismiss Tune Sound',
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (dialogContext, animation, secondaryAnimation) {
+        return Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => Navigator.of(dialogContext).pop(),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                Center(
+                  child: TuneSoundSheet(cubit: cubit),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,7 +141,7 @@ class _SoundscapeView extends StatelessWidget {
                   >(
                     selector: (state) => (
                       isPlaying: state.isPlaying,
-                      themeConfig: state.selectedSoundscape.themeConfig,
+                      themeConfig: state.modulatedThemeConfig,
                       activeWaveStyle: state.activeWaveStyle,
                       bpm: state.selectedCategory.bpm,
                     ),
@@ -194,6 +242,57 @@ class _SoundscapeView extends StatelessWidget {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                // 0. Nút Tune Sound nằm giữa phía trên phần chọn hình động
+                                Center(
+                                  child: GestureDetector(
+                                    key: const Key('tune_sound_button'),
+                                    onTap: () => _showTuneSoundSheet(
+                                      context,
+                                      context.read<SoundscapeCubit>(),
+                                    ),
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 7,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF141618)
+                                            .withValues(alpha: 0.78),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.16),
+                                          width: 0.9,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.tune_rounded,
+                                            size: 14,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.85),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            'Tune Sound',
+                                            style: TextStyle(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.9),
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              letterSpacing: 0.4,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: isShort ? 6 : 10),
+
                                 // 1. Thanh chọn ảnh động: Đưa danh sách xuống bên trên thanh chọn thời gian
                                 BlocSelector<
                                   SoundscapeCubit,

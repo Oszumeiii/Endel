@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:rvc_mobile_application/modules/soundscape/data/soundscape_registry.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/entities/soundscape_item.dart';
+import 'package:rvc_mobile_application/modules/soundscape/domain/entities/tune_sound_config.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/enums/soundscape_category.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/enums/wave_style.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/services/audio_player_service.dart';
@@ -234,6 +235,8 @@ class _FakeAudioPlayerService implements AudioPlayerService {
   final StreamController<AudioEngineStatus> _statusController =
       StreamController<AudioEngineStatus>.broadcast();
   final List<SoundscapeItem> playedSoundscapes = [];
+  final List<TuneAudioParams> appliedTuneParams = [];
+  List<SoundscapeItem> configuredStems = const [];
   AudioEngineStatus _currentStatus = AudioEngineStatus.idle;
   Completer<void>? playGate;
   bool failNextPlay = false;
@@ -296,6 +299,16 @@ class _FakeAudioPlayerService implements AudioPlayerService {
 
   @override
   Future<void> setVolume(double volume) async {}
+
+  @override
+  Future<void> configureStems(List<SoundscapeItem> stemCandidates) async {
+    configuredStems = stemCandidates;
+  }
+
+  @override
+  Future<void> applyTuneParams(TuneAudioParams params) async {
+    appliedTuneParams.add(params);
+  }
 
   @override
   Future<void> dispose() async {

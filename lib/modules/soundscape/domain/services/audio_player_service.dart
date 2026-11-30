@@ -1,4 +1,5 @@
 import '../entities/soundscape_item.dart';
+import '../entities/tune_sound_config.dart';
 
 /// Trạng thái phát âm thanh
 enum AudioEngineStatus {
@@ -47,6 +48,12 @@ abstract class AudioPlayerService {
 
   /// Điều chỉnh âm lượng từ 0.0 đến 1.0
   Future<void> setVolume(double volume);
+
+  /// Cấu hình danh sách stem/track bổ trợ cho real-time mixer theo category.
+  Future<void> configureStems(List<SoundscapeItem> stemCandidates);
+
+  /// Áp dụng tham số mixer từ Tune Sound theo thời gian thực.
+  Future<void> applyTuneParams(TuneAudioParams params);
 
   /// Giải phóng tài nguyên
   Future<void> dispose();

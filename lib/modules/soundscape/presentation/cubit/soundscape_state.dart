@@ -1,8 +1,11 @@
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/soundscape_item.dart';
+import '../../domain/entities/tune_sound_config.dart';
+import '../../domain/entities/visual_theme_config.dart';
 import '../../domain/enums/soundscape_category.dart';
 import '../../domain/enums/wave_style.dart';
 import '../../domain/services/audio_player_service.dart';
+import '../../domain/services/tune_sound_mapper.dart';
 
 class SoundscapeState extends Equatable {
   const SoundscapeState({
@@ -15,6 +18,7 @@ class SoundscapeState extends Equatable {
     this.elapsedDuration = Duration.zero,
     this.isControlsVisible = true,
     this.manualWaveStyle,
+    this.tunePosition = TunePosition.center,
   });
 
   /// Bài soundscape đang được chọn
@@ -43,6 +47,25 @@ class SoundscapeState extends Equatable {
 
   /// Kiểu hoạt ảnh chọn thủ công (null = Tự động chọn theo themeConfig của bài soundscape)
   final WaveStyle? manualWaveStyle;
+
+  /// Tọa độ puck Tune Sound hiện tại (x: 0 Dense..1 Sparse, y: 0 Soft..1 Intense)
+  final TunePosition tunePosition;
+
+  /// Tham số audio mixer hiện tại được map theo mode & tọa độ puck
+  TuneAudioParams get tuneAudioParams =>
+      TuneSoundMapper.mapToAudioParams(selectedCategory, tunePosition);
+
+  /// Tham số điều biến visual hiện tại được map theo mode & tọa độ puck
+  TuneVisualParams get tuneVisualParams =>
+      TuneSoundMapper.mapToVisualParams(selectedCategory, tunePosition);
+
+  /// Theme visual đã được điều biến theo vị trí puck Tune Sound
+  VisualThemeConfig get modulatedThemeConfig =>
+      tuneVisualParams.applyToTheme(selectedSoundscape.themeConfig);
+
+  /// Mô tả ngắn trạng thái tâm lý hiện tại theo mode và góc puck
+  String get tuneZoneDescription =>
+      TuneSoundMapper.describeZone(selectedCategory, tunePosition);
 
   /// Hoạt ảnh đang hoạt động thực tế
   WaveStyle get activeWaveStyle =>
@@ -102,6 +125,7 @@ class SoundscapeState extends Equatable {
     Duration? elapsedDuration,
     bool? isControlsVisible,
     WaveStyle? Function()? manualWaveStyle,
+    TunePosition? tunePosition,
   }) {
     return SoundscapeState(
       selectedSoundscape: selectedSoundscape ?? this.selectedSoundscape,
@@ -116,6 +140,7 @@ class SoundscapeState extends Equatable {
       isControlsVisible: isControlsVisible ?? this.isControlsVisible,
       manualWaveStyle:
           manualWaveStyle != null ? manualWaveStyle() : this.manualWaveStyle,
+      tunePosition: tunePosition ?? this.tunePosition,
     );
   }
 
@@ -130,5 +155,6 @@ class SoundscapeState extends Equatable {
         elapsedDuration,
         isControlsVisible,
         manualWaveStyle,
+        tunePosition,
       ];
 }

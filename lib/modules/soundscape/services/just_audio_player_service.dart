@@ -5,17 +5,22 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import '../domain/entities/soundscape_item.dart';
+import '../domain/entities/tune_sound_config.dart';
 import '../domain/services/audio_player_service.dart';
 
 /// JustAudio implementation with looping playback, background service, safe loudness boost,
-/// and cancellable fades supporting both MP3 and M4A files seamlessly.
+/// multi-layer real-time Tune Sound stem mixer, and cancellable fades supporting MP3 and M4A.
 class JustAudioPlayerService implements AudioPlayerService {
   JustAudioPlayerService({
     AudioPlayer? player,
+    AudioPlayer? texturePlayer,
+    AudioPlayer? energyPlayer,
     AndroidLoudnessEnhancer? loudnessEnhancer,
     double targetGainDb = defaultTargetGainDb,
   })  : _targetGainDb = targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
         _loudnessEnhancer = loudnessEnhancer ?? AndroidLoudnessEnhancer(),
+        _texturePlayer = texturePlayer ?? AudioPlayer(handleAudioSessionActivation: false),
+        _energyPlayer = energyPlayer ?? AudioPlayer(handleAudioSessionActivation: false),
         _player = player ??
             _createPlayerWithBoost(
               loudnessEnhancer ?? AndroidLoudnessEnhancer(),
@@ -56,20 +61,62 @@ class JustAudioPlayerService implements AudioPlayerService {
   final double _targetGainDb;
   final AndroidLoudnessEnhancer _loudnessEnhancer;
   final AudioPlayer _player;
+  final AudioPlayer _texturePlayer;
+  final AudioPlayer _energyPlayer;
   final StreamController<AudioEngineStatus> _statusController =
       StreamController<AudioEngineStatus>.broadcast();
 
   AudioEngineStatus _currentStatus = AudioEngineStatus.idle;
   StreamSubscription? _playerStateSubscription;
   String? _loadedSoundscapeId;
+  List<SoundscapeItem> _stemCandidates = const [];
+  TuneAudioParams _currentTuneParams = TuneAudioParams.neutral;
+  double _masterVolumeScale = 1.0;
+  bool _hasTextureStemLoaded = false;
+  bool _hasEnergyStemLoaded = false;
+  bool _isApplyingTune = false;
+  TuneAudioParams? _queuedTuneParams;
+  double _lastAppliedCoreVol = -1.0;
+  double _lastAppliedTextureVol = -1.0;
+  double _lastAppliedEnergyVol = -1.0;
+  double _lastAppliedBoostDb = -1.0;
   int _fadeGeneration = 0;
   bool _errorLatched = false;
 
-  Future<void> _applyAudioBoost() async {
+  /// Current real-time mixer parameters applied to the audio engine.
+  TuneAudioParams get currentTuneParams => _currentTuneParams;
+
+  double get _targetCoreVolume =>
+      (_currentTuneParams.masterGain *
+              _currentTuneParams.coreGain *
+              _masterVolumeScale)
+          .clamp(0.0, _maxPlayerVolume)
+          .toDouble();
+
+  double get _targetTextureVolume =>
+      (_currentTuneParams.masterGain *
+              _currentTuneParams.textureGain *
+              0.72 *
+              _masterVolumeScale)
+          .clamp(0.0, _maxPlayerVolume)
+          .toDouble();
+
+  double get _targetEnergyVolume =>
+      (_currentTuneParams.masterGain *
+              _currentTuneParams.energyGain *
+              0.72 *
+              _masterVolumeScale)
+          .clamp(0.0, _maxPlayerVolume)
+          .toDouble();
+
+  Future<void> _applyAudioBoost([double? overrideGainDb]) async {
     try {
-      final shouldBoost = _targetGainDb > 0.0;
+      final gainDb = (overrideGainDb ?? _currentTuneParams.loudnessBoostDb)
+          .clamp(0.0, maxSafeTargetGainDb)
+          .toDouble();
+      final shouldBoost = gainDb > 0.0 || _targetGainDb > 0.0;
       await _loudnessEnhancer.setEnabled(shouldBoost);
-      await _loudnessEnhancer.setTargetGain(_targetGainDb);
+      await _loudnessEnhancer.setTargetGain(gainDb);
     } catch (e) {
       debugPrint('[JustAudioPlayerService] Loudness enhancer activation error: $e');
     }
@@ -167,9 +214,11 @@ class JustAudioPlayerService implements AudioPlayerService {
       _loadedSoundscapeId = soundscape.id;
       await _player.setLoopMode(LoopMode.one);
       await _player.setVolume(0);
+      _masterVolumeScale = 1.0;
       _startPlayer();
       _updateStatus(AudioEngineStatus.playing);
       _fadeVolumeInBackground(fadeInDuration);
+      unawaited(_prepareAndStartStems(soundscape));
       unawaited(_applyAudioBoost());
     } catch (error, stackTrace) {
       debugPrint(
@@ -194,7 +243,11 @@ class JustAudioPlayerService implements AudioPlayerService {
 
   void _fadeVolumeInBackground(Duration duration) {
     unawaited(
-      _fadeVolume(from: _player.volume, to: _maxPlayerVolume, duration: duration).catchError((
+      _fadeVolume(
+        from: _player.volume,
+        to: _targetCoreVolume,
+        duration: duration,
+      ).catchError((
         Object error,
         StackTrace stackTrace,
       ) {
@@ -204,6 +257,64 @@ class JustAudioPlayerService implements AudioPlayerService {
         _updateStatus(AudioEngineStatus.error);
       }),
     );
+  }
+
+  Future<void> _prepareAndStartStems(SoundscapeItem primary) async {
+    final auxiliary = _stemCandidates
+        .where((item) => item.id != primary.id && item.audioPath.isNotEmpty)
+        .toList();
+
+    _hasTextureStemLoaded = false;
+    _hasEnergyStemLoaded = false;
+
+    if (auxiliary.isNotEmpty) {
+      _hasTextureStemLoaded = await _loadAndPlayStem(
+        _texturePlayer,
+        auxiliary.first,
+        _targetTextureVolume,
+      );
+    } else {
+      await _safeStopStem(_texturePlayer);
+    }
+
+    if (auxiliary.length > 1) {
+      _hasEnergyStemLoaded = await _loadAndPlayStem(
+        _energyPlayer,
+        auxiliary[1],
+        _targetEnergyVolume,
+      );
+    } else {
+      await _safeStopStem(_energyPlayer);
+    }
+  }
+
+  Future<bool> _loadAndPlayStem(
+    AudioPlayer stemPlayer,
+    SoundscapeItem stem,
+    double initialVolume,
+  ) async {
+    try {
+      await stemPlayer.stop();
+      final source = stem.isRemote
+          ? AudioSource.uri(Uri.parse(stem.audioPath))
+          : AudioSource.uri(
+              Uri.parse(Uri.encodeFull('asset:///${stem.audioPath}')),
+            );
+      await stemPlayer.setAudioSource(source);
+      await stemPlayer.setLoopMode(LoopMode.one);
+      await stemPlayer.setVolume(initialVolume);
+      unawaited(stemPlayer.play().catchError((Object _) {}));
+      return true;
+    } catch (e) {
+      debugPrint('[JustAudioPlayerService] Stem load skipped (${stem.id}): $e');
+      return false;
+    }
+  }
+
+  Future<void> _safeStopStem(AudioPlayer stemPlayer) async {
+    try {
+      await stemPlayer.stop();
+    } catch (_) {}
   }
 
   @override
@@ -219,7 +330,9 @@ class JustAudioPlayerService implements AudioPlayerService {
         );
       }
       await _player.pause();
-      await _player.setVolume(_maxPlayerVolume);
+      if (_hasTextureStemLoaded) unawaited(_texturePlayer.pause().catchError((_) {}));
+      if (_hasEnergyStemLoaded) unawaited(_energyPlayer.pause().catchError((_) {}));
+      await _player.setVolume(_targetCoreVolume);
       _updateStatus(AudioEngineStatus.paused);
     } catch (error, stackTrace) {
       debugPrint('[JustAudioPlayerService] Pause failed: $error\n$stackTrace');
@@ -239,6 +352,14 @@ class JustAudioPlayerService implements AudioPlayerService {
     try {
       await _player.setVolume(0);
       _startPlayer();
+      if (_hasTextureStemLoaded) {
+        await _texturePlayer.setVolume(_targetTextureVolume);
+        unawaited(_texturePlayer.play().catchError((_) {}));
+      }
+      if (_hasEnergyStemLoaded) {
+        await _energyPlayer.setVolume(_targetEnergyVolume);
+        unawaited(_energyPlayer.play().catchError((_) {}));
+      }
       _updateStatus(AudioEngineStatus.playing);
       _fadeVolumeInBackground(const Duration(milliseconds: 600));
       unawaited(_applyAudioBoost());
@@ -252,6 +373,12 @@ class JustAudioPlayerService implements AudioPlayerService {
   @override
   Future<void> fadeOut({required Duration duration}) async {
     if (!_player.playing) return;
+    if (_hasTextureStemLoaded) {
+      unawaited(_texturePlayer.setVolume(0).catchError((_) {}));
+    }
+    if (_hasEnergyStemLoaded) {
+      unawaited(_energyPlayer.setVolume(0).catchError((_) {}));
+    }
     await _fadeVolume(from: _player.volume, to: 0, duration: duration);
   }
 
@@ -271,6 +398,10 @@ class JustAudioPlayerService implements AudioPlayerService {
       }
       await _player.stop();
       await _player.seek(Duration.zero);
+      await _safeStopStem(_texturePlayer);
+      await _safeStopStem(_energyPlayer);
+      _hasTextureStemLoaded = false;
+      _hasEnergyStemLoaded = false;
       _loadedSoundscapeId = null;
       _updateStatus(AudioEngineStatus.idle);
     } catch (error, stackTrace) {
@@ -283,8 +414,75 @@ class JustAudioPlayerService implements AudioPlayerService {
   @override
   Future<void> setVolume(double volume) async {
     _cancelFade();
-    final target = (volume * _maxPlayerVolume).clamp(0.0, _maxPlayerVolume);
-    await _player.setVolume(target.toDouble());
+    _masterVolumeScale = volume.clamp(0.0, _maxPlayerVolume).toDouble();
+    await _player.setVolume(_targetCoreVolume);
+    if (_hasTextureStemLoaded) {
+      unawaited(_texturePlayer.setVolume(_targetTextureVolume).catchError((_) {}));
+    }
+    if (_hasEnergyStemLoaded) {
+      unawaited(_energyPlayer.setVolume(_targetEnergyVolume).catchError((_) {}));
+    }
+  }
+
+  @override
+  Future<void> configureStems(List<SoundscapeItem> stemCandidates) async {
+    _stemCandidates = List<SoundscapeItem>.unmodifiable(stemCandidates);
+  }
+
+  @override
+  Future<void> applyTuneParams(TuneAudioParams params) async {
+    _currentTuneParams = params;
+    if (_isApplyingTune) {
+      _queuedTuneParams = params;
+      return;
+    }
+
+    _isApplyingTune = true;
+    try {
+      TuneAudioParams? next = params;
+      while (next != null) {
+        _queuedTuneParams = null;
+        await _applyTuneParamsInternal(next);
+        next = _queuedTuneParams;
+      }
+    } finally {
+      _isApplyingTune = false;
+    }
+  }
+
+  Future<void> _applyTuneParamsInternal(TuneAudioParams params) async {
+    _currentTuneParams = params;
+    _cancelFade();
+
+    if (_loadedSoundscapeId != null &&
+        _currentStatus == AudioEngineStatus.playing) {
+      final coreVol = _targetCoreVolume;
+      if ((coreVol - _lastAppliedCoreVol).abs() >= 0.004) {
+        _lastAppliedCoreVol = coreVol;
+        await _player.setVolume(coreVol).catchError((_) {});
+      }
+
+      if (_hasTextureStemLoaded) {
+        final texVol = _targetTextureVolume;
+        if ((texVol - _lastAppliedTextureVol).abs() >= 0.004) {
+          _lastAppliedTextureVol = texVol;
+          await _texturePlayer.setVolume(texVol).catchError((_) {});
+        }
+      }
+
+      if (_hasEnergyStemLoaded) {
+        final energyVol = _targetEnergyVolume;
+        if ((energyVol - _lastAppliedEnergyVol).abs() >= 0.004) {
+          _lastAppliedEnergyVol = energyVol;
+          await _energyPlayer.setVolume(energyVol).catchError((_) {});
+        }
+      }
+    }
+
+    if ((params.loudnessBoostDb - _lastAppliedBoostDb).abs() >= 0.05) {
+      _lastAppliedBoostDb = params.loudnessBoostDb;
+      await _applyAudioBoost(params.loudnessBoostDb);
+    }
   }
 
   void _cancelFade() {
@@ -322,6 +520,8 @@ class JustAudioPlayerService implements AudioPlayerService {
     _cancelFade();
     await _playerStateSubscription?.cancel();
     await _player.dispose();
+    await _texturePlayer.dispose();
+    await _energyPlayer.dispose();
     await _statusController.close();
   }
 }

@@ -17,6 +17,7 @@ class SoundscapeHudHeader extends StatelessWidget {
     required this.isAutoVisual,
     this.onTapSoundscape,
     this.onTapVisualSelector,
+    this.onTapTuneSound,
   });
 
   final SoundscapeItem soundscape;
@@ -25,6 +26,7 @@ class SoundscapeHudHeader extends StatelessWidget {
   final bool isAutoVisual;
   final VoidCallback? onTapSoundscape;
   final VoidCallback? onTapVisualSelector;
+  final VoidCallback? onTapTuneSound;
 
   @override
   Widget build(BuildContext context) {
@@ -168,6 +170,36 @@ class SoundscapeHudHeader extends StatelessWidget {
               ),
             ),
           ),
+          if (onTapTuneSound != null) ...[
+            const SizedBox(width: 8),
+            Tooltip(
+              message: 'Tune Sound',
+              child: GestureDetector(
+                key: const Key('tune_sound_button'),
+                onTap: onTapTuneSound,
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF141618),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      width: 0.9,
+                    ),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.tune_rounded,
+                      size: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
