@@ -22,6 +22,7 @@ class _Keys {
   static const soundscapeWaveStyle = 'soundscape_wave_style';
   static const soundscapeTuneXPrefix = 'soundscape_tune_x_';
   static const soundscapeTuneYPrefix = 'soundscape_tune_y_';
+  static const hasSeenOnboarding = 'has_seen_onboarding';
 }
 
 class Storage {
@@ -189,4 +190,10 @@ class Storage {
   static String? get deviceName => _get(_Keys.deviceName);
 
   static Future<void> setDeviceName(String? val) => _set(_Keys.deviceName, val);
+
+  static bool get hasSeenOnboarding =>
+      _get<bool>(_Keys.hasSeenOnboarding) ?? false;
+
+  static Future<void> setHasSeenOnboarding(bool val) =>
+      _set(_Keys.hasSeenOnboarding, val);
 }

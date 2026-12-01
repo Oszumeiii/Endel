@@ -2116,5 +2116,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "splashTagline": "Soundscapes for focus, rest & sleep",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get Started",
+  "onboardingTitle1": "Adaptive Soundscapes",
+  "onboardingDesc1": "Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.",
+  "onboardingTitle2": "Tune Sound & Visuals",
+  "onboardingDesc2": "Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.",
+  "onboardingTitle3": "Timer & Zen Mode",
+  "onboardingDesc3": "Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion."
 }

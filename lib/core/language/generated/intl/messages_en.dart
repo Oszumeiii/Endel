@@ -545,6 +545,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "noneSelected": MessageLookupByLibrary.simpleMessage("None selected"),
     "nouveautes": MessageLookupByLibrary.simpleMessage("New Arrivals"),
     "ok": MessageLookupByLibrary.simpleMessage("OK"),
+    "onboardingDesc1": MessageLookupByLibrary.simpleMessage(
+      "Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.",
+    ),
+    "onboardingDesc2": MessageLookupByLibrary.simpleMessage(
+      "Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.",
+    ),
+    "onboardingDesc3": MessageLookupByLibrary.simpleMessage(
+      "Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion.",
+    ),
+    "onboardingGetStarted": MessageLookupByLibrary.simpleMessage("Get Started"),
+    "onboardingNext": MessageLookupByLibrary.simpleMessage("Next"),
+    "onboardingSkip": MessageLookupByLibrary.simpleMessage("Skip"),
+    "onboardingTitle1": MessageLookupByLibrary.simpleMessage(
+      "Adaptive Soundscapes",
+    ),
+    "onboardingTitle2": MessageLookupByLibrary.simpleMessage(
+      "Tune Sound & Visuals",
+    ),
+    "onboardingTitle3": MessageLookupByLibrary.simpleMessage(
+      "Timer & Zen Mode",
+    ),
     "openYourGallery": MessageLookupByLibrary.simpleMessage(
       "Open Your Gallery",
     ),
@@ -873,6 +894,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "skinTypeDry": MessageLookupByLibrary.simpleMessage("Dry"),
     "socialMedia": MessageLookupByLibrary.simpleMessage("Social Media"),
     "sort": MessageLookupByLibrary.simpleMessage("Sort"),
+    "splashTagline": MessageLookupByLibrary.simpleMessage(
+      "Soundscapes for focus, rest & sleep",
+    ),
     "step": MessageLookupByLibrary.simpleMessage("Step"),
     "submitReport": MessageLookupByLibrary.simpleMessage("Submit Report"),
     "submitting": MessageLookupByLibrary.simpleMessage("Submitting..."),

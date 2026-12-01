@@ -5,6 +5,9 @@ class Routers {
   ///[splashScreen] is the first screen of the app.
   static const splashScreen = '/';
 
+  ///[onboardingScreen] screen route.
+  static const onboardingScreen = '/onboarding';
+
   ///[welcomeScreen] screen route.
   static const welcomeScreen = '/welcome';
 

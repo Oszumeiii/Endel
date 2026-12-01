@@ -4838,6 +4838,96 @@ class S {
       args: [startDate, endDate, month],
     );
   }
+
+  /// `Soundscapes for focus, rest & sleep`
+  String get splashTagline {
+    return Intl.message(
+      'Soundscapes for focus, rest & sleep',
+      name: 'splashTagline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Skip`
+  String get onboardingSkip {
+    return Intl.message('Skip', name: 'onboardingSkip', desc: '', args: []);
+  }
+
+  /// `Next`
+  String get onboardingNext {
+    return Intl.message('Next', name: 'onboardingNext', desc: '', args: []);
+  }
+
+  /// `Get Started`
+  String get onboardingGetStarted {
+    return Intl.message(
+      'Get Started',
+      name: 'onboardingGetStarted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Adaptive Soundscapes`
+  String get onboardingTitle1 {
+    return Intl.message(
+      'Adaptive Soundscapes',
+      name: 'onboardingTitle1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.`
+  String get onboardingDesc1 {
+    return Intl.message(
+      'Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.',
+      name: 'onboardingDesc1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tune Sound & Visuals`
+  String get onboardingTitle2 {
+    return Intl.message(
+      'Tune Sound & Visuals',
+      name: 'onboardingTitle2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.`
+  String get onboardingDesc2 {
+    return Intl.message(
+      'Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.',
+      name: 'onboardingDesc2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Timer & Zen Mode`
+  String get onboardingTitle3 {
+    return Intl.message(
+      'Timer & Zen Mode',
+      name: 'onboardingTitle3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion.`
+  String get onboardingDesc3 {
+    return Intl.message(
+      'Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion.',
+      name: 'onboardingDesc3',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
