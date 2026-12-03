@@ -1050,6 +1050,97 @@ class MessageLookup extends MessageLookupByLibrary {
     "serumNoiBat": MessageLookupByLibrary.simpleMessage("Featured Serum"),
     "set_tried": MessageLookupByLibrary.simpleMessage("Set Tried"),
     "settings": MessageLookupByLibrary.simpleMessage("Settings"),
+    "settingsAbout": MessageLookupByLibrary.simpleMessage("About this app"),
+    "settingsAppearance": MessageLookupByLibrary.simpleMessage("Appearance"),
+    "settingsAudio": MessageLookupByLibrary.simpleMessage("Audio"),
+    "settingsCancel": MessageLookupByLibrary.simpleMessage("Cancel"),
+    "settingsChangesApplyToNewSessionsCurrent":
+        MessageLookupByLibrary.simpleMessage(
+          "Changes apply to new sessions. Current playback continues.",
+        ),
+    "settingsData": MessageLookupByLibrary.simpleMessage("Data"),
+    "settingsDefaultDuration": MessageLookupByLibrary.simpleMessage(
+      "Default duration",
+    ),
+    "settingsDefaultVolume": MessageLookupByLibrary.simpleMessage(
+      "Default volume",
+    ),
+    "settingsFadeIn": MessageLookupByLibrary.simpleMessage("Fade in"),
+    "settingsIntroSubtitle": MessageLookupByLibrary.simpleMessage(
+      "Shape your listening experience around your day.",
+    ),
+    "settingsIntroTitle": MessageLookupByLibrary.simpleMessage("Make it yours"),
+    "settingsLanguage": MessageLookupByLibrary.simpleMessage("Language"),
+    "settingsListeningMoments": MessageLookupByLibrary.simpleMessage(
+      "Listening moments",
+    ),
+    "settingsMakeTimeForYourself": MessageLookupByLibrary.simpleMessage(
+      "Make time for yourself",
+    ),
+    "settingsMin": MessageLookupByLibrary.simpleMessage("min"),
+    "settingsMinutes": MessageLookupByLibrary.simpleMessage("minutes"),
+    "settingsNotSet": MessageLookupByLibrary.simpleMessage("Not set"),
+    "settingsNotificationsAreNotAllowedEnableThem":
+        MessageLookupByLibrary.simpleMessage(
+          "Notifications are not allowed. Enable them in device settings.",
+        ),
+    "settingsOnlyAtTheTimeAndDays": MessageLookupByLibrary.simpleMessage(
+      "Only at the time and days you choose.",
+    ),
+    "settingsPersonalization": MessageLookupByLibrary.simpleMessage(
+      "Personalization",
+    ),
+    "settingsPreferredGoal": MessageLookupByLibrary.simpleMessage(
+      "Preferred goal",
+    ),
+    "settingsReduceMotion": MessageLookupByLibrary.simpleMessage(
+      "Reduce motion",
+    ),
+    "settingsReminderTime": MessageLookupByLibrary.simpleMessage(
+      "Reminder time",
+    ),
+    "settingsReminders": MessageLookupByLibrary.simpleMessage("Reminders"),
+    "settingsRemindersAreUnavailableOnThisDevice":
+        MessageLookupByLibrary.simpleMessage(
+          "Reminders are unavailable on this device.",
+        ),
+    "settingsReplayIntroduction": MessageLookupByLibrary.simpleMessage(
+      "Replay introduction",
+    ),
+    "settingsReset": MessageLookupByLibrary.simpleMessage("Reset"),
+    "settingsResetHabitsAudioPreferencesAndReminders":
+        MessageLookupByLibrary.simpleMessage(
+          "Reset habits, audio preferences and reminders. Your current session stays unchanged.",
+        ),
+    "settingsResetSettings": MessageLookupByLibrary.simpleMessage(
+      "Reset listening preferences",
+    ),
+    "settingsResetSettingsDetail": MessageLookupByLibrary.simpleMessage(
+      "Reset settings?",
+    ),
+    "settingsSeconds": MessageLookupByLibrary.simpleMessage("seconds"),
+    "settingsSessionTitle": MessageLookupByLibrary.simpleMessage(
+      "YOUR NEXT SESSION",
+    ),
+    "settingsStart": MessageLookupByLibrary.simpleMessage("Start"),
+    "settingsStoredOnThisDevice": MessageLookupByLibrary.simpleMessage(
+      "Stored on this device",
+    ),
+    "settingsSystem": MessageLookupByLibrary.simpleMessage("System"),
+    "settingsTheme": MessageLookupByLibrary.simpleMessage("Theme"),
+    "settingsUnableToSaveSettingsPleaseTry":
+        MessageLookupByLibrary.simpleMessage(
+          "Unable to save settings. Please try again.",
+        ),
+    "settingsUseYourPreferencesToPrepareNew":
+        MessageLookupByLibrary.simpleMessage(
+          "Use your preferences to prepare new sessions.",
+        ),
+    "settingsYourHabits": MessageLookupByLibrary.simpleMessage("Your habits"),
+    "settingsYourHabitsAndReminderPreferencesAre":
+        MessageLookupByLibrary.simpleMessage(
+          "Your habits and reminder preferences are stored locally.",
+        ),
     "showMore": MessageLookupByLibrary.simpleMessage("Show more"),
     "signIn": MessageLookupByLibrary.simpleMessage("Sign In"),
     "signUp": MessageLookupByLibrary.simpleMessage("Sign Up"),
@@ -1109,7 +1200,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "unfollow": MessageLookupByLibrary.simpleMessage("Unfollow"),
     "unknownPlayer": MessageLookupByLibrary.simpleMessage("UNKNOWN PLAYER"),
     "updateProfileFailed": m28,
+    "usageEmpty": MessageLookupByLibrary.simpleMessage(
+      "No listening time this week. Start a session to track your time.",
+    ),
+    "usageFootnote": MessageLookupByLibrary.simpleMessage(
+      "Counts audio playback only. History is stored on this device.",
+    ),
+    "usageHours": MessageLookupByLibrary.simpleMessage("hr"),
     "usageInfo": MessageLookupByLibrary.simpleMessage("Usage Information"),
+    "usageTitle": MessageLookupByLibrary.simpleMessage("Listening time"),
+    "usageUnderMinute": MessageLookupByLibrary.simpleMessage("Under 1 min"),
+    "usageWeekTotal": MessageLookupByLibrary.simpleMessage(
+      "Total listening this week",
+    ),
     "userNotFound": MessageLookupByLibrary.simpleMessage("User not found"),
     "userProfile": MessageLookupByLibrary.simpleMessage("User Profile"),
     "username": MessageLookupByLibrary.simpleMessage("Username"),

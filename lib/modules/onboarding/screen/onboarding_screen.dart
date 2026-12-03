@@ -8,7 +8,13 @@ import '../widgets/onboarding_visual.dart';
 
 @RoutePage()
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, this.onCompleteOverride});
+  const OnboardingScreen({
+    super.key,
+    this.onCompleteOverride,
+    this.previewOnly = false,
+  });
+
+  final bool previewOnly;
 
   final Future<void> Function()? onCompleteOverride;
 
@@ -78,6 +84,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _complete() async {
     if (_saving) return;
+    if (widget.previewOnly) {
+      Navigator.of(context).pop();
+      return;
+    }
     setState(() => _saving = true);
     try {
       if (widget.onCompleteOverride != null) {

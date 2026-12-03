@@ -13,13 +13,17 @@ import '../../domain/repositories/soundscape_repository.dart';
 import '../../domain/services/audio_player_service.dart';
 import '../../domain/services/tune_sound_mapper.dart';
 import '../../services/just_audio_player_service.dart';
+import '../../../settings/settings_data.dart';
+import '../../../settings/usage/listening_history.dart';
 import 'soundscape_state.dart';
 
 class SoundscapeCubit extends Cubit<SoundscapeState> {
   SoundscapeCubit({
     SoundscapeRepository? repository,
     AudioPlayerService? audioService,
-  }) : _repository = repository ?? const SoundscapeRepositoryImpl(),
+    ListeningTracker? listeningTracker,
+  }) : _listeningTracker = listeningTracker ?? ListeningTracker(),
+       _repository = repository ?? const SoundscapeRepositoryImpl(),
        _audioService = audioService ?? JustAudioPlayerService(),
        super(
          _createInitialState(repository ?? const SoundscapeRepositoryImpl()),
@@ -32,6 +36,7 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
   static const _endFadeDuration = Duration(seconds: 15);
   static const _tuneAudioThrottleInterval = Duration(milliseconds: 35);
 
+  final ListeningTracker _listeningTracker;
   final SoundscapeRepository _repository;
   final AudioPlayerService _audioService;
 
@@ -53,8 +58,12 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
 
   static SoundscapeState _createInitialState(SoundscapeRepository repo) {
     final defaultItem = repo.getDefaultSoundscape();
+    final preferences = SettingsData.load();
+    final categoryId = preferences.personalize
+        ? preferences.goal ?? Storage.soundscapeCategoryId
+        : Storage.soundscapeCategoryId;
     final savedCategory = SoundscapeCategory.values.where(
-      (category) => category.id == Storage.soundscapeCategoryId,
+      (category) => category.id == categoryId,
     );
     final preferredCategory = savedCategory.isEmpty
         ? defaultItem.category
@@ -74,7 +83,9 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
       (style) => style.id == savedWaveStyleId,
     );
     final tunePosition = _loadTunePosition(category);
-    final duration = Duration(minutes: Storage.onboardingSessionMinutes ?? 45);
+    final duration = Duration(
+      minutes: preferences.personalize ? preferences.minutes : 45,
+    );
     return SoundscapeState(
       selectedSoundscape: selectedSoundscape,
       availableSoundscapes: items,
@@ -96,6 +107,9 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
   }
 
   void _init() {
+    _listeningTracker.setPlaying(
+      _audioService.currentStatus == AudioEngineStatus.playing,
+    );
     if (_audioService.currentStatus != AudioEngineStatus.idle) {
       emit(state.copyWith(audioStatus: _audioService.currentStatus));
     }
@@ -106,12 +120,14 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
       onError: (Object error, StackTrace stackTrace) {
         debugPrint('[SoundscapeCubit] Audio status stream failed: $error');
         _stopTicker();
+        _listeningTracker.setPlaying(false);
         emit(state.copyWith(audioStatus: AudioEngineStatus.error));
       },
     );
   }
 
   void _handleAudioStatus(AudioEngineStatus status) {
+    _listeningTracker.setPlaying(status == AudioEngineStatus.playing);
     emit(state.copyWith(audioStatus: status));
     if (status == AudioEngineStatus.playing) {
       _startTicker();
@@ -223,7 +239,16 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
   Future<void> _playSelectedSoundscape() async {
     while (true) {
       final soundscape = state.selectedSoundscape;
-      await _runAudioAction(() => _audioService.playSoundscape(soundscape));
+      final preferences = SettingsData.load();
+      await _runAudioAction(() async {
+        await _audioService.setVolume(preferences.volume);
+        await _audioService.playSoundscape(
+          soundscape,
+          fadeInDuration: Duration(
+            milliseconds: (preferences.fadeSeconds * 1000).round(),
+          ),
+        );
+      });
       if (state.audioStatus == AudioEngineStatus.error) return;
 
       _loadedSoundscapeId = soundscape.id;
@@ -288,7 +313,11 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     _isFadingOutAtEnd = false;
 
     if (state.isPlaying) {
-      unawaited(_runAudioAction(() => _audioService.setVolume(1.0)));
+      unawaited(
+        _runAudioAction(
+          () => _audioService.setVolume(SettingsData.load().volume),
+        ),
+      );
     }
   }
 
@@ -436,6 +465,7 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     } catch (error, stackTrace) {
       debugPrint('[SoundscapeCubit] Audio action failed: $error\n$stackTrace');
       _stopTicker();
+      _listeningTracker.setPlaying(false);
       emit(state.copyWith(audioStatus: AudioEngineStatus.error));
     }
   }
@@ -446,6 +476,7 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     _tuneAudioThrottleTimer?.cancel();
     _tuneAudioThrottleTimer = null;
     await _audioStatusSubscription?.cancel();
+    await _listeningTracker.close();
     await _audioService.dispose();
     return super.close();
   }

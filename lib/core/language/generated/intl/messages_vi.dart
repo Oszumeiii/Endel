@@ -1112,6 +1112,99 @@ class MessageLookup extends MessageLookupByLibrary {
     "serumNoiBat": MessageLookupByLibrary.simpleMessage("Serum nổi bật"),
     "set_tried": MessageLookupByLibrary.simpleMessage("Đánh dấu thử"),
     "settings": MessageLookupByLibrary.simpleMessage("Cài đặt"),
+    "settingsAbout": MessageLookupByLibrary.simpleMessage("Thông tin ứng dụng"),
+    "settingsAppearance": MessageLookupByLibrary.simpleMessage("Giao diện"),
+    "settingsAudio": MessageLookupByLibrary.simpleMessage("Âm thanh"),
+    "settingsCancel": MessageLookupByLibrary.simpleMessage("Hủy"),
+    "settingsChangesApplyToNewSessionsCurrent":
+        MessageLookupByLibrary.simpleMessage(
+          "Thay đổi áp dụng cho phiên mới. Nhạc đang nghe không bị gián đoạn.",
+        ),
+    "settingsData": MessageLookupByLibrary.simpleMessage("Dữ liệu"),
+    "settingsDefaultDuration": MessageLookupByLibrary.simpleMessage(
+      "Thời lượng mặc định",
+    ),
+    "settingsDefaultVolume": MessageLookupByLibrary.simpleMessage(
+      "Âm lượng mặc định",
+    ),
+    "settingsFadeIn": MessageLookupByLibrary.simpleMessage("Âm thanh vào dần"),
+    "settingsIntroSubtitle": MessageLookupByLibrary.simpleMessage(
+      "Điều chỉnh trải nghiệm theo nhịp sống của bạn.",
+    ),
+    "settingsIntroTitle": MessageLookupByLibrary.simpleMessage(
+      "Không gian của bạn",
+    ),
+    "settingsLanguage": MessageLookupByLibrary.simpleMessage("Ngôn ngữ"),
+    "settingsListeningMoments": MessageLookupByLibrary.simpleMessage(
+      "Thời điểm thường nghe",
+    ),
+    "settingsMakeTimeForYourself": MessageLookupByLibrary.simpleMessage(
+      "Nhắc dành thời gian cho bạn",
+    ),
+    "settingsMin": MessageLookupByLibrary.simpleMessage("phút"),
+    "settingsMinutes": MessageLookupByLibrary.simpleMessage("phút"),
+    "settingsNotSet": MessageLookupByLibrary.simpleMessage("Chưa chọn"),
+    "settingsNotificationsAreNotAllowedEnableThem":
+        MessageLookupByLibrary.simpleMessage(
+          "Thông báo chưa được cấp quyền. Bạn có thể bật trong cài đặt của thiết bị.",
+        ),
+    "settingsOnlyAtTheTimeAndDays": MessageLookupByLibrary.simpleMessage(
+      "Chỉ gửi vào giờ và ngày bạn chọn.",
+    ),
+    "settingsPersonalization": MessageLookupByLibrary.simpleMessage(
+      "Cá nhân hóa",
+    ),
+    "settingsPreferredGoal": MessageLookupByLibrary.simpleMessage(
+      "Mục tiêu ưu tiên",
+    ),
+    "settingsReduceMotion": MessageLookupByLibrary.simpleMessage(
+      "Giảm chuyển động",
+    ),
+    "settingsReminderTime": MessageLookupByLibrary.simpleMessage("Giờ nhắc"),
+    "settingsReminders": MessageLookupByLibrary.simpleMessage("Lịch nhắc"),
+    "settingsRemindersAreUnavailableOnThisDevice":
+        MessageLookupByLibrary.simpleMessage(
+          "Thiết bị này chưa hỗ trợ lịch nhắc.",
+        ),
+    "settingsReplayIntroduction": MessageLookupByLibrary.simpleMessage(
+      "Xem lại giới thiệu",
+    ),
+    "settingsReset": MessageLookupByLibrary.simpleMessage("Đặt lại"),
+    "settingsResetHabitsAudioPreferencesAndReminders":
+        MessageLookupByLibrary.simpleMessage(
+          "Đặt lại thói quen, âm thanh và lịch nhắc. Phiên đang nghe được giữ nguyên.",
+        ),
+    "settingsResetSettings": MessageLookupByLibrary.simpleMessage(
+      "Đặt lại thói quen & âm thanh",
+    ),
+    "settingsResetSettingsDetail": MessageLookupByLibrary.simpleMessage(
+      "Đặt lại cài đặt?",
+    ),
+    "settingsSeconds": MessageLookupByLibrary.simpleMessage("giây"),
+    "settingsSessionTitle": MessageLookupByLibrary.simpleMessage(
+      "PHIÊN DÀNH CHO BẠN",
+    ),
+    "settingsStart": MessageLookupByLibrary.simpleMessage("Bắt đầu"),
+    "settingsStoredOnThisDevice": MessageLookupByLibrary.simpleMessage(
+      "Lưu trên thiết bị",
+    ),
+    "settingsSystem": MessageLookupByLibrary.simpleMessage("Theo hệ thống"),
+    "settingsTheme": MessageLookupByLibrary.simpleMessage("Chế độ hiển thị"),
+    "settingsUnableToSaveSettingsPleaseTry":
+        MessageLookupByLibrary.simpleMessage(
+          "Chưa lưu được cài đặt. Vui lòng thử lại.",
+        ),
+    "settingsUseYourPreferencesToPrepareNew":
+        MessageLookupByLibrary.simpleMessage(
+          "Dùng lựa chọn của bạn để chuẩn bị phiên nghe mới.",
+        ),
+    "settingsYourHabits": MessageLookupByLibrary.simpleMessage(
+      "Thói quen của bạn",
+    ),
+    "settingsYourHabitsAndReminderPreferencesAre":
+        MessageLookupByLibrary.simpleMessage(
+          "Thói quen và lịch nhắc được lưu cục bộ.",
+        ),
     "showMore": MessageLookupByLibrary.simpleMessage("Xem thêm"),
     "signIn": MessageLookupByLibrary.simpleMessage("Đăng nhập"),
     "signUp": MessageLookupByLibrary.simpleMessage("Đăng ký"),
@@ -1177,7 +1270,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "NGƯỜI CHƠI KHÔNG XÁC ĐỊNH",
     ),
     "updateProfileFailed": m28,
+    "usageEmpty": MessageLookupByLibrary.simpleMessage(
+      "Chưa có thời gian nghe trong tuần này. Bắt đầu một phiên để ghi nhận.",
+    ),
+    "usageFootnote": MessageLookupByLibrary.simpleMessage(
+      "Chỉ tính lúc âm thanh đang phát. Dữ liệu lưu trên thiết bị.",
+    ),
+    "usageHours": MessageLookupByLibrary.simpleMessage("giờ"),
     "usageInfo": MessageLookupByLibrary.simpleMessage("Thông tin sử dụng"),
+    "usageTitle": MessageLookupByLibrary.simpleMessage("Thời gian nghe"),
+    "usageUnderMinute": MessageLookupByLibrary.simpleMessage("Dưới 1 phút"),
+    "usageWeekTotal": MessageLookupByLibrary.simpleMessage(
+      "Tổng thời gian trong tuần",
+    ),
     "userNotFound": MessageLookupByLibrary.simpleMessage(
       "Không tìm thấy người dùng",
     ),

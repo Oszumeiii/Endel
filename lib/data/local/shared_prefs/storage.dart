@@ -218,15 +218,47 @@ class Storage {
     required String? goal,
     required List<String> listeningTimes,
     required int? sessionMinutes,
-  }) => _set(
-    _Keys.onboardingPreferences,
-    jsonEncode({
+  }) async {
+    final answers = {
       'version': 1,
       'goal': goal,
       'listeningTimes': listeningTimes,
       'sessionMinutes': sessionMinutes,
-    }),
-  );
+    };
+    await _set(_Keys.onboardingPreferences, jsonEncode(answers));
+    if (appSettings.isNotEmpty)
+      await setAppSettings({...appSettings, ...answers});
+  }
+
+  static Map<String, dynamic> get appSettings {
+    try {
+      return Map<String, dynamic>.from(
+        jsonDecode(_get<String>('app_settings_v1') ?? '{}') as Map,
+      );
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<void> setAppSettings(Map<String, dynamic> value) =>
+      _set('app_settings_v1', jsonEncode(value));
+
+  static Map<String, int> get listeningHistory {
+    try {
+      final decoded =
+          jsonDecode(_get<String>('listening_history_v1') ?? '{}') as Map;
+      return {
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is int && entry.value >= 0)
+            entry.key as String: entry.value as int,
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<void> setListeningHistory(Map<String, int> history) =>
+      _set('listening_history_v1', jsonEncode(history));
 
   static bool get hasSeenOnboarding =>
       _get<bool>(_Keys.hasSeenOnboarding) ?? false;

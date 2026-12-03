@@ -133,7 +133,11 @@ class Initializer {
 
   /// Cập nhật SystemUIOverlayStyle theo theme mode
   void _updateSystemUIOverlayStyle(ThemeMode themeMode) {
-    final isDarkMode = themeMode == ThemeMode.dark;
+    final isDarkMode =
+        themeMode == ThemeMode.dark ||
+        (themeMode == ThemeMode.system &&
+            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark);
 
     SystemChrome.setSystemUIOverlayStyle(
       isDarkMode

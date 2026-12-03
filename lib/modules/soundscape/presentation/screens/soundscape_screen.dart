@@ -5,6 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/language/generated/l10n.dart';
 import '../../../../core/services/switch_theme/switch_theme_cubit.dart';
 import '../../../../shared/themes/app_theme.dart';
+import '../../../settings/settings_screen.dart';
+import '../../../settings/settings_cubit.dart';
+import '../../domain/enums/soundscape_category.dart';
 import '../../domain/entities/visual_theme_config.dart';
 import '../cubit/soundscape_cubit.dart';
 import '../cubit/soundscape_state.dart';
@@ -32,6 +35,25 @@ class SoundscapeScreen extends StatelessWidget {
 class SoundscapePlayerView extends StatelessWidget {
   const SoundscapePlayerView({super.key, this.onToggleTheme});
   final VoidCallback? onToggleTheme;
+
+  Future<void> _showSettings(BuildContext context) async {
+    final player = context.read<SoundscapeCubit>();
+    context.read<SettingsCubit>().reload();
+    final start = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+    if (start != true || !context.mounted) return;
+    final preferences = context.read<SettingsCubit>().state;
+    await player.stop();
+    await player.selectCategory(
+      SoundscapeCategory.values.firstWhere(
+        (mode) => mode.id == preferences.goal,
+        orElse: () => SoundscapeCategory.relax,
+      ),
+    );
+    player.selectDuration(Duration(minutes: preferences.minutes));
+    await player.play();
+  }
 
   void _showTracks(BuildContext context) {
     final cubit = context.read<SoundscapeCubit>();
@@ -171,7 +193,7 @@ class SoundscapePlayerView extends StatelessWidget {
                                     IconButton(
                                       key: const Key('settings_button'),
                                       tooltip: s?.settings ?? 'Settings',
-                                      onPressed: null,
+                                      onPressed: () => _showSettings(context),
                                       icon: const Icon(Icons.settings_outlined),
                                     ),
                                     if (onToggleTheme != null)

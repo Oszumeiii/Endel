@@ -5663,6 +5663,401 @@ class S {
   String get playerClose {
     return Intl.message('Close', name: 'playerClose', desc: '', args: []);
   }
+
+  /// `Notifications are not allowed. Enable them in device settings.`
+  String get settingsNotificationsAreNotAllowedEnableThem {
+    return Intl.message(
+      'Notifications are not allowed. Enable them in device settings.',
+      name: 'settingsNotificationsAreNotAllowedEnableThem',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unable to save settings. Please try again.`
+  String get settingsUnableToSaveSettingsPleaseTry {
+    return Intl.message(
+      'Unable to save settings. Please try again.',
+      name: 'settingsUnableToSaveSettingsPleaseTry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `System`
+  String get settingsSystem {
+    return Intl.message('System', name: 'settingsSystem', desc: '', args: []);
+  }
+
+  /// `Appearance`
+  String get settingsAppearance {
+    return Intl.message(
+      'Appearance',
+      name: 'settingsAppearance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Theme`
+  String get settingsTheme {
+    return Intl.message('Theme', name: 'settingsTheme', desc: '', args: []);
+  }
+
+  /// `Reduce motion`
+  String get settingsReduceMotion {
+    return Intl.message(
+      'Reduce motion',
+      name: 'settingsReduceMotion',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Language`
+  String get settingsLanguage {
+    return Intl.message(
+      'Language',
+      name: 'settingsLanguage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your habits`
+  String get settingsYourHabits {
+    return Intl.message(
+      'Your habits',
+      name: 'settingsYourHabits',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Personalization`
+  String get settingsPersonalization {
+    return Intl.message(
+      'Personalization',
+      name: 'settingsPersonalization',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use your preferences to prepare new sessions.`
+  String get settingsUseYourPreferencesToPrepareNew {
+    return Intl.message(
+      'Use your preferences to prepare new sessions.',
+      name: 'settingsUseYourPreferencesToPrepareNew',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Preferred goal`
+  String get settingsPreferredGoal {
+    return Intl.message(
+      'Preferred goal',
+      name: 'settingsPreferredGoal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not set`
+  String get settingsNotSet {
+    return Intl.message('Not set', name: 'settingsNotSet', desc: '', args: []);
+  }
+
+  /// `Listening moments`
+  String get settingsListeningMoments {
+    return Intl.message(
+      'Listening moments',
+      name: 'settingsListeningMoments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Default duration`
+  String get settingsDefaultDuration {
+    return Intl.message(
+      'Default duration',
+      name: 'settingsDefaultDuration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `minutes`
+  String get settingsMinutes {
+    return Intl.message('minutes', name: 'settingsMinutes', desc: '', args: []);
+  }
+
+  /// `Changes apply to new sessions. Current playback continues.`
+  String get settingsChangesApplyToNewSessionsCurrent {
+    return Intl.message(
+      'Changes apply to new sessions. Current playback continues.',
+      name: 'settingsChangesApplyToNewSessionsCurrent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start`
+  String get settingsStart {
+    return Intl.message('Start', name: 'settingsStart', desc: '', args: []);
+  }
+
+  /// `min`
+  String get settingsMin {
+    return Intl.message('min', name: 'settingsMin', desc: '', args: []);
+  }
+
+  /// `Reminders`
+  String get settingsReminders {
+    return Intl.message(
+      'Reminders',
+      name: 'settingsReminders',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Make time for yourself`
+  String get settingsMakeTimeForYourself {
+    return Intl.message(
+      'Make time for yourself',
+      name: 'settingsMakeTimeForYourself',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only at the time and days you choose.`
+  String get settingsOnlyAtTheTimeAndDays {
+    return Intl.message(
+      'Only at the time and days you choose.',
+      name: 'settingsOnlyAtTheTimeAndDays',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reminders are unavailable on this device.`
+  String get settingsRemindersAreUnavailableOnThisDevice {
+    return Intl.message(
+      'Reminders are unavailable on this device.',
+      name: 'settingsRemindersAreUnavailableOnThisDevice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reminder time`
+  String get settingsReminderTime {
+    return Intl.message(
+      'Reminder time',
+      name: 'settingsReminderTime',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Audio`
+  String get settingsAudio {
+    return Intl.message('Audio', name: 'settingsAudio', desc: '', args: []);
+  }
+
+  /// `Default volume`
+  String get settingsDefaultVolume {
+    return Intl.message(
+      'Default volume',
+      name: 'settingsDefaultVolume',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fade in`
+  String get settingsFadeIn {
+    return Intl.message('Fade in', name: 'settingsFadeIn', desc: '', args: []);
+  }
+
+  /// `seconds`
+  String get settingsSeconds {
+    return Intl.message('seconds', name: 'settingsSeconds', desc: '', args: []);
+  }
+
+  /// `Data`
+  String get settingsData {
+    return Intl.message('Data', name: 'settingsData', desc: '', args: []);
+  }
+
+  /// `Stored on this device`
+  String get settingsStoredOnThisDevice {
+    return Intl.message(
+      'Stored on this device',
+      name: 'settingsStoredOnThisDevice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your habits and reminder preferences are stored locally.`
+  String get settingsYourHabitsAndReminderPreferencesAre {
+    return Intl.message(
+      'Your habits and reminder preferences are stored locally.',
+      name: 'settingsYourHabitsAndReminderPreferencesAre',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reset listening preferences`
+  String get settingsResetSettings {
+    return Intl.message(
+      'Reset listening preferences',
+      name: 'settingsResetSettings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reset settings?`
+  String get settingsResetSettingsDetail {
+    return Intl.message(
+      'Reset settings?',
+      name: 'settingsResetSettingsDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reset habits, audio preferences and reminders. Your current session stays unchanged.`
+  String get settingsResetHabitsAudioPreferencesAndReminders {
+    return Intl.message(
+      'Reset habits, audio preferences and reminders. Your current session stays unchanged.',
+      name: 'settingsResetHabitsAudioPreferencesAndReminders',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel`
+  String get settingsCancel {
+    return Intl.message('Cancel', name: 'settingsCancel', desc: '', args: []);
+  }
+
+  /// `Reset`
+  String get settingsReset {
+    return Intl.message('Reset', name: 'settingsReset', desc: '', args: []);
+  }
+
+  /// `Replay introduction`
+  String get settingsReplayIntroduction {
+    return Intl.message(
+      'Replay introduction',
+      name: 'settingsReplayIntroduction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `About this app`
+  String get settingsAbout {
+    return Intl.message(
+      'About this app',
+      name: 'settingsAbout',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Make it yours`
+  String get settingsIntroTitle {
+    return Intl.message(
+      'Make it yours',
+      name: 'settingsIntroTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Shape your listening experience around your day.`
+  String get settingsIntroSubtitle {
+    return Intl.message(
+      'Shape your listening experience around your day.',
+      name: 'settingsIntroSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `YOUR NEXT SESSION`
+  String get settingsSessionTitle {
+    return Intl.message(
+      'YOUR NEXT SESSION',
+      name: 'settingsSessionTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Listening time`
+  String get usageTitle {
+    return Intl.message(
+      'Listening time',
+      name: 'usageTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Under 1 min`
+  String get usageUnderMinute {
+    return Intl.message(
+      'Under 1 min',
+      name: 'usageUnderMinute',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `hr`
+  String get usageHours {
+    return Intl.message('hr', name: 'usageHours', desc: '', args: []);
+  }
+
+  /// `Total listening this week`
+  String get usageWeekTotal {
+    return Intl.message(
+      'Total listening this week',
+      name: 'usageWeekTotal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No listening time this week. Start a session to track your time.`
+  String get usageEmpty {
+    return Intl.message(
+      'No listening time this week. Start a session to track your time.',
+      name: 'usageEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Counts audio playback only. History is stored on this device.`
+  String get usageFootnote {
+    return Intl.message(
+      'Counts audio playback only. History is stored on this device.',
+      name: 'usageFootnote',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

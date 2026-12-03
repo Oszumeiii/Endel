@@ -22,23 +22,32 @@ class SwitchThemeCubit extends Cubit<SwitchThemeState> {
     : super(
         Storage.themeMode == 0
             ? const SwitchThemeState(themeMode: ThemeMode.dark)
-            : const SwitchThemeState(themeMode: ThemeMode.light),
+            : SwitchThemeState(
+                themeMode: Storage.themeMode == 2
+                    ? ThemeMode.system
+                    : ThemeMode.light,
+              ),
       );
 
   /// Chuyển đổi giữa light và dark mode
-  void toggleTheme() {
-    if (state.themeMode == ThemeMode.light) {
-      Storage.setThemeMode(0);
-      emit(state.copyWith(themeMode: ThemeMode.dark));
-    } else {
-      Storage.setThemeMode(1);
-      emit(state.copyWith(themeMode: ThemeMode.light));
-    }
+  Future<void> toggleTheme() async {
+    final isLight =
+        state.themeMode == ThemeMode.light ||
+        (state.themeMode == ThemeMode.system &&
+            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.light);
+    await setThemeMode(isLight ? ThemeMode.dark : ThemeMode.light);
   }
 
   /// Set theme mode trực tiếp
-  void setThemeMode(ThemeMode mode) {
-    Storage.setThemeMode(mode == ThemeMode.light ? 1 : 0);
+  Future<void> setThemeMode(ThemeMode mode) async {
+    await Storage.setThemeMode(
+      mode == ThemeMode.system
+          ? 2
+          : mode == ThemeMode.light
+          ? 1
+          : 0,
+    );
     emit(state.copyWith(themeMode: mode));
   }
 }

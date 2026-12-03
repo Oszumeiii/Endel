@@ -233,7 +233,7 @@ void main() {
     expect(cubit.state.remainingDuration, cubit.state.selectedDuration);
   });
 
-  testWidgets('settings icon is visible but not active yet', (tester) async {
+  testWidgets('settings icon is visible and active', (tester) async {
     audio = PlayerTestAudio();
     cubit = SoundscapeCubit(audioService: audio);
     await tester.pumpWidget(buildPlayerTestApp(cubit));
@@ -244,7 +244,7 @@ void main() {
       tester
           .widget<IconButton>(find.byKey(const Key('settings_button')))
           .onPressed,
-      isNull,
+      isNotNull,
     );
     expect(find.byTooltip('Settings'), findsOneWidget);
   });
