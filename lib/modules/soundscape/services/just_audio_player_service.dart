@@ -20,7 +20,13 @@ class JustAudioPlayerService implements AudioPlayerService {
     AndroidLoudnessEnhancer? loudnessEnhancer,
     AndroidEqualizer? equalizer,
     double targetGainDb = defaultTargetGainDb,
-  }) : _targetGainDb = targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
+  }) : _targetGainDb = targetGainDb
+           .clamp(0.0, maxSafeTargetGainDb)
+           .toDouble(),
+       _usesAndroidAudioEffects = _supportsAndroidAudioEffects(
+         defaultTargetPlatform,
+         isWeb: kIsWeb,
+       ),
        _loudnessEnhancer = loudnessEnhancer ?? AndroidLoudnessEnhancer(),
        _equalizer = equalizer ?? AndroidEqualizer(),
        _texturePlayer =
@@ -65,18 +71,52 @@ class JustAudioPlayerService implements AudioPlayerService {
   /// never smears transients or drifts stems out of sync while dragging.
   static const Duration _speedSettleDelay = Duration(milliseconds: 240);
 
+  static bool _supportsAndroidAudioEffects(
+    TargetPlatform platform, {
+    required bool isWeb,
+  }) =>
+      !isWeb && platform == TargetPlatform.android;
+
+  @visibleForTesting
+  static AudioPipeline audioPipelineForPlatform({
+    required TargetPlatform platform,
+    required bool isWeb,
+    required AndroidLoudnessEnhancer loudnessEnhancer,
+    required AndroidEqualizer equalizer,
+  }) => AudioPipeline(
+    androidAudioEffects: _supportsAndroidAudioEffects(
+      platform,
+      isWeb: isWeb,
+    )
+        ? [loudnessEnhancer, equalizer]
+        : const [],
+  );
+
   static AudioPlayer _createPlayerWithEffects(
     AndroidLoudnessEnhancer loudnessEnhancer,
     AndroidEqualizer equalizer,
     double targetGainDb,
   ) {
-    unawaited(loudnessEnhancer.setTargetGain(targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble()));
-    unawaited(loudnessEnhancer.setEnabled(true));
-    unawaited(equalizer.setEnabled(true));
+    final useAndroidAudioEffects = _supportsAndroidAudioEffects(
+      defaultTargetPlatform,
+      isWeb: kIsWeb,
+    );
+    if (useAndroidAudioEffects) {
+      unawaited(
+        loudnessEnhancer.setTargetGain(
+          targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
+        ),
+      );
+      unawaited(loudnessEnhancer.setEnabled(true));
+      unawaited(equalizer.setEnabled(true));
+    }
 
     return AudioPlayer(
-      audioPipeline: AudioPipeline(
-        androidAudioEffects: [loudnessEnhancer, equalizer],
+      audioPipeline: audioPipelineForPlatform(
+        platform: defaultTargetPlatform,
+        isWeb: kIsWeb,
+        loudnessEnhancer: loudnessEnhancer,
+        equalizer: equalizer,
       ),
       handleAudioSessionActivation: true,
       androidApplyAudioAttributes: true,
@@ -84,6 +124,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   }
 
   final double _targetGainDb;
+  final bool _usesAndroidAudioEffects;
   final AndroidLoudnessEnhancer _loudnessEnhancer;
   final AndroidEqualizer _equalizer;
   final AudioPlayer _player;
@@ -161,7 +202,7 @@ class JustAudioPlayerService implements AudioPlayerService {
       _computeStemVolumes(_smoothedTuneParams).energy;
 
   void _initEffects() {
-    if (_effectsInitialized) return;
+    if (!_usesAndroidAudioEffects || _effectsInitialized) return;
     _effectsInitialized = true;
     unawaited(_loudnessEnhancer.setEnabled(true).catchError((_) {}));
     unawaited(_equalizer.setEnabled(true).catchError((_) {}));
@@ -169,6 +210,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   }
 
   Future<void> _applyAudioBoost([double? overrideGainDb]) async {
+    if (!_usesAndroidAudioEffects) return;
     try {
       final rawDb = overrideGainDb ?? _smoothedTuneParams.loudnessBoostDb;
       // Scale mapper's 0..6 dB into safe 0..3.5 dB to avoid Android limiter pumping.
@@ -182,6 +224,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   }
 
   Future<void> _applyEqualizer(TuneAudioParams params) async {
+    if (!_usesAndroidAudioEffects) return;
     try {
       if (_eqParams == null) {
         if (!_eqParamsRequested) {
