@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import '../../domain/entities/soundscape_item.dart';
+
+/// Stable, track-specific artwork independent of the chosen visual effect.
+class SoundscapeTrackArtwork extends StatelessWidget {
+  const SoundscapeTrackArtwork({
+    super.key,
+    required this.track,
+    this.selected = false,
+  });
+
+  final SoundscapeItem track;
+  final bool selected;
+
+  static const _icons = <String, IconData>{
+    'relax_calm_ambient_synthwave': Icons.surround_sound_outlined,
+    'relax_a_shade': Icons.umbrella_outlined,
+    'relax_city_lights': Icons.location_city_rounded,
+    'relax_find_peace': Icons.spa_outlined,
+    'relax_ambient_hope': Icons.wb_twilight_rounded,
+    'relax_monoliths': Icons.landscape_outlined,
+    'focus_candle_smoke_slow_jam': Icons.local_fire_department_outlined,
+    'focus_beach': Icons.beach_access_outlined,
+    'focus_quiet_keys': Icons.piano_outlined,
+    'focus_rain_on_the_sill': Icons.water_drop_outlined,
+    'focus_velour_midnight': Icons.dark_mode_outlined,
+    'focus_window_seat_study': Icons.menu_book_rounded,
+    'sleep_rain_meditation': Icons.umbrella_rounded,
+    'sleep_first_snow': Icons.ac_unit_rounded,
+    'sleep_into_the_caves': Icons.terrain_rounded,
+    'sleep_night_garden_nocturne': Icons.local_florist_outlined,
+    'sleep_slow_tide': Icons.waves_rounded,
+    'sleep_deep_sea': Icons.scuba_diving_rounded,
+    'activity_back_pocket': Icons.headphones_rounded,
+    'activity_bright_weather_club': Icons.wb_sunny_outlined,
+    'activity_back_to_the_80s': Icons.radio_rounded,
+    'activity_final_level': Icons.sports_esports_outlined,
+    'activity_dance_activate': Icons.music_note_rounded,
+    'activity_morning_lap': Icons.directions_run_rounded,
+    'adhd_glacier_breath': Icons.severe_cold_rounded,
+    'adhd_balance': Icons.balance_rounded,
+    'adhd_library_hush': Icons.local_library_outlined,
+    'adhd_chill_cold': Icons.air_rounded,
+    'adhd_rain_window_notes': Icons.window_rounded,
+    'adhd_still_desk': Icons.desk_outlined,
+  };
+
+  static IconData iconFor(SoundscapeItem track) =>
+      _icons[track.id] ?? Icons.audiotrack_rounded;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: selected
+                ? [colors.primary, colors.tertiary]
+                : [colors.primaryContainer, colors.tertiaryContainer],
+          ),
+          border: Border.all(
+            color: colors.primary.withValues(alpha: selected ? .5 : .16),
+          ),
+        ),
+        child: Icon(
+          iconFor(track),
+          size: 24,
+          color: selected ? colors.onPrimary : colors.onPrimaryContainer,
+        ),
+      ),
+    );
+  }
+}

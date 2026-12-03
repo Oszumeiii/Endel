@@ -76,6 +76,7 @@ class ConstellationVisualPainter extends VisualPainterStrategy {
       config.primaryColor,
       config.accentColor,
       intensity: activityFactor,
+      enabled: config.drawBackdrop,
     );
 
     VisualEffectsHelper.drawAtmosphere(

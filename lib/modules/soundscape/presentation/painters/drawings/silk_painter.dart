@@ -44,6 +44,7 @@ class SilkVisualPainter extends VisualPainterStrategy {
       config.primaryColor,
       config.accentColor,
       intensity: activityFactor,
+      enabled: config.drawBackdrop,
     );
 
     // 2. Ánh sáng khí quyển

@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart' show CupertinoTimerPicker;
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:rvc_mobile_application/modules/soundscape/data/soundscape_registry.dart';
+import 'package:rvc_mobile_application/modules/soundscape/presentation/widgets/soundscape_track_artwork.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,8 @@ import 'package:rvc_mobile_application/modules/soundscape/domain/services/audio_
 import 'package:rvc_mobile_application/modules/soundscape/presentation/cubit/soundscape_cubit.dart';
 import 'package:rvc_mobile_application/modules/soundscape/presentation/screens/soundscape_screen.dart';
 import 'package:rvc_mobile_application/shared/themes/app_theme.dart';
+import 'package:rvc_mobile_application/modules/soundscape/presentation/widgets/soundscape_hud_header.dart';
+import 'package:rvc_mobile_application/modules/soundscape/presentation/widgets/endel_visualizer.dart';
 
 class PlayerTestAudio extends AudioPlayerService {
   final statuses = StreamController<AudioEngineStatus>.broadcast(sync: true);
@@ -69,6 +73,7 @@ Widget buildPlayerTestApp(
   bool dark = true,
   double textScale = 1,
   bool reduceMotion = true,
+  VoidCallback? onToggleTheme,
 }) => MaterialApp(
   debugShowCheckedModeBanner: false,
   theme: dark ? AppTheme.dark : AppTheme.light,
@@ -87,7 +92,10 @@ Widget buildPlayerTestApp(
     ),
     child: child!,
   ),
-  home: BlocProvider.value(value: cubit, child: const SoundscapePlayerView()),
+  home: BlocProvider.value(
+    value: cubit,
+    child: SoundscapePlayerView(onToggleTheme: onToggleTheme),
+  ),
 );
 
 Future<void> tapPlayer(WidgetTester tester, String key) async {
@@ -109,6 +117,92 @@ void main() {
     await (await SharedPreferences.getInstance()).clear();
   });
   tearDown(() async => cubit.close());
+
+  test('every registered track has distinct artwork', () {
+    audio = PlayerTestAudio();
+    cubit = SoundscapeCubit(audioService: audio);
+    final tracks = SoundscapeRegistry.allSoundscapes;
+    final icons = tracks.map(SoundscapeTrackArtwork.iconFor).toSet();
+    expect(icons, hasLength(tracks.length));
+    expect(icons, isNot(contains(Icons.audiotrack_rounded)));
+  });
+
+  testWidgets(
+    'theme toggle updates player and sheets without resetting playback',
+    (tester) async {
+      audio = PlayerTestAudio();
+      cubit = SoundscapeCubit(audioService: audio);
+      var dark = true;
+      late StateSetter updateTheme;
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) {
+            updateTheme = setState;
+            return buildPlayerTestApp(
+              cubit,
+              dark: dark,
+              onToggleTheme: () => updateTheme(() => dark = !dark),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapPlayer(tester, 'play_pause_button');
+      final selected = cubit.state.selectedSoundscape;
+      await tapPlayer(tester, 'toggle_theme_button');
+      expect(dark, isFalse);
+      expect(
+        tester
+            .widget<EndelVisualizer>(find.byType(EndelVisualizer))
+            .themeConfig
+            .drawBackdrop,
+        isFalse,
+      );
+      final headerContext = tester.element(find.byType(SoundscapeHudHeader));
+      expect(Theme.of(headerContext).brightness, Brightness.light);
+      expect(
+        tester
+            .widget<ColoredBox>(
+              find.byKey(const Key('player_visual_background')),
+            )
+            .color,
+        AppTheme.light.colorScheme.surface,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(SoundscapeVisualSurface).first,
+          matching: find.byType(ColorFiltered),
+        ),
+        findsOneWidget,
+      );
+      expect(cubit.state.isPlaying, isTrue);
+      expect(cubit.state.selectedSoundscape, selected);
+      expect(audio.plays, 1);
+      await tapPlayer(tester, 'tune_sound_button');
+      expect(
+        Theme.of(
+          tester.element(find.byKey(const Key('tune_sound_pad'))),
+        ).brightness,
+        Brightness.light,
+      );
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tapPlayer(tester, 'toggle_theme_button');
+      expect(
+        Theme.of(tester.element(find.byType(SoundscapeHudHeader))).brightness,
+        Brightness.dark,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(SoundscapeVisualSurface).first,
+          matching: find.byType(ColorFiltered),
+        ),
+        findsNothing,
+      );
+      expect(cubit.state.isPlaying, isTrue);
+      await tapPlayer(tester, 'stop_session_button');
+    },
+  );
 
   testWidgets('timer changes and Zen mode preserve playback independently', (
     tester,
@@ -170,6 +264,10 @@ void main() {
     await tapPlayer(tester, 'visual_bloom');
     expect(cubit.state.manualWaveStyle, WaveStyle.bloom);
     await tapPlayer(tester, 'choose_visual_button');
+    await tester.ensureVisible(find.byKey(const Key('visual_orbit')));
+    await tapPlayer(tester, 'visual_orbit');
+    expect(cubit.state.manualWaveStyle, WaveStyle.orbit);
+    await tapPlayer(tester, 'choose_visual_button');
     await tapPlayer(tester, 'visual_auto');
     expect(cubit.state.manualWaveStyle, isNull);
     await tapPlayer(tester, 'tune_sound_button');
@@ -220,6 +318,10 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        await tapPlayer(tester, 'choose_track_button');
+        expect(find.byType(SoundscapeTrackArtwork), findsWidgets);
+        expect(tester.takeException(), isNull);
+        await tapPlayer(tester, 'track_${cubit.state.selectedSoundscape.id}');
         await tapPlayer(tester, 'choose_visual_button');
         await tapPlayer(tester, 'visual_silk');
         expect(tester.takeException(), isNull);

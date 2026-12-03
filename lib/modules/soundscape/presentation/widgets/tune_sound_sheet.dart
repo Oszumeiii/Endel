@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../shared/themes/app_theme.dart';
 import '../../domain/entities/tune_sound_config.dart';
 import '../cubit/soundscape_cubit.dart';
 import '../cubit/soundscape_state.dart';
@@ -150,6 +149,7 @@ class _TunePad2D extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final puckSize = (size * 0.21).clamp(42.0, 62.0);
     final edgePadding = (size * 0.055).clamp(10.0, 18.0);
     final puckLeft = (position.x * size) - (puckSize / 2);
@@ -171,10 +171,12 @@ class _TunePad2D extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              color: AppTheme.background.withValues(alpha: 0.92),
+              color: colors.surfaceContainerLowest.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
-                color: Colors.white.withValues(alpha: isDragging ? 0.28 : 0.14),
+                color: colors.primary.withValues(
+                  alpha: isDragging ? 0.5 : 0.25,
+                ),
                 width: 1.0,
               ),
             ),
@@ -187,6 +189,7 @@ class _TunePad2D extends StatelessWidget {
                     painter: _TunePadPainter(
                       position: position,
                       isDragging: isDragging,
+                      color: colors.primary,
                     ),
                   ),
                 ),
@@ -262,14 +265,14 @@ class _TunePad2D extends StatelessWidget {
                     height: puckSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppTheme.gradientStart.withValues(alpha: 0.28),
+                      color: colors.primary.withValues(alpha: 0.28),
                       border: Border.all(
-                        color: AppTheme.gradientEnd.withValues(alpha: 0.96),
+                        color: colors.secondary.withValues(alpha: 0.96),
                         width: isDragging ? 3.2 : 2.8,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.white.withValues(
+                          color: colors.primary.withValues(
                             alpha: 0.16 + 0.22 * position.intensity,
                           ),
                           blurRadius: isDragging ? 20 : 14,
@@ -303,7 +306,9 @@ class _InsideEdgeLabel extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.visible,
         style: TextStyle(
-          color: Colors.white.withValues(alpha: alpha),
+          color: Theme.of(
+            context,
+          ).colorScheme.onSurface.withValues(alpha: alpha),
           fontSize: 11,
           fontWeight: emphasis > 0.65 ? FontWeight.w600 : FontWeight.w400,
           letterSpacing: 2.2,
@@ -314,7 +319,13 @@ class _InsideEdgeLabel extends StatelessWidget {
 }
 
 class _TunePadPainter extends CustomPainter {
-  const _TunePadPainter({required this.position, required this.isDragging});
+  const _TunePadPainter({
+    required this.position,
+    required this.isDragging,
+    required this.color,
+  });
+
+  final Color color;
 
   final TunePosition position;
   final bool isDragging;
@@ -332,8 +343,8 @@ class _TunePadPainter extends CustomPainter {
       ..shader =
           RadialGradient(
             colors: [
-              Colors.white.withValues(alpha: glowAlpha),
-              Colors.white.withValues(alpha: glowAlpha * 0.35),
+              color.withValues(alpha: glowAlpha),
+              color.withValues(alpha: glowAlpha * 0.35),
               Colors.transparent,
             ],
             stops: const [0.0, 0.45, 1.0],
@@ -348,7 +359,7 @@ class _TunePadPainter extends CustomPainter {
     final curvePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0 + 0.5 * position.density
-      ..color = Colors.white.withValues(alpha: strokeAlpha)
+      ..color = color.withValues(alpha: strokeAlpha)
       ..isAntiAlias = true;
 
     final cx = size.width / 2;
@@ -378,6 +389,7 @@ class _TunePadPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _TunePadPainter oldDelegate) {
     return oldDelegate.position != position ||
-        oldDelegate.isDragging != isDragging;
+        oldDelegate.isDragging != isDragging ||
+        oldDelegate.color != color;
   }
 }

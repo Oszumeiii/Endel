@@ -183,6 +183,7 @@ class TuneVisualParams extends Equatable {
 
     return VisualThemeConfig(
       waveStyle: base.waveStyle,
+      drawBackdrop: base.drawBackdrop,
       primaryColor: _scaleColorBrightness(base.primaryColor, brightness),
       accentColor: _scaleColorBrightness(
         base.accentColor,

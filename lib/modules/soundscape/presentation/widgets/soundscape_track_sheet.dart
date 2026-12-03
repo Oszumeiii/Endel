@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/language/generated/l10n.dart';
 import '../cubit/soundscape_cubit.dart';
 import '../cubit/soundscape_state.dart';
+import 'soundscape_track_artwork.dart';
 
 class SoundscapeTrackSheet extends StatelessWidget {
   const SoundscapeTrackSheet({super.key, required this.cubit});
@@ -61,9 +62,9 @@ class SoundscapeTrackSheet extends StatelessWidget {
                           horizontal: 16,
                           vertical: 10,
                         ),
-                        leading: Icon(
-                          item.themeConfig.waveStyle.iconData,
-                          color: theme.colorScheme.primary,
+                        leading: SoundscapeTrackArtwork(
+                          track: item,
+                          selected: selected,
                         ),
                         title: Text(
                           item.title,

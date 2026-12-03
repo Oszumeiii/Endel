@@ -74,6 +74,13 @@ enum WaveStyle {
     label: 'Pulse',
     description: 'Cadence radar rings and sweeping beacons pulsing in rhythm',
     iconData: Icons.radar_rounded,
+  ),
+
+  orbit(
+    id: 'orbit',
+    label: 'Orbit',
+    description: 'Luminous orbital ribbons and satellites drifting in harmony',
+    iconData: Icons.travel_explore_rounded,
   );
 
   const WaveStyle({
@@ -113,6 +120,8 @@ enum WaveStyle {
         return WaveStyle.bloom;
       case 'mesh':
         return WaveStyle.mesh;
+      case 'orbit':
+        return WaveStyle.orbit;
       case 'pulse':
         return WaveStyle.pulse;
       default:

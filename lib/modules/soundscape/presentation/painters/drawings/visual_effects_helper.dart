@@ -24,8 +24,9 @@ class VisualEffectsHelper {
     Color primary,
     Color accent, {
     double intensity = 1.0,
+    bool enabled = true,
   }) {
-    if (size.isEmpty) return;
+    if (!enabled || size.isEmpty) return;
 
     final tAccent = (0.22 * intensity).clamp(0.0, 1.0);
     final tPrimary = (0.10 * intensity).clamp(0.0, 1.0);

@@ -9,6 +9,65 @@ import 'package:rvc_mobile_application/modules/soundscape/presentation/widgets/e
 import 'package:rvc_mobile_application/modules/soundscape/presentation/widgets/soundscape_category_bar.dart';
 
 void main() {
+  testWidgets(
+    'overflow arrows reveal hidden modes and disappear on wide screens',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      var selected = SoundscapeCategory.relax;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topCenter,
+              child: StatefulBuilder(
+                builder: (context, update) => SoundscapeCategoryBar(
+                  selectedCategory: selected,
+                  onCategorySelected: (mode) => update(() => selected = mode),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(const Key('modes_previous')))
+            .onPressed,
+        isNull,
+      );
+      for (var i = 0; i < 4; i++) {
+        final button = tester.widget<IconButton>(
+          find.byKey(const Key('modes_next')),
+        );
+        if (button.onPressed == null) break;
+        await tester.tap(find.byKey(const Key('modes_next')));
+        await tester.pumpAndSettle();
+      }
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(const Key('modes_next')))
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.byKey(const Key('category_adhd')));
+      await tester.pumpAndSettle();
+      expect(selected, SoundscapeCategory.adhd);
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(const Key('modes_previous')))
+            .onPressed,
+        isNotNull,
+      );
+      await tester.binding.setSurfaceSize(const Size(1000, 640));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('modes_next')), findsNothing);
+      expect(find.byKey(const Key('modes_previous')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('play control invokes the playback callback', (tester) async {
     var tapped = false;
 

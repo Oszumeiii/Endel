@@ -28,6 +28,7 @@ class AuroraVisualPainter extends VisualPainterStrategy {
       config.primaryColor,
       config.accentColor,
       intensity: .6 + .4 * activityFactor,
+      enabled: config.drawBackdrop,
     );
     VisualEffectsHelper.drawAtmosphere(
       canvas,

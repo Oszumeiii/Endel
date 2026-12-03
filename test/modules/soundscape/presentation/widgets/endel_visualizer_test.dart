@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:rvc_mobile_application/shared/themes/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/entities/visual_theme_config.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/enums/wave_style.dart';
@@ -7,6 +9,63 @@ import 'package:rvc_mobile_application/modules/soundscape/presentation/painters/
 import 'package:rvc_mobile_application/modules/soundscape/presentation/widgets/endel_visualizer.dart';
 
 void main() {
+  testWidgets(
+    'light artwork renders bright strokes in blue on the light surface',
+    (tester) async {
+      final boundaryKey = GlobalKey();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Center(
+            child: RepaintBoundary(
+              key: boundaryKey,
+              child: const SizedBox(
+                width: 100,
+                height: 50,
+                child: SoundscapeVisualSurface(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: ColoredBox(
+                          color: Color(0xFF0C122B),
+                          child: SizedBox.expand(),
+                        ),
+                      ),
+                      Expanded(
+                        child: ColoredBox(
+                          color: Colors.white,
+                          child: SizedBox.expand(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final boundary =
+          boundaryKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 1);
+        final data = (await image.toByteData())!;
+        void expectPixel(int x, Color color) {
+          final offset = (25 * image.width + x) * 4;
+          expect(data.getUint8(offset), closeTo(color.r * 255, 1));
+          expect(data.getUint8(offset + 1), closeTo(color.g * 255, 1));
+          expect(data.getUint8(offset + 2), closeTo(color.b * 255, 1));
+        }
+
+        expectPixel(25, AppTheme.light.colorScheme.surface);
+        expectPixel(75, AppTheme.lightVisualInk);
+        image.dispose();
+      });
+    },
+  );
+
   testWidgets('reduced motion freezes all styles and their transitions', (
     tester,
   ) async {
@@ -198,10 +257,11 @@ void main() {
     );
 
     test('WaveStyle.fromId maps legacy ids safely without crashing', () {
-      expect(WaveStyle.values.length, 9);
+      expect(WaveStyle.values.length, 10);
       expect(WaveStyle.fromId('geometric'), WaveStyle.constellation);
       expect(WaveStyle.fromId('dunes'), WaveStyle.nightSky);
       expect(WaveStyle.fromId('pulse'), WaveStyle.pulse);
+      expect(WaveStyle.fromId('orbit'), WaveStyle.orbit);
       expect(WaveStyle.fromId('night_sky'), WaveStyle.nightSky);
       expect(WaveStyle.fromId('cascade'), WaveStyle.cascade);
       expect(WaveStyle.fromId('bloom'), WaveStyle.bloom);

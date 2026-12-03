@@ -6,6 +6,10 @@ abstract final class AppTheme {
   static const gradientStart = Color(0xFF9581FF);
   static const gradientEnd = Color(0xFFFF8FFF);
 
+  // Shared with the third onboarding page in light mode.
+  static const lightAccent = Color(0xFF416E79);
+  static const lightVisualInk = Color(0xFF0B4A91);
+
   static ThemeData get light => _build(brightness: Brightness.light);
   static ThemeData get dark => _build(brightness: Brightness.dark);
 
@@ -45,38 +49,38 @@ abstract final class AppTheme {
           )
         : const ColorScheme(
             brightness: Brightness.light,
-            primary: Color(0xFF6844B8),
+            primary: lightAccent,
             onPrimary: Color(0xFFFFFFFF),
-            primaryContainer: Color(0xFFECE3FF),
-            onPrimaryContainer: Color(0xFF30204E),
-            secondary: Color(0xFF97427F),
+            primaryContainer: Color(0xFFD9EDF0),
+            onPrimaryContainer: Color(0xFF173E48),
+            secondary: Color(0xFF527E8B),
             onSecondary: Color(0xFFFFFFFF),
-            secondaryContainer: Color(0xFFF9E2F1),
-            onSecondaryContainer: Color(0xFF4B203F),
-            tertiary: Color(0xFF12657A),
+            secondaryContainer: Color(0xFFE0EFF3),
+            onSecondaryContainer: Color(0xFF234752),
+            tertiary: Color(0xFF416E79),
             onTertiary: Color(0xFFFFFFFF),
-            tertiaryContainer: Color(0xFFD7F1F4),
-            onTertiaryContainer: Color(0xFF103C46),
+            tertiaryContainer: Color(0xFFDCEDEA),
+            onTertiaryContainer: Color(0xFF234640),
             error: Color(0xFFB32647),
             onError: Color(0xFFFFFFFF),
             errorContainer: Color(0xFFFFE1E6),
             onErrorContainer: Color(0xFF60112A),
-            surface: Color(0xFFF8F6FC),
-            onSurface: Color(0xFF252138),
-            surfaceContainerLowest: Color(0xFFFFFFFF),
-            surfaceContainerLow: Color(0xFFFBFAFE),
-            surfaceContainer: Color(0xFFF1EDF7),
-            surfaceContainerHigh: Color(0xFFECE7F3),
-            surfaceContainerHighest: Color(0xFFE5DFEE),
-            onSurfaceVariant: Color(0xFF635B72),
-            outline: Color(0xFF82778F),
-            outlineVariant: Color(0xFFDDD5E9),
-            shadow: Color(0xFF30204E),
-            scrim: Color(0xFF1E172D),
-            inverseSurface: Color(0xFF302A3E),
-            onInverseSurface: Color(0xFFF8F6FC),
-            inversePrimary: Color(0xFFD0BCFF),
-            surfaceTint: Color(0xFF6844B8),
+            surface: Color(0xFFF1F8FA),
+            onSurface: Color(0xFF203A43),
+            surfaceContainerLowest: Color(0xFFFBFEFF),
+            surfaceContainerLow: Color(0xFFEBF4F7),
+            surfaceContainer: Color(0xFFE4F0F3),
+            surfaceContainerHigh: Color(0xFFDCEBEF),
+            surfaceContainerHighest: Color(0xFFD2E5EB),
+            onSurfaceVariant: Color(0xFF516B75),
+            outline: Color(0xFF758F99),
+            outlineVariant: Color(0xFFC6DCE3),
+            shadow: Color(0xFF173E48),
+            scrim: Color(0xFF152B33),
+            inverseSurface: Color(0xFF203A43),
+            onInverseSurface: Color(0xFFF1F8FA),
+            inversePrimary: Color(0xFFA5D7E1),
+            surfaceTint: lightAccent,
           );
 
     final base = ThemeData(
@@ -261,18 +265,18 @@ class LumaPalette extends ThemeExtension<LumaPalette> {
   );
   static const light = LumaPalette(
     covers: [
-      Color(0xFF9581FF),
-      Color(0xFFFF8FFF),
-      Color(0xFF5BBFE9),
-      Color(0xFF7E6BE8),
-      Color(0xFFE774D1),
-      Color(0xFF7DD8D5),
+      Color(0xFF92DCE8),
+      Color(0xFFA5D7DD),
+      Color(0xFF8FC5D9),
+      Color(0xFFB0DCE4),
+      Color(0xFF9CC9CD),
+      Color(0xFFB5DEE2),
     ],
-    ink: AppTheme.background,
-    paper: Color(0xFFFFFFFF),
-    gradient: [AppTheme.gradientStart, AppTheme.gradientEnd],
-    card: Color(0xFFFFFFFF),
-    cardStrong: Color(0xFFFFFFFF),
+    ink: Color(0xFF203A43),
+    paper: Color(0xFFFBFEFF),
+    gradient: [Color(0xFF92DCE8), Color(0xFFB9E4EB)],
+    card: Color(0xFFEBF4F7),
+    cardStrong: Color(0xFFFBFEFF),
   );
 
   @override

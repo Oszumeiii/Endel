@@ -6,10 +6,6 @@ import '../../../core/language/generated/l10n.dart';
 import '../../../data/local/shared_prefs/storage.dart';
 import '../widgets/onboarding_visual.dart';
 
-const _background = Color(0xFF07090A);
-const _accent = Color(0xFFBBD9CF);
-const _muted = Color(0xFFA0AAA8);
-
 @RoutePage()
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, this.onCompleteOverride});
@@ -21,7 +17,24 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  Color get _background =>
+      _isDark ? const Color(0xFF07090A) : Theme.of(context).colorScheme.surface;
+  Color get _accent =>
+      _isDark ? const Color(0xFFBBD9CF) : Theme.of(context).colorScheme.primary;
+  Color get _muted => _isDark
+      ? const Color(0xFFA0AAA8)
+      : Theme.of(context).colorScheme.onSurfaceVariant;
+  Color get _text => _isDark
+      ? const Color(0xFFF3F5F2)
+      : Theme.of(context).colorScheme.onSurface;
+  Color get _introBackground =>
+      _isDark ? const Color(0xFF0C122B) : Theme.of(context).colorScheme.surface;
+  Color get _pageAccent =>
+      _step < 3 ? OnboardingVisual.accentFor(context, _step) : _accent;
+
   int _step = 0;
+  bool _movingForward = true;
   String? _goal;
   final Set<String> _times = {};
   int? _minutes;
@@ -34,7 +47,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _ => true,
   };
 
-  void _go(int step) => setState(() => _step = step);
+  void _go(int step) {
+    if (step == _step) return;
+    setState(() {
+      _movingForward = step > _step;
+      _step = step;
+    });
+  }
+
+  Widget _pageTransition(Widget child, Animation<double> animation) {
+    final isIncoming = child.key == ValueKey(_step);
+    final direction = _movingForward ? 1.0 : -1.0;
+    return IgnorePointer(
+      ignoring: !isIncoming,
+      child: ExcludeSemantics(
+        excluding: !isIncoming,
+        child: FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: Offset((isIncoming ? direction : -direction) * .12, 0),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _complete() async {
     if (_saving) return;
@@ -152,6 +192,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final intro = _step < 3;
+    final pageAccent = _pageAccent;
     final titles = [
       s.onboardingTitle1,
       s.onboardingTitle2,
@@ -177,15 +219,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         if (!didPop && !_saving && _step > 0) _go(_step - 1);
       },
       child: Scaffold(
-        backgroundColor: _background,
+        backgroundColor: intro ? _introBackground : _background,
         body: DecoratedBox(
           decoration: BoxDecoration(
             gradient: RadialGradient(
               center: const Alignment(0.8, -0.65),
               radius: 1.15,
               colors: [
-                const Color(0xFF16302B).withValues(alpha: .55),
-                _background,
+                intro
+                    ? pageAccent.withValues(alpha: .18)
+                    : _accent.withValues(alpha: _isDark ? .14 : .08),
+                intro ? _introBackground : _background,
               ],
             ),
           ),
@@ -204,18 +248,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               key: const Key('onboarding_back_button'),
                               tooltip: s.onboardingBack,
                               onPressed: _saving ? null : () => _go(_step - 1),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.arrow_back_rounded,
-                                color: Colors.white,
+                                color: _text,
                               ),
                             )
                           else
                             const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'RESONA',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: _text,
                                 fontSize: 13,
                                 letterSpacing: 4,
                                 fontWeight: FontWeight.w500,
@@ -255,17 +299,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 children: List.generate(
                                   7,
                                   (index) => Expanded(
-                                    child: Container(
+                                    child: AnimatedContainer(
+                                      duration:
+                                          MediaQuery.disableAnimationsOf(
+                                            context,
+                                          )
+                                          ? Duration.zero
+                                          : const Duration(milliseconds: 360),
+                                      curve: Curves.easeInOut,
                                       height: 3,
                                       margin: EdgeInsets.only(
                                         right: index == 6 ? 0 : 5,
                                       ),
                                       decoration: BoxDecoration(
                                         color: index <= _step
-                                            ? _accent
-                                            : Colors.white.withValues(
-                                                alpha: .12,
-                                              ),
+                                            ? pageAccent
+                                            : _text.withValues(alpha: .12),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                     ),
@@ -277,7 +326,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           const SizedBox(width: 16),
                           Text(
                             '0${_step + 1} / 07',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: _muted,
                               fontSize: 11,
                               letterSpacing: 1.5,
@@ -287,94 +336,117 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                     Expanded(
-                      child: AnimatedSwitcher(
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : const Duration(milliseconds: 240),
-                        child: SingleChildScrollView(
-                          key: ValueKey(_step),
-                          padding: const EdgeInsets.fromLTRB(28, 30, 28, 20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (_step < 3) ...[
-                                OnboardingVisual(
-                                  step: _step,
-                                  previewLabel: s.onboardingPreview,
-                                ),
-                                const SizedBox(height: 28),
-                              ],
-                              Text(
-                                _step < 3
-                                    ? s.onboardingDiscover
-                                    : s.onboardingPersonalize,
-                                style: const TextStyle(
-                                  color: _accent,
-                                  fontSize: 10,
-                                  letterSpacing: 2,
-                                  height: 1.6,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                      child: ClipRect(
+                        child: AnimatedSwitcher(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 420),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: _pageTransition,
+                          layoutBuilder: (currentChild, previousChildren) =>
+                              Stack(
+                                alignment: Alignment.topCenter,
+                                fit: StackFit.expand,
+                                children: [...previousChildren, ?currentChild],
                               ),
-                              const SizedBox(height: 14),
-                              Semantics(
-                                header: true,
-                                child: Text(
-                                  titles[_step],
-                                  style: const TextStyle(
-                                    color: Color(0xFFF3F5F2),
-                                    fontSize: 34,
-                                    height: 1.15,
-                                    fontWeight: FontWeight.w400,
-                                    letterSpacing: -.8,
+                          child: SingleChildScrollView(
+                            key: ValueKey(_step),
+                            padding: const EdgeInsets.fromLTRB(28, 30, 28, 20),
+                            child: Column(
+                              crossAxisAlignment: intro
+                                  ? CrossAxisAlignment.center
+                                  : CrossAxisAlignment.start,
+                              children: [
+                                if (_step < 3) ...[
+                                  OnboardingVisual(
+                                    step: _step,
+                                    previewLabel: s.onboardingPreview,
+                                  ),
+                                  const SizedBox(height: 28),
+                                ],
+                                Text(
+                                  _step < 3
+                                      ? s.onboardingDiscover
+                                      : s.onboardingPersonalize,
+                                  textAlign: intro
+                                      ? TextAlign.center
+                                      : TextAlign.start,
+                                  style: TextStyle(
+                                    color: pageAccent,
+                                    fontSize: 10,
+                                    letterSpacing: 2,
+                                    height: 1.6,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                descriptions[_step],
-                                style: const TextStyle(
-                                  color: _muted,
-                                  fontSize: 15,
-                                  height: 1.65,
-                                ),
-                              ),
-                              const SizedBox(height: 28),
-                              if (_step < 3) _featureTags(s),
-                              if (_step == 3)
-                                ..._goals(s).map(
-                                  (choice) => _choiceCard(
-                                    choice,
-                                    selected: _goal == choice.id,
-                                    onTap: () =>
-                                        setState(() => _goal = choice.id),
-                                  ),
-                                ),
-                              if (_step == 4)
-                                ..._moments(s).map(
-                                  (choice) => _choiceCard(
-                                    choice,
-                                    multiple: true,
-                                    selected: _times.contains(choice.id),
-                                    onTap: () => setState(() {
-                                      if (!_times.add(choice.id)) {
-                                        _times.remove(choice.id);
-                                      }
-                                    }),
-                                  ),
-                                ),
-                              if (_step == 5)
-                                ..._durations(s).map(
-                                  (choice) => _choiceCard(
-                                    choice,
-                                    selected: _minutes.toString() == choice.id,
-                                    onTap: () => setState(
-                                      () => _minutes = int.parse(choice.id),
+                                const SizedBox(height: 14),
+                                Semantics(
+                                  header: true,
+                                  child: Text(
+                                    titles[_step],
+                                    textAlign: intro
+                                        ? TextAlign.center
+                                        : TextAlign.start,
+                                    style: TextStyle(
+                                      color: _text,
+                                      fontSize: 34,
+                                      height: 1.15,
+                                      fontWeight: FontWeight.w400,
+                                      letterSpacing: -.8,
                                     ),
                                   ),
                                 ),
-                              if (_step == 6) _summary(s),
-                            ],
+                                const SizedBox(height: 16),
+                                Text(
+                                  descriptions[_step],
+                                  textAlign: intro
+                                      ? TextAlign.center
+                                      : TextAlign.start,
+                                  style: TextStyle(
+                                    color: _muted,
+                                    fontSize: 15,
+                                    height: 1.65,
+                                  ),
+                                ),
+                                const SizedBox(height: 28),
+                                if (_step < 3) _featureTags(s),
+                                if (_step == 3)
+                                  ..._goals(s).map(
+                                    (choice) => _choiceCard(
+                                      choice,
+                                      selected: _goal == choice.id,
+                                      onTap: () =>
+                                          setState(() => _goal = choice.id),
+                                    ),
+                                  ),
+                                if (_step == 4)
+                                  ..._moments(s).map(
+                                    (choice) => _choiceCard(
+                                      choice,
+                                      multiple: true,
+                                      selected: _times.contains(choice.id),
+                                      onTap: () => setState(() {
+                                        if (!_times.add(choice.id)) {
+                                          _times.remove(choice.id);
+                                        }
+                                      }),
+                                    ),
+                                  ),
+                                if (_step == 5)
+                                  ..._durations(s).map(
+                                    (choice) => _choiceCard(
+                                      choice,
+                                      selected:
+                                          _minutes.toString() == choice.id,
+                                      onTap: () => setState(
+                                        () => _minutes = int.parse(choice.id),
+                                      ),
+                                    ),
+                                  ),
+                                if (_step == 6) _summary(s),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -393,11 +465,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     : 'onboarding_next_button',
                               ),
                               style: FilledButton.styleFrom(
-                                backgroundColor: _accent,
-                                foregroundColor: _background,
-                                disabledBackgroundColor: const Color(
-                                  0xFF27332F,
-                                ),
+                                backgroundColor: pageAccent,
+                                foregroundColor: _isDark
+                                    ? _background
+                                    : Colors.white,
+                                disabledBackgroundColor: _isDark
+                                    ? const Color(0xFF27332F)
+                                    : Theme.of(
+                                        context,
+                                      ).colorScheme.surfaceContainerHighest,
                                 disabledForegroundColor: _muted,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
@@ -417,12 +493,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       }
                                     },
                               child: _saving
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 22,
                                       height: 22,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: _accent,
+                                        color: _isDark
+                                            ? _background
+                                            : Colors.white,
                                       ),
                                     )
                                   : Row(
@@ -435,7 +513,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                                 ? s.onboardingGetStarted
                                                 : s.onboardingNext,
                                             textAlign: TextAlign.center,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 15,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -455,7 +533,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             Text(
                               s.onboardingLocalNote,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: _muted,
                                 fontSize: 11,
                                 height: 1.5,
@@ -482,6 +560,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _ => [s.onboardingZen],
     };
     return Wrap(
+      alignment: WrapAlignment.center,
       spacing: 8,
       runSpacing: 8,
       children: tags
@@ -489,13 +568,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             (label) => Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.white.withValues(alpha: .12)),
+                color: _pageAccent.withValues(alpha: .08),
+                border: Border.all(color: _pageAccent.withValues(alpha: .2)),
                 borderRadius: BorderRadius.circular(30),
               ),
-              child: Text(
-                label,
-                style: const TextStyle(color: Color(0xFFCBD4D1), fontSize: 12),
-              ),
+              child: Text(label, style: TextStyle(color: _text, fontSize: 12)),
             ),
           )
           .toList(),
@@ -514,7 +591,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         selected: selected,
         button: true,
         child: Material(
-          color: selected ? const Color(0xFF1B2B26) : const Color(0xFF121818),
+          color: _isDark
+              ? (selected ? const Color(0xFF1B2B26) : const Color(0xFF121818))
+              : (selected
+                    ? _accent.withValues(alpha: .1)
+                    : Theme.of(context).colorScheme.surfaceContainerLowest),
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             key: Key('onboarding_choice_${choice.id}'),
@@ -527,7 +608,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 border: Border.all(
                   color: selected
                       ? _accent.withValues(alpha: .65)
-                      : Colors.white.withValues(alpha: .07),
+                      : _text.withValues(alpha: .07),
                 ),
               ),
               child: Row(
@@ -544,8 +625,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         Text(
                           choice.title,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: _text,
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
                             height: 1.4,
@@ -554,7 +635,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: 4),
                         Text(
                           choice.detail,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _muted,
                             fontSize: 12,
                             height: 1.5,
@@ -570,7 +651,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         : multiple
                         ? Icons.check_box_outline_blank_rounded
                         : Icons.radio_button_unchecked_rounded,
-                    color: selected ? _accent : const Color(0xFF4F605A),
+                    color: selected ? _accent : _muted,
                     size: 22,
                   ),
                 ],
@@ -596,18 +677,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF131E1B),
+        color: _isDark
+            ? const Color(0xFF131E1B)
+            : _accent.withValues(alpha: .07),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: _accent.withValues(alpha: .18)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.check_circle_outline_rounded,
-            color: _accent,
-            size: 42,
-          ),
+          Icon(Icons.check_circle_outline_rounded, color: _accent, size: 42),
           const SizedBox(height: 28),
           for (final row in [
             (s.onboardingGoalLabel, goal),
@@ -619,7 +698,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ]) ...[
             Text(
               row.$1,
-              style: const TextStyle(
+              style: TextStyle(
                 color: _accent,
                 fontSize: 10,
                 letterSpacing: 1.4,
@@ -629,11 +708,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             const SizedBox(height: 7),
             Text(
               row.$2,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                height: 1.5,
-              ),
+              style: TextStyle(color: _text, fontSize: 18, height: 1.5),
             ),
             const SizedBox(height: 22),
           ],

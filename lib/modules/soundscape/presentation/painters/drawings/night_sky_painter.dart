@@ -232,6 +232,7 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
       nightPrimary,
       nightAccent,
       intensity: 0.9 * activityMod,
+      enabled: config.drawBackdrop,
     );
 
     // 2. Khí quyển nhẹ lệch về phía trăng

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import '../../../../shared/themes/app_theme.dart';
 import '../../domain/entities/visual_theme_config.dart';
 import '../../domain/enums/wave_style.dart';
 import '../painters/visual_painter_factory.dart';
@@ -333,4 +334,46 @@ class _EndelMasterPainter extends CustomPainter {
       oldDelegate.strategy != strategy ||
       oldDelegate.previous != previous ||
       oldDelegate.time != time;
+}
+
+/// Maps the luminous canvas to ink on a pale surface in light mode.
+/// Applied only to the artwork so controls keep their semantic theme colors.
+class SoundscapeVisualSurface extends StatelessWidget {
+  const SoundscapeVisualSurface({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (Theme.of(context).brightness == Brightness.dark) return child;
+    final surface = Theme.of(context).colorScheme.surface;
+    // Map source luminance to blue ink instead of inverting each RGB channel.
+    // Every style keeps its motion and glow intensity with a consistent blue hue.
+    const ink = AppTheme.lightVisualInk;
+    const baseLuminance = .2126 * 12 + .7152 * 18 + .0722 * 43;
+    List<double> channel(double paper, double blue) {
+      final slope = (blue - paper) * 255 / (255 - baseLuminance);
+      return [
+        slope * .2126,
+        slope * .7152,
+        slope * .0722,
+        0,
+        paper * 255 - slope * baseLuminance,
+      ];
+    }
+
+    return ColorFiltered(
+      colorFilter: ColorFilter.matrix([
+        ...channel(surface.r, ink.r),
+        ...channel(surface.g, ink.g),
+        ...channel(surface.b, ink.b),
+        0,
+        0,
+        0,
+        1,
+        0,
+      ]),
+      // An opaque base also covers styles which only draw translucent shapes.
+      child: ColoredBox(color: Color(0xFF0C122B), child: child),
+    );
+  }
 }

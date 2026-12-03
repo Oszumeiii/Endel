@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'endel_visualizer.dart';
 import '../../../../core/language/generated/l10n.dart';
 import '../../../../shared/themes/app_theme.dart';
 import '../../domain/entities/visual_theme_config.dart';
@@ -136,13 +137,19 @@ class VisualSelectorSheet extends StatelessWidget {
                                               child: SizedBox(
                                                 height: 104,
                                                 width: double.infinity,
-                                                child: ColoredBox(
-                                                  color: AppTheme.background,
-                                                  child: CustomPaint(
-                                                    painter:
-                                                        VisualThumbnailPainter(
-                                                          style,
-                                                        ),
+                                                child: SoundscapeVisualSurface(
+                                                  child: ColoredBox(
+                                                    color: AppTheme.background,
+                                                    child: CustomPaint(
+                                                      painter:
+                                                          VisualThumbnailPainter(
+                                                            style,
+                                                            drawBackdrop:
+                                                                theme
+                                                                    .brightness ==
+                                                                Brightness.dark,
+                                                          ),
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -198,7 +205,8 @@ class VisualSelectorSheet extends StatelessWidget {
 
 /// A real, frozen render of each effect; the gallery does not run nine tickers.
 class VisualThumbnailPainter extends CustomPainter {
-  const VisualThumbnailPainter(this.style);
+  const VisualThumbnailPainter(this.style, {this.drawBackdrop = true});
+  final bool drawBackdrop;
   final WaveStyle style;
   @override
   void paint(Canvas canvas, Size size) {
@@ -214,6 +222,7 @@ class VisualThumbnailPainter extends CustomPainter {
       activityFactor: 1,
       config: VisualThemeConfig(
         waveStyle: style,
+        drawBackdrop: drawBackdrop,
         primaryColor: AppTheme.gradientStart,
         accentColor: AppTheme.gradientEnd,
       ),
@@ -223,5 +232,5 @@ class VisualThumbnailPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(VisualThumbnailPainter oldDelegate) =>
-      oldDelegate.style != style;
+      oldDelegate.style != style || oldDelegate.drawBackdrop != drawBackdrop;
 }

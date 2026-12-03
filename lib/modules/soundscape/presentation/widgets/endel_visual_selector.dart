@@ -62,6 +62,7 @@ class EndelVisualSelector extends StatelessWidget {
       WaveStyle.bloom => 'BLOOM',
       WaveStyle.mesh => 'MESH',
       WaveStyle.pulse => 'PULSE',
+      WaveStyle.orbit => 'ORBIT',
     };
   }
 

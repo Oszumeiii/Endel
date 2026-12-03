@@ -94,6 +94,7 @@ class SoundscapePlayerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
     final s = S.maybeOf(context);
     final cubit = context.read<SoundscapeCubit>();
     return Scaffold(
@@ -117,27 +118,28 @@ class SoundscapePlayerView extends StatelessWidget {
               ),
             ),
             if (visible) ...[
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          AppTheme.background.withValues(alpha: .6),
-                          Colors.transparent,
-                          AppTheme.background.withValues(alpha: .75),
-                        ],
-                        stops: const [0, .35, 1],
+              if (!isLight)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            theme.colorScheme.surface.withValues(alpha: .85),
+                            Colors.transparent,
+                            theme.colorScheme.surface.withValues(alpha: .95),
+                          ],
+                          stops: const [0, .35, 1],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
               SafeArea(
                 child: Theme(
-                  data: AppTheme.dark,
+                  data: theme,
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final largeText =
@@ -174,6 +176,7 @@ class SoundscapePlayerView extends StatelessWidget {
                                     ),
                                     if (onToggleTheme != null)
                                       IconButton(
+                                        key: const Key('toggle_theme_button'),
                                         tooltip:
                                             theme.brightness == Brightness.dark
                                             ? s?.lightMode ?? 'Light mode'
@@ -259,7 +262,10 @@ class SoundscapePlayerView extends StatelessWidget {
                   child: Text(
                     s?.playerZenHint ?? 'Tap anywhere to show controls',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ),
@@ -290,6 +296,7 @@ class _PlayerVisualizer extends StatelessWidget {
           final config = state.tuneVisualParams.applyToTheme(
             VisualThemeConfig(
               waveStyle: source.waveStyle,
+              drawBackdrop: Theme.of(context).brightness == Brightness.dark,
               primaryColor: primary,
               accentColor:
                   palette.covers[(state.selectedCategory.index + 1) %
@@ -302,14 +309,17 @@ class _PlayerVisualizer extends StatelessWidget {
           );
           final cubit = context.read<SoundscapeCubit>();
           return ColoredBox(
-            color: AppTheme.background,
-            child: EndelVisualizer(
-              isPlaying: state.isPlaying,
-              themeConfig: config,
-              activeWaveStyle: state.activeWaveStyle,
-              bpm: state.selectedCategory.bpm,
-              audioPositionStream: cubit.audioPositionStream,
-              audioVolumeStream: cubit.audioVolumeStream,
+            key: const Key('player_visual_background'),
+            color: Theme.of(context).colorScheme.surface,
+            child: SoundscapeVisualSurface(
+              child: EndelVisualizer(
+                isPlaying: state.isPlaying,
+                themeConfig: config,
+                activeWaveStyle: state.activeWaveStyle,
+                bpm: state.selectedCategory.bpm,
+                audioPositionStream: cubit.audioPositionStream,
+                audioVolumeStream: cubit.audioVolumeStream,
+              ),
             ),
           );
         },

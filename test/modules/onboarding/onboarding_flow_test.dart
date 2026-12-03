@@ -59,7 +59,11 @@ Widget _buildRouterApp(
   RootStackRouter router, {
   Locale locale = const Locale('vi'),
   double textScale = 1,
+  ThemeMode themeMode = ThemeMode.light,
 }) => MaterialApp.router(
+  theme: AppTheme.light,
+  darkTheme: AppTheme.dark,
+  themeMode: themeMode,
   locale: locale,
   supportedLocales: S.delegate.supportedLocales,
   localizationsDelegates: const [
@@ -92,6 +96,43 @@ void main() {
 
   setUp(() async {
     await (await SharedPreferences.getInstance()).clear();
+  });
+
+  testWidgets('Onboarding follows theme changes and keeps selected answers', (
+    tester,
+  ) async {
+    final router = _TestAppRouter(initialRoute: OnboardingRoute());
+    await tester.pumpWidget(_buildRouterApp(router));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      AppTheme.light.colorScheme.surface,
+    );
+    final title = find.text('Tìm nhịp riêng.\nChạm sự an yên.');
+    expect(
+      tester.widget<Text>(title).style!.color,
+      AppTheme.light.colorScheme.onSurface,
+    );
+    await _tap(tester, 'onboarding_skip_button');
+    await _tap(tester, 'onboarding_choice_sleep');
+    await tester.pumpWidget(_buildRouterApp(router, themeMode: ThemeMode.dark));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      const Color(0xFF07090A),
+    );
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('onboarding_next_button')))
+          .onPressed,
+      isNotNull,
+    );
+    await tester.pumpWidget(_buildRouterApp(router));
+    await tester.pumpAndSettle();
+    await _tap(tester, 'onboarding_next_button');
+    await _tap(tester, 'onboarding_skip_button');
+    expect(find.text('Dễ vào giấc ngủ'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   test('splash and route default to a two-second duration', () {
