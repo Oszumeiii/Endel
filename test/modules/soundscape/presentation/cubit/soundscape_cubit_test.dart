@@ -23,6 +23,11 @@ void main() {
   });
 
   setUp(() async {
+    await Storage.setOnboardingPreferences(
+      goal: null,
+      listeningTimes: [],
+      sessionMinutes: null,
+    );
     await Storage.setSoundscapeCategoryId(null);
     await Storage.setSoundscapeWaveStyleId(null);
     for (final category in SoundscapeCategory.values) {
@@ -34,6 +39,21 @@ void main() {
 
   tearDown(() async {
     await cubit.close();
+  });
+
+  test('onboarding choices initialize the mode and session timer', () async {
+    await cubit.close();
+    await Storage.setOnboardingPreferences(
+      goal: 'sleep',
+      listeningTimes: ['bedtime'],
+      sessionMinutes: 25,
+    );
+    await Storage.setSoundscapeCategoryId('sleep');
+    cubit = SoundscapeCubit(audioService: _FakeAudioPlayerService());
+    expect(cubit.state.selectedCategory, SoundscapeCategory.sleep);
+    expect(cubit.state.selectedDuration, const Duration(minutes: 25));
+    expect(cubit.state.remainingDuration, const Duration(minutes: 25));
+    expect(cubit.state.isPlaying, isFalse);
   });
 
   test('resume continues the loaded track without reloading it', () async {
@@ -141,20 +161,31 @@ void main() {
     expect(cubit.state.hasError, isTrue);
   });
 
-  test('selecting category updates category and available soundscapes', () async {
-    await cubit.selectCategory(SoundscapeCategory.focus);
-    expect(cubit.state.isAutoVisual, isTrue);
-    expect(cubit.state.activeWaveStyle, WaveStyle.pulse);
+  test(
+    'selecting category updates category and available soundscapes',
+    () async {
+      await cubit.selectCategory(SoundscapeCategory.focus);
+      expect(cubit.state.isAutoVisual, isTrue);
+      expect(cubit.state.activeWaveStyle, WaveStyle.pulse);
 
-    await cubit.selectCategory(SoundscapeCategory.activity);
-    expect(cubit.state.selectedCategory, SoundscapeCategory.activity);
-    expect(cubit.state.selectedSoundscape.category, SoundscapeCategory.activity);
-    expect(cubit.state.availableSoundscapes.every((s) => s.category == SoundscapeCategory.activity), isTrue);
+      await cubit.selectCategory(SoundscapeCategory.activity);
+      expect(cubit.state.selectedCategory, SoundscapeCategory.activity);
+      expect(
+        cubit.state.selectedSoundscape.category,
+        SoundscapeCategory.activity,
+      );
+      expect(
+        cubit.state.availableSoundscapes.every(
+          (s) => s.category == SoundscapeCategory.activity,
+        ),
+        isTrue,
+      );
 
-    await cubit.selectCategory(SoundscapeCategory.adhd);
-    expect(cubit.state.selectedCategory, SoundscapeCategory.adhd);
-    expect(cubit.state.selectedSoundscape.category, SoundscapeCategory.adhd);
-  });
+      await cubit.selectCategory(SoundscapeCategory.adhd);
+      expect(cubit.state.selectedCategory, SoundscapeCategory.adhd);
+      expect(cubit.state.selectedSoundscape.category, SoundscapeCategory.adhd);
+    },
+  );
 
   test('returns to the last selected track in each category', () async {
     final selectedTrack = cubit.state.availableSoundscapes.last;
@@ -181,20 +212,29 @@ void main() {
     expect(restoredCubit.state.manualWaveStyle, WaveStyle.mesh);
   });
 
-  test('manual visual selection overrides track theme and reverts to auto cleanly', () async {
-    expect(cubit.state.isAutoVisual, isTrue);
-    expect(cubit.state.activeWaveStyle, cubit.state.selectedSoundscape.themeConfig.waveStyle);
+  test(
+    'manual visual selection overrides track theme and reverts to auto cleanly',
+    () async {
+      expect(cubit.state.isAutoVisual, isTrue);
+      expect(
+        cubit.state.activeWaveStyle,
+        cubit.state.selectedSoundscape.themeConfig.waveStyle,
+      );
 
-    await cubit.setManualWaveStyle(WaveStyle.constellation);
-    expect(cubit.state.isAutoVisual, isFalse);
-    expect(cubit.state.manualWaveStyle, WaveStyle.constellation);
-    expect(cubit.state.activeWaveStyle, WaveStyle.constellation);
+      await cubit.setManualWaveStyle(WaveStyle.constellation);
+      expect(cubit.state.isAutoVisual, isFalse);
+      expect(cubit.state.manualWaveStyle, WaveStyle.constellation);
+      expect(cubit.state.activeWaveStyle, WaveStyle.constellation);
 
-    await cubit.setManualWaveStyle(null);
-    expect(cubit.state.isAutoVisual, isTrue);
-    expect(cubit.state.manualWaveStyle, isNull);
-    expect(cubit.state.activeWaveStyle, cubit.state.selectedSoundscape.themeConfig.waveStyle);
-  });
+      await cubit.setManualWaveStyle(null);
+      expect(cubit.state.isAutoVisual, isTrue);
+      expect(cubit.state.manualWaveStyle, isNull);
+      expect(
+        cubit.state.activeWaveStyle,
+        cubit.state.selectedSoundscape.themeConfig.waveStyle,
+      );
+    },
+  );
 }
 
 void _mockSharedPreferences() {

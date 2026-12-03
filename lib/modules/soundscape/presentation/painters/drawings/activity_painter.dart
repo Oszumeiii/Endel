@@ -57,7 +57,8 @@ class ActivityVisualPainter extends VisualPainterStrategy {
     );
 
     final layers = config.layerCount.clamp(3, 6);
-    final playScale = isPlaying ? 1.0 : 0.4;
+    final playScale =
+        0.4 + (1 - 0.4) * ((activityFactor - .25) / .75).clamp(0.0, 1.0);
     final audioScale = 0.92 + 0.08 * audioReactiveFactor;
     final intensity =
         config.deformationIntensity *

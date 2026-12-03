@@ -29,8 +29,8 @@ class VisualEffectsHelper {
 
     final tAccent = (0.22 * intensity).clamp(0.0, 1.0);
     final tPrimary = (0.10 * intensity).clamp(0.0, 1.0);
-    final topColor = Color.lerp(Colors.black, accent, tAccent) ?? Colors.black;
-    final midColor = Color.lerp(Colors.black, primary, tPrimary) ?? Colors.black;
+    final topColor = Color.lerp(const Color(0xFF0C122B), accent, tAccent)!;
+    final midColor = Color.lerp(const Color(0xFF0C122B), primary, tPrimary)!;
 
     final rect = Offset.zero & size;
     _fillPaint
@@ -39,7 +39,7 @@ class VisualEffectsHelper {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [topColor, midColor, Colors.black],
+        colors: [topColor, midColor, const Color(0xFF0C122B)],
         stops: const [0.0, 0.55, 1.0],
       ).createShader(rect);
 
@@ -226,8 +226,8 @@ class VisualEffectsHelper {
   }) {
     if (intensity <= 0.01) return;
 
-    final effectiveIntensity =
-        (intensity * (0.88 + 0.12 * audioReactiveFactor)).clamp(0.0, 1.5);
+    final effectiveIntensity = (intensity * (0.88 + 0.12 * audioReactiveFactor))
+        .clamp(0.0, 1.5);
     final maxDim = math.max(size.width, size.height);
     final auraRadius = maxDim * 0.58;
 
@@ -235,8 +235,12 @@ class VisualEffectsHelper {
       center: Alignment.center,
       radius: 0.95,
       colors: [
-        accentColor.withValues(alpha: (0.20 * effectiveIntensity).clamp(0.0, 1.0)),
-        primaryColor.withValues(alpha: (0.08 * effectiveIntensity).clamp(0.0, 1.0)),
+        accentColor.withValues(
+          alpha: (0.20 * effectiveIntensity).clamp(0.0, 1.0),
+        ),
+        primaryColor.withValues(
+          alpha: (0.08 * effectiveIntensity).clamp(0.0, 1.0),
+        ),
         Colors.transparent,
       ],
       stops: const [0.0, 0.45, 1.0],
@@ -264,8 +268,8 @@ class VisualEffectsHelper {
   }) {
     if (intensity <= 0.01 || size.isEmpty) return;
 
-    final baseAlpha =
-        (0.25 * intensity * (0.85 + 0.15 * audioReactiveFactor)).clamp(0.0, 0.25);
+    final baseAlpha = (0.25 * intensity * (0.85 + 0.15 * audioReactiveFactor))
+        .clamp(0.0, 0.25);
 
     for (int i = 0; i < count; i++) {
       // Tọa độ gốc phân bố rải đều theo chuỗi tỷ lệ vàng phi lặp lại
@@ -287,8 +291,7 @@ class VisualEffectsHelper {
 
       // Độ sáng phập phồng chậm theo nhịp thở
       final breath = (math.sin(time * 1.2 + i * 0.9) + 1.0) * 0.5;
-      final particleAlpha =
-          ((0.2 + breath * 0.8) * baseAlpha).clamp(0.0, 0.25);
+      final particleAlpha = ((0.2 + breath * 0.8) * baseAlpha).clamp(0.0, 0.25);
 
       // Bán kính nhỏ 0.6 - 1.4 để không lấn át khối màu chính
       final radius = 0.6 + ((i % 5) * 0.2);
@@ -313,10 +316,10 @@ class VisualEffectsHelper {
     double coreAlpha = 0.85,
     double audioReactiveFactor = 1.0,
   }) {
-    final effectiveGlowAlpha =
-        (glowAlpha * (0.85 + 0.15 * audioReactiveFactor)).clamp(0.0, 1.0);
-    final effectiveCoreAlpha =
-        (coreAlpha * (0.90 + 0.10 * audioReactiveFactor)).clamp(0.0, 1.0);
+    final effectiveGlowAlpha = (glowAlpha * (0.85 + 0.15 * audioReactiveFactor))
+        .clamp(0.0, 1.0);
+    final effectiveCoreAlpha = (coreAlpha * (0.90 + 0.10 * audioReactiveFactor))
+        .clamp(0.0, 1.0);
 
     if (glowSigma > 0 && effectiveGlowAlpha > 0.005) {
       _strokePaint
@@ -348,10 +351,10 @@ class VisualEffectsHelper {
     double coreAlpha = 0.9,
     double audioReactiveFactor = 1.0,
   }) {
-    final effectiveGlowAlpha =
-        (glowAlpha * (0.8 + 0.2 * audioReactiveFactor)).clamp(0.0, 1.0);
-    final effectiveCoreAlpha =
-        (coreAlpha * (0.88 + 0.12 * audioReactiveFactor)).clamp(0.0, 1.0);
+    final effectiveGlowAlpha = (glowAlpha * (0.8 + 0.2 * audioReactiveFactor))
+        .clamp(0.0, 1.0);
+    final effectiveCoreAlpha = (coreAlpha * (0.88 + 0.12 * audioReactiveFactor))
+        .clamp(0.0, 1.0);
     final effectiveRadius = radius * (0.95 + 0.05 * audioReactiveFactor);
 
     if (glowSigma > 0 && effectiveGlowAlpha > 0.005) {

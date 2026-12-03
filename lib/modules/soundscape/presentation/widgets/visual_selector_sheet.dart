@@ -1,280 +1,227 @@
 import 'package:flutter/material.dart';
+import '../../../../core/language/generated/l10n.dart';
+import '../../../../shared/themes/app_theme.dart';
+import '../../domain/entities/visual_theme_config.dart';
 import '../../domain/enums/wave_style.dart';
 import '../cubit/soundscape_cubit.dart';
 import '../cubit/soundscape_state.dart';
+import '../painters/visual_painter_factory.dart';
 
-/// Modal Bottom Sheet chọn hiệu ứng ảnh động (Visualizer Selector)
-/// Đáp ứng yêu cầu: Chọn ảnh động thủ công; nếu không chọn app sẽ tự động chọn (Auto).
 class VisualSelectorSheet extends StatelessWidget {
   const VisualSelectorSheet({
     super.key,
     required this.cubit,
     required this.state,
   });
-
   final SoundscapeCubit cubit;
   final SoundscapeState state;
 
   @override
   Widget build(BuildContext context) {
-    final activeStyle = state.activeWaveStyle;
-    final isAuto = state.isAutoVisual;
+    final s = S.maybeOf(context);
+    final theme = Theme.of(context);
+    Future<void> select(WaveStyle? style) async {
+      await cubit.setManualWaveStyle(style);
+      if (context.mounted) Navigator.pop(context);
+    }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      decoration: const BoxDecoration(
-        color: Color(0xFF101214),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black87,
-            blurRadius: 25,
-            offset: Offset(0, -6),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Thanh kéo handle ở đầu sheet
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Header tiêu đề & nút đóng
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'ENDEL VISUAL ENGINE',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2.0,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  behavior: HitTestBehavior.opaque,
-                  child: const Padding(
-                    padding: EdgeInsets.all(4.0),
-                    child: Icon(
-                      Icons.close_rounded,
-                      color: Color(0xFF888888),
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Select a visual style manually or let Endel adapt automatically to your track.',
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.55),
-                fontSize: 11,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.65,
-              ),
-              child: ListView(
-                shrinkWrap: true,
+    return SafeArea(
+      top: false,
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .78,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  // 1. MỤC AUTO: TỰ ĐỘNG CHỌN THEO TRACK (MẶC ĐỊNH)
-                  _buildOptionCard(
-                    title: 'Auto (Soundscape Matched)',
-                    subtitle:
-                        'Automatically shifts visuals based on track acoustics and phase (Current: ${state.selectedSoundscape.themeConfig.waveStyle.label})',
-                    icon: Icons.auto_awesome_rounded,
-                    isSelected: isAuto,
-                    badgeText: 'RECOMMENDED',
-                    onTap: () async {
-                      await cubit.setManualWaveStyle(null);
-                      Navigator.pop(context);
-                    },
-                  ),
-
-                  const SizedBox(height: 12),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4, bottom: 8),
+                  Expanded(
                     child: Text(
-                      'MANUAL STYLES',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                        fontFamily: 'monospace',
-                      ),
+                      s?.playerVisuals ?? 'Visual space',
+                      style: theme.textTheme.titleLarge,
                     ),
                   ),
-
-                  // 2. DANH SÁCH ẢNH ĐỘNG CHỌN THỦ CÔNG
-                  ...WaveStyle.values.map((style) {
-                    final isExplicitlySelected =
-                        !isAuto && state.manualWaveStyle == style;
-
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _buildOptionCard(
-                        title: style.label,
-                        subtitle: style.description,
-                        icon: style.iconData,
-                        isSelected: isExplicitlySelected,
-                        badgeText: isAuto && activeStyle == style
-                            ? 'ACTIVE VIA AUTO'
+                  IconButton(
+                    tooltip: s?.playerClose ?? 'Close',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+              Text(
+                s?.playerVisualDesc ??
+                    'Choose the atmosphere for your listening space.',
+                style: TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        key: const Key('visual_auto'),
+                        selected: state.isAutoVisual,
+                        selectedTileColor: theme.colorScheme.primaryContainer,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        leading: Icon(
+                          Icons.auto_awesome_rounded,
+                          color: theme.colorScheme.primary,
+                        ),
+                        title: Text(s?.playerAuto ?? 'Auto'),
+                        subtitle: Text(
+                          s?.playerAutoDesc ??
+                              'Follow the visual style of your selected track.',
+                        ),
+                        trailing: state.isAutoVisual
+                            ? const Icon(Icons.check_circle_rounded)
                             : null,
-                        onTap: () async {
-                          await cubit.setManualWaveStyle(style);
-                          Navigator.pop(context);
+                        onTap: () => select(null),
+                      ),
+                      const SizedBox(height: 16),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns =
+                              constraints.maxWidth < 330 ||
+                                  MediaQuery.textScalerOf(context).scale(1) >
+                                      1.3
+                              ? 1
+                              : 2;
+                          final width =
+                              (constraints.maxWidth - (columns - 1) * 12) /
+                              columns;
+                          return Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              for (final style in WaveStyle.values)
+                                SizedBox(
+                                  width: width,
+                                  child: Semantics(
+                                    selected:
+                                        !state.isAutoVisual &&
+                                        state.activeWaveStyle == style,
+                                    child: Material(
+                                      color: theme
+                                          .colorScheme
+                                          .surfaceContainerHighest
+                                          .withValues(alpha: .4),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        side: BorderSide(
+                                          color:
+                                              !state.isAutoVisual &&
+                                                  state.activeWaveStyle == style
+                                              ? theme.colorScheme.primary
+                                              : theme
+                                                    .colorScheme
+                                                    .outlineVariant,
+                                        ),
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: InkWell(
+                                        key: Key('visual_${style.id}'),
+                                        onTap: () => select(style),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            RepaintBoundary(
+                                              child: SizedBox(
+                                                height: 104,
+                                                width: double.infinity,
+                                                child: ColoredBox(
+                                                  color: AppTheme.background,
+                                                  child: CustomPaint(
+                                                    painter:
+                                                        VisualThumbnailPainter(
+                                                          style,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.all(14),
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      style.label,
+                                                      style: theme
+                                                          .textTheme
+                                                          .labelLarge,
+                                                    ),
+                                                  ),
+                                                  if (!state.isAutoVisual &&
+                                                      state.activeWaveStyle ==
+                                                          style)
+                                                    Icon(
+                                                      Icons
+                                                          .check_circle_rounded,
+                                                      color: theme
+                                                          .colorScheme
+                                                          .primary,
+                                                      size: 18,
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
                         },
                       ),
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOptionCard({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required bool isSelected,
-    required VoidCallback onTap,
-    String? badgeText,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? Colors.white.withValues(alpha: 0.12)
-              : const Color(0xFF16181B),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.08),
-            width: 1.0,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isSelected
-                    ? Colors.white
-                    : Colors.white.withValues(alpha: 0.06),
-              ),
-              child: Center(
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: isSelected ? Colors.black : Colors.white70,
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      if (badgeText != null) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            badgeText,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 8,
-                              fontFamily: 'monospace',
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
+                      const SizedBox(height: 24),
                     ],
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.55),
-                      fontSize: 11,
-                      height: 1.25,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (isSelected) ...[
-              const SizedBox(width: 10),
-              const Icon(
-                Icons.check_circle_rounded,
-                color: Colors.white,
-                size: 20,
+                ),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// A real, frozen render of each effect; the gallery does not run nine tickers.
+class VisualThumbnailPainter extends CustomPainter {
+  const VisualThumbnailPainter(this.style);
+  final WaveStyle style;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    VisualPainterFactory.getPainter(style).paint(
+      canvas: canvas,
+      size: size,
+      center: Offset(size.width / 2, size.height / 2),
+      baseRadius: size.shortestSide * .3,
+      time: 6,
+      isPlaying: true,
+      activityFactor: 1,
+      config: VisualThemeConfig(
+        waveStyle: style,
+        primaryColor: AppTheme.gradientStart,
+        accentColor: AppTheme.gradientEnd,
+      ),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(VisualThumbnailPainter oldDelegate) =>
+      oldDelegate.style != style;
 }

@@ -76,7 +76,8 @@ class CascadeVisualPainter extends VisualPainterStrategy {
     );
 
     final t = time * _kSpeedScale;
-    final playScale = isPlaying ? 1.0 : 0.4;
+    final playScale =
+        0.4 + (1 - 0.4) * ((activityFactor - .25) / .75).clamp(0.0, 1.0);
     final audioScale = 0.97 + 0.03 * audioReactiveFactor.clamp(0.0, 2.0);
     final activityMod = 0.68 + 0.32 * activityFactor.clamp(0.0, 1.5);
     final deform = config.deformationIntensity.clamp(0.4, 1.8);

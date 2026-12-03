@@ -92,7 +92,8 @@ class ConstellationVisualPainter extends VisualPainterStrategy {
     if (minDim <= 0) return;
 
     final t = time * _kSpeedScale;
-    final playScale = isPlaying ? 1.0 : 0.35;
+    final playScale =
+        0.35 + (1 - 0.35) * ((activityFactor - .25) / .75).clamp(0.0, 1.0);
     final audioMod = 0.96 + 0.04 * audioReactiveFactor.clamp(0.0, 2.0);
     final activityMod = 0.72 + 0.28 * activityFactor.clamp(0.0, 1.5);
     final deform = config.deformationIntensity.clamp(0.5, 1.6);
@@ -206,13 +207,14 @@ class ConstellationVisualPainter extends VisualPainterStrategy {
       final edgeFade = math.min(_nodeFade[a], _nodeFade[b]);
       final hubBoost = (_isHub[a] == 1 || _isHub[b] == 1) ? 1.25 : 1.0;
 
-      final alpha = (math.pow(proximity, 1.5) *
-              0.45 *
-              hubBoost *
-              edgeFade *
-              activityMod *
-              audioMod)
-          .clamp(0.0, 1.0);
+      final alpha =
+          (math.pow(proximity, 1.5) *
+                  0.45 *
+                  hubBoost *
+                  edgeFade *
+                  activityMod *
+                  audioMod)
+              .clamp(0.0, 1.0);
       if (alpha <= 0.005) continue;
 
       final edgeColor =
@@ -254,7 +256,10 @@ class ConstellationVisualPainter extends VisualPainterStrategy {
         final head = progress;
         final tail = math.max(0.0, progress - 0.18);
         final env = math.sin(progress * math.pi);
-        final pulseAlpha = (0.34 * env * edgeFade * activityMod).clamp(0.0, 1.0);
+        final pulseAlpha = (0.34 * env * edgeFade * activityMod).clamp(
+          0.0,
+          1.0,
+        );
         if (pulseAlpha <= 0.01) continue;
 
         final pStart = Offset(ax + (bx - ax) * tail, ay + (by - ay) * tail);
@@ -294,7 +299,9 @@ class ConstellationVisualPainter extends VisualPainterStrategy {
     final nodeAlpha = (0.68 * activityMod * audioMod).clamp(0.0, 1.0);
     if (_ptsSmall.isNotEmpty) {
       _pointPaint
-        ..color = config.primaryColor.withValues(alpha: (nodeAlpha * 0.75).clamp(0.0, 1.0))
+        ..color = config.primaryColor.withValues(
+          alpha: (nodeAlpha * 0.75).clamp(0.0, 1.0),
+        )
         ..strokeWidth = 1.6;
       canvas.drawPoints(PointMode.points, _ptsSmall, _pointPaint);
     }
@@ -306,7 +313,9 @@ class ConstellationVisualPainter extends VisualPainterStrategy {
     }
     if (_ptsLarge.isNotEmpty) {
       _pointPaint
-        ..color = config.primaryColor.withValues(alpha: (nodeAlpha * 1.15).clamp(0.0, 1.0))
+        ..color = config.primaryColor.withValues(
+          alpha: (nodeAlpha * 1.15).clamp(0.0, 1.0),
+        )
         ..strokeWidth = 4.4;
       canvas.drawPoints(PointMode.points, _ptsLarge, _pointPaint);
     }

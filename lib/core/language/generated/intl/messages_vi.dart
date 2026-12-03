@@ -593,26 +593,156 @@ class MessageLookup extends MessageLookupByLibrary {
     "noneSelected": MessageLookupByLibrary.simpleMessage("Chưa chọn"),
     "nouveautes": MessageLookupByLibrary.simpleMessage("Sản phẩm mới"),
     "ok": MessageLookupByLibrary.simpleMessage("OK"),
+    "onboardingActivity": MessageLookupByLibrary.simpleMessage(
+      "Tiếp thêm nhịp vận động",
+    ),
+    "onboardingActivityDetail": MessageLookupByLibrary.simpleMessage(
+      "Âm thanh đồng hành khi vận động",
+    ),
+    "onboardingAdhd": MessageLookupByLibrary.simpleMessage(
+      "Hỗ trợ duy trì chú ý",
+    ),
+    "onboardingAdhdDetail": MessageLookupByLibrary.simpleMessage(
+      "Khám phá chế độ âm thanh ADHD",
+    ),
+    "onboardingBack": MessageLookupByLibrary.simpleMessage("Quay lại"),
+    "onboardingBedtime": MessageLookupByLibrary.simpleMessage(
+      "Trước khi đi ngủ",
+    ),
+    "onboardingBedtimeDetail": MessageLookupByLibrary.simpleMessage(
+      "Tạo khoảng lặng cuối ngày",
+    ),
+    "onboardingDefaultDuration": MessageLookupByLibrary.simpleMessage(
+      "45 phút · mặc định",
+    ),
+    "onboardingDefaultMode": MessageLookupByLibrary.simpleMessage(
+      "Relax · mặc định",
+    ),
     "onboardingDesc1": MessageLookupByLibrary.simpleMessage(
-      "Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.",
+      "Một không gian âm thanh cho từng khoảnh khắc. Tập trung hơn, thư giãn sâu hoặc nhẹ nhàng vào giấc ngủ.",
     ),
     "onboardingDesc2": MessageLookupByLibrary.simpleMessage(
-      "Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.",
+      "Chọn bản nhạc, tinh chỉnh chất âm với Tune Sound và kết hợp hiệu ứng hình ảnh bạn yêu thích.",
     ),
     "onboardingDesc3": MessageLookupByLibrary.simpleMessage(
-      "Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion.",
+      "Hẹn giờ cho phiên nghe. Chạm giữa màn hình phát để ẩn điều khiển và tận hưởng chế độ Zen.",
     ),
-    "onboardingGetStarted": MessageLookupByLibrary.simpleMessage("Get Started"),
-    "onboardingNext": MessageLookupByLibrary.simpleMessage("Next"),
-    "onboardingSkip": MessageLookupByLibrary.simpleMessage("Skip"),
+    "onboardingDiscover": MessageLookupByLibrary.simpleMessage(
+      "KHÁM PHÁ KHÔNG GIAN ÂM THANH",
+    ),
+    "onboardingDurationDesc": MessageLookupByLibrary.simpleMessage(
+      "Chọn thời lượng ban đầu. Bạn luôn có thể đổi hẹn giờ trong màn hình phát.",
+    ),
+    "onboardingDurationLabel": MessageLookupByLibrary.simpleMessage(
+      "PHIÊN NGHE ĐẦU TIÊN",
+    ),
+    "onboardingDurationTitle": MessageLookupByLibrary.simpleMessage(
+      "Bạn muốn dành\nbao nhiêu thời gian?",
+    ),
+    "onboardingEvening": MessageLookupByLibrary.simpleMessage(
+      "Sau một ngày bận rộn",
+    ),
+    "onboardingEveningDetail": MessageLookupByLibrary.simpleMessage(
+      "Tạm dừng và lấy lại cân bằng",
+    ),
+    "onboardingFocus": MessageLookupByLibrary.simpleMessage("Tập trung hơn"),
+    "onboardingFocusDetail": MessageLookupByLibrary.simpleMessage(
+      "Không gian cho công việc và học tập",
+    ),
+    "onboardingGetStarted": MessageLookupByLibrary.simpleMessage(
+      "Vào không gian của tôi",
+    ),
+    "onboardingGoalDesc": MessageLookupByLibrary.simpleMessage(
+      "Chọn nhu cầu chính. App sẽ mở chế độ âm thanh phù hợp cho phiên nghe đầu tiên.",
+    ),
+    "onboardingGoalLabel": MessageLookupByLibrary.simpleMessage(
+      "CHẾ ĐỘ ÂM THANH",
+    ),
+    "onboardingGoalTitle": MessageLookupByLibrary.simpleMessage(
+      "Bạn đang cần\nđiều gì nhất?",
+    ),
+    "onboardingLater": MessageLookupByLibrary.simpleMessage("Thiết lập sau"),
+    "onboardingLocalNote": MessageLookupByLibrary.simpleMessage(
+      "Câu trả lời chỉ lưu trên thiết bị này. Không cần tài khoản.",
+    ),
+    "onboardingMinutes15": MessageLookupByLibrary.simpleMessage("15 phút"),
+    "onboardingMinutes15Detail": MessageLookupByLibrary.simpleMessage(
+      "Một khoảng nghỉ ngắn",
+    ),
+    "onboardingMinutes25": MessageLookupByLibrary.simpleMessage("25 phút"),
+    "onboardingMinutes25Detail": MessageLookupByLibrary.simpleMessage(
+      "Một phiên tập trung",
+    ),
+    "onboardingMinutes45": MessageLookupByLibrary.simpleMessage("45 phút"),
+    "onboardingMinutes45Detail": MessageLookupByLibrary.simpleMessage(
+      "Thêm thời gian để thả lỏng",
+    ),
+    "onboardingMinutes60": MessageLookupByLibrary.simpleMessage("60 phút"),
+    "onboardingMinutes60Detail": MessageLookupByLibrary.simpleMessage(
+      "Một khoảng riêng dài hơn",
+    ),
+    "onboardingMorning": MessageLookupByLibrary.simpleMessage("Buổi sáng"),
+    "onboardingMorningDetail": MessageLookupByLibrary.simpleMessage(
+      "Bắt đầu ngày mới theo nhịp riêng",
+    ),
+    "onboardingNext": MessageLookupByLibrary.simpleMessage("Tiếp tục"),
+    "onboardingNotSet": MessageLookupByLibrary.simpleMessage("Chưa chọn"),
+    "onboardingPersonalize": MessageLookupByLibrary.simpleMessage(
+      "DÀNH RIÊNG CHO NGÀY CỦA BẠN",
+    ),
+    "onboardingPreview": MessageLookupByLibrary.simpleMessage(
+      "HÌNH ẢNH MINH HỌA",
+    ),
+    "onboardingReadyDesc": MessageLookupByLibrary.simpleMessage(
+      "Bắt đầu với những lựa chọn này, rồi khám phá theo nhịp của bạn.",
+    ),
+    "onboardingReadyTitle": MessageLookupByLibrary.simpleMessage(
+      "Không gian của bạn\nđã sẵn sàng.",
+    ),
+    "onboardingRelax": MessageLookupByLibrary.simpleMessage(
+      "Thư giãn, nạp năng lượng",
+    ),
+    "onboardingRelaxDetail": MessageLookupByLibrary.simpleMessage(
+      "Chậm lại giữa những lúc bận rộn",
+    ),
+    "onboardingSaveError": MessageLookupByLibrary.simpleMessage(
+      "Chưa lưu được lựa chọn. Vui lòng thử lại.",
+    ),
+    "onboardingSkip": MessageLookupByLibrary.simpleMessage("Bỏ qua giới thiệu"),
+    "onboardingSleep": MessageLookupByLibrary.simpleMessage("Dễ vào giấc ngủ"),
+    "onboardingSleepDetail": MessageLookupByLibrary.simpleMessage(
+      "Thả lỏng khi ngày dài khép lại",
+    ),
+    "onboardingTimeDesc": MessageLookupByLibrary.simpleMessage(
+      "Chọn những thời điểm bạn muốn có âm thanh đồng hành. Bạn có thể chọn nhiều đáp án.",
+    ),
+    "onboardingTimeLabel": MessageLookupByLibrary.simpleMessage(
+      "THỜI ĐIỂM NGHE",
+    ),
+    "onboardingTimeTitle": MessageLookupByLibrary.simpleMessage(
+      "Khi nào bạn muốn\ndành chút thời gian?",
+    ),
     "onboardingTitle1": MessageLookupByLibrary.simpleMessage(
-      "Adaptive Soundscapes",
+      "Tìm nhịp riêng.\nChạm sự an yên.",
     ),
     "onboardingTitle2": MessageLookupByLibrary.simpleMessage(
-      "Tune Sound & Visuals",
+      "Âm thanh theo\ncách của bạn.",
     ),
     "onboardingTitle3": MessageLookupByLibrary.simpleMessage(
-      "Timer & Zen Mode",
+      "Một chút thời gian.\nMột khoảng bình yên.",
+    ),
+    "onboardingTune": MessageLookupByLibrary.simpleMessage(
+      "Tinh chỉnh âm thanh",
+    ),
+    "onboardingVisual": MessageLookupByLibrary.simpleMessage("Hiệu ứng sóng"),
+    "onboardingWork": MessageLookupByLibrary.simpleMessage(
+      "Khi làm việc hoặc học tập",
+    ),
+    "onboardingWorkDetail": MessageLookupByLibrary.simpleMessage(
+      "Dành không gian cho sự tập trung",
+    ),
+    "onboardingZen": MessageLookupByLibrary.simpleMessage(
+      "Hẹn giờ & chế độ Zen",
     ),
     "openYourGallery": MessageLookupByLibrary.simpleMessage("Mở thư viện ảnh"),
     "other": MessageLookupByLibrary.simpleMessage("Khác"),
@@ -663,6 +793,53 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "plan_yearly_premium": MessageLookupByLibrary.simpleMessage(
       "Premium hàng năm",
+    ),
+    "playerApply": MessageLookupByLibrary.simpleMessage("ÁP DỤNG"),
+    "playerAudio": MessageLookupByLibrary.simpleMessage("Âm thanh"),
+    "playerAuto": MessageLookupByLibrary.simpleMessage("Tự động"),
+    "playerAutoDesc": MessageLookupByLibrary.simpleMessage(
+      "Dùng hình động phù hợp với bản nhạc đã chọn.",
+    ),
+    "playerChangeVisual": MessageLookupByLibrary.simpleMessage("Đổi hình động"),
+    "playerClose": MessageLookupByLibrary.simpleMessage("Đóng"),
+    "playerComplete": MessageLookupByLibrary.simpleMessage(
+      "Phiên nghe đã hoàn tất. Hãy dành chút thời gian cho mình.",
+    ),
+    "playerCustom": MessageLookupByLibrary.simpleMessage("TÙY CHỈNH"),
+    "playerElapsed": MessageLookupByLibrary.simpleMessage("ĐÃ NGHE · LIÊN TỤC"),
+    "playerError": MessageLookupByLibrary.simpleMessage(
+      "Chưa phát được âm thanh. Vui lòng thử lại.",
+    ),
+    "playerExitZen": MessageLookupByLibrary.simpleMessage("Hiện điều khiển"),
+    "playerLoading": MessageLookupByLibrary.simpleMessage("Đang tải âm thanh"),
+    "playerPause": MessageLookupByLibrary.simpleMessage("Tạm dừng"),
+    "playerPaused": MessageLookupByLibrary.simpleMessage("Đã tạm dừng"),
+    "playerPlay": MessageLookupByLibrary.simpleMessage("Phát nhạc"),
+    "playerPlaying": MessageLookupByLibrary.simpleMessage("Đang phát"),
+    "playerReady": MessageLookupByLibrary.simpleMessage("Sẵn sàng phát"),
+    "playerRemaining": MessageLookupByLibrary.simpleMessage(
+      "THỜI GIAN CÒN LẠI",
+    ),
+    "playerReset": MessageLookupByLibrary.simpleMessage("Đặt lại hẹn giờ"),
+    "playerSetDuration": MessageLookupByLibrary.simpleMessage(
+      "Thời lượng phiên nghe",
+    ),
+    "playerStop": MessageLookupByLibrary.simpleMessage("Dừng phiên nghe"),
+    "playerSubtitle": MessageLookupByLibrary.simpleMessage(
+      "Dành một khoảng riêng cho bạn.",
+    ),
+    "playerTimer": MessageLookupByLibrary.simpleMessage("Hẹn giờ phiên nghe"),
+    "playerTracks": MessageLookupByLibrary.simpleMessage("Chọn bản nhạc"),
+    "playerTune": MessageLookupByLibrary.simpleMessage("Tinh chỉnh âm thanh"),
+    "playerVisualDesc": MessageLookupByLibrary.simpleMessage(
+      "Chọn bầu không khí cho không gian nghe của bạn.",
+    ),
+    "playerVisuals": MessageLookupByLibrary.simpleMessage(
+      "Không gian hình ảnh",
+    ),
+    "playerZen": MessageLookupByLibrary.simpleMessage("Vào chế độ Zen"),
+    "playerZenHint": MessageLookupByLibrary.simpleMessage(
+      "Chạm màn hình để hiện điều khiển",
     ),
     "pleaseCheckEmail": MessageLookupByLibrary.simpleMessage(
       "Vui lòng kiểm tra email của bạn",

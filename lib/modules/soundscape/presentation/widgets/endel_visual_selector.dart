@@ -28,6 +28,7 @@ class EndelVisualSelector extends StatelessWidget {
         children: [
           // 1. Tùy chọn Tự động chọn theo bài nhạc (Auto)
           _buildChip(
+            context: context,
             label: 'AUTO',
             icon: Icons.auto_awesome_rounded,
             isSelected: isAutoVisual,
@@ -38,6 +39,7 @@ class EndelVisualSelector extends StatelessWidget {
           ...WaveStyle.values.map((style) {
             final isSelected = !isAutoVisual && activeWaveStyle == style;
             return _buildChip(
+              context: context,
               label: _getShortLabel(style),
               icon: style.iconData,
               isSelected: isSelected,
@@ -64,53 +66,43 @@ class EndelVisualSelector extends StatelessWidget {
   }
 
   Widget _buildChip({
+    required BuildContext context,
     required String label,
     required IconData icon,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        avatar: Icon(
+          icon,
+          size: 14,
+          color: isSelected
+              ? colors.onPrimaryContainer
+              : colors.onSurfaceVariant,
+        ),
+        label: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
             color: isSelected
-                ? Colors.white.withValues(alpha: 0.16)
-                : const Color(0xFF141618),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: isSelected
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.12),
-              width: 0.8,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 11,
-                color: isSelected ? Colors.white : const Color(0xFF777777),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFF777777),
-                  fontSize: 11,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  letterSpacing: 1.0,
-                  fontFamily: 'monospace',
-                ),
-              ),
-            ],
+                ? colors.onPrimaryContainer
+                : colors.onSurfaceVariant,
           ),
         ),
+        selected: isSelected,
+        showCheckmark: false,
+        selectedColor: colors.primaryContainer,
+        backgroundColor: colors.surface.withValues(alpha: .75),
+        side: BorderSide(
+          color: isSelected ? colors.primary : colors.outlineVariant,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        onSelected: (_) => onTap(),
       ),
     );
   }

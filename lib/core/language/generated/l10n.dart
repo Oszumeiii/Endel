@@ -4849,84 +4849,819 @@ class S {
     );
   }
 
-  /// `Skip`
+  /// `Skip intro`
   String get onboardingSkip {
-    return Intl.message('Skip', name: 'onboardingSkip', desc: '', args: []);
+    return Intl.message(
+      'Skip intro',
+      name: 'onboardingSkip',
+      desc: '',
+      args: [],
+    );
   }
 
-  /// `Next`
+  /// `Continue`
   String get onboardingNext {
-    return Intl.message('Next', name: 'onboardingNext', desc: '', args: []);
+    return Intl.message('Continue', name: 'onboardingNext', desc: '', args: []);
   }
 
-  /// `Get Started`
+  /// `Enter my sound space`
   String get onboardingGetStarted {
     return Intl.message(
-      'Get Started',
+      'Enter my sound space',
       name: 'onboardingGetStarted',
       desc: '',
       args: [],
     );
   }
 
-  /// `Adaptive Soundscapes`
+  /// `Find your rhythm.\nFeel more like you.`
   String get onboardingTitle1 {
     return Intl.message(
-      'Adaptive Soundscapes',
+      'Find your rhythm.\nFeel more like you.',
       name: 'onboardingTitle1',
       desc: '',
       args: [],
     );
   }
 
-  /// `Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.`
+  /// `A sound space for every part of your day. Find focus, slow down, or ease into sleep.`
   String get onboardingDesc1 {
     return Intl.message(
-      'Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.',
+      'A sound space for every part of your day. Find focus, slow down, or ease into sleep.',
       name: 'onboardingDesc1',
       desc: '',
       args: [],
     );
   }
 
-  /// `Tune Sound & Visuals`
+  /// `Make the sound\nyour own.`
   String get onboardingTitle2 {
     return Intl.message(
-      'Tune Sound & Visuals',
+      'Make the sound\nyour own.',
       name: 'onboardingTitle2',
       desc: '',
       args: [],
     );
   }
 
-  /// `Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.`
+  /// `Choose a track, adjust its texture with Tune Sound, and pair it with your favorite visual.`
   String get onboardingDesc2 {
     return Intl.message(
-      'Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.',
+      'Choose a track, adjust its texture with Tune Sound, and pair it with your favorite visual.',
       name: 'onboardingDesc2',
       desc: '',
       args: [],
     );
   }
 
-  /// `Timer & Zen Mode`
+  /// `A little time.\nA little more space.`
   String get onboardingTitle3 {
     return Intl.message(
-      'Timer & Zen Mode',
+      'A little time.\nA little more space.',
       name: 'onboardingTitle3',
       desc: '',
       args: [],
     );
   }
 
-  /// `Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion.`
+  /// `Set a listening timer. Tap the center of the player to hide the controls and settle into Zen mode.`
   String get onboardingDesc3 {
     return Intl.message(
-      'Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion.',
+      'Set a listening timer. Tap the center of the player to hide the controls and settle into Zen mode.',
       name: 'onboardingDesc3',
       desc: '',
       args: [],
     );
+  }
+
+  /// `MEET YOUR SOUND SPACE`
+  String get onboardingDiscover {
+    return Intl.message(
+      'MEET YOUR SOUND SPACE',
+      name: 'onboardingDiscover',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `MADE FOR YOUR DAY`
+  String get onboardingPersonalize {
+    return Intl.message(
+      'MADE FOR YOUR DAY',
+      name: 'onboardingPersonalize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Back`
+  String get onboardingBack {
+    return Intl.message('Back', name: 'onboardingBack', desc: '', args: []);
+  }
+
+  /// `Set up later`
+  String get onboardingLater {
+    return Intl.message(
+      'Set up later',
+      name: 'onboardingLater',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `What brings\nyou here?`
+  String get onboardingGoalTitle {
+    return Intl.message(
+      'What brings\nyou here?',
+      name: 'onboardingGoalTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose your main intention. We’ll open the matching sound mode for your first session.`
+  String get onboardingGoalDesc {
+    return Intl.message(
+      'Choose your main intention. We’ll open the matching sound mode for your first session.',
+      name: 'onboardingGoalDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Find my focus`
+  String get onboardingFocus {
+    return Intl.message(
+      'Find my focus',
+      name: 'onboardingFocus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A space for work and study`
+  String get onboardingFocusDetail {
+    return Intl.message(
+      'A space for work and study',
+      name: 'onboardingFocusDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unwind & recharge`
+  String get onboardingRelax {
+    return Intl.message(
+      'Unwind & recharge',
+      name: 'onboardingRelax',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Slow down between busy moments`
+  String get onboardingRelaxDetail {
+    return Intl.message(
+      'Slow down between busy moments',
+      name: 'onboardingRelaxDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ease into sleep`
+  String get onboardingSleep {
+    return Intl.message(
+      'Ease into sleep',
+      name: 'onboardingSleep',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wind down at the end of the day`
+  String get onboardingSleepDetail {
+    return Intl.message(
+      'Wind down at the end of the day',
+      name: 'onboardingSleepDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stay in motion`
+  String get onboardingActivity {
+    return Intl.message(
+      'Stay in motion',
+      name: 'onboardingActivity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A soundtrack for movement`
+  String get onboardingActivityDetail {
+    return Intl.message(
+      'A soundtrack for movement',
+      name: 'onboardingActivityDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Support my attention`
+  String get onboardingAdhd {
+    return Intl.message(
+      'Support my attention',
+      name: 'onboardingAdhd',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Explore the ADHD sound mode`
+  String get onboardingAdhdDetail {
+    return Intl.message(
+      'Explore the ADHD sound mode',
+      name: 'onboardingAdhdDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `When is your\nmoment of calm?`
+  String get onboardingTimeTitle {
+    return Intl.message(
+      'When is your\nmoment of calm?',
+      name: 'onboardingTimeTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pick the moments you’d like sound to accompany you. You can choose more than one.`
+  String get onboardingTimeDesc {
+    return Intl.message(
+      'Pick the moments you’d like sound to accompany you. You can choose more than one.',
+      name: 'onboardingTimeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Morning`
+  String get onboardingMorning {
+    return Intl.message(
+      'Morning',
+      name: 'onboardingMorning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start the day with intention`
+  String get onboardingMorningDetail {
+    return Intl.message(
+      'Start the day with intention',
+      name: 'onboardingMorningDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `During work or study`
+  String get onboardingWork {
+    return Intl.message(
+      'During work or study',
+      name: 'onboardingWork',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Make room for concentration`
+  String get onboardingWorkDetail {
+    return Intl.message(
+      'Make room for concentration',
+      name: 'onboardingWorkDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `After a busy day`
+  String get onboardingEvening {
+    return Intl.message(
+      'After a busy day',
+      name: 'onboardingEvening',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pause and reset`
+  String get onboardingEveningDetail {
+    return Intl.message(
+      'Pause and reset',
+      name: 'onboardingEveningDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Before bed`
+  String get onboardingBedtime {
+    return Intl.message(
+      'Before bed',
+      name: 'onboardingBedtime',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Create a quieter evening`
+  String get onboardingBedtimeDetail {
+    return Intl.message(
+      'Create a quieter evening',
+      name: 'onboardingBedtimeDetail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `How much time\nis yours?`
+  String get onboardingDurationTitle {
+    return Intl.message(
+      'How much time\nis yours?',
+      name: 'onboardingDurationTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a starting session length. You can always change the timer in the player.`
+  String get onboardingDurationDesc {
+    return Intl.message(
+      'Choose a starting session length. You can always change the timer in the player.',
+      name: 'onboardingDurationDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `15 minutes`
+  String get onboardingMinutes15 {
+    return Intl.message(
+      '15 minutes',
+      name: 'onboardingMinutes15',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A small pause`
+  String get onboardingMinutes15Detail {
+    return Intl.message(
+      'A small pause',
+      name: 'onboardingMinutes15Detail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `25 minutes`
+  String get onboardingMinutes25 {
+    return Intl.message(
+      '25 minutes',
+      name: 'onboardingMinutes25',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A focused moment`
+  String get onboardingMinutes25Detail {
+    return Intl.message(
+      'A focused moment',
+      name: 'onboardingMinutes25Detail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `45 minutes`
+  String get onboardingMinutes45 {
+    return Intl.message(
+      '45 minutes',
+      name: 'onboardingMinutes45',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Time to settle in`
+  String get onboardingMinutes45Detail {
+    return Intl.message(
+      'Time to settle in',
+      name: 'onboardingMinutes45Detail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `60 minutes`
+  String get onboardingMinutes60 {
+    return Intl.message(
+      '60 minutes',
+      name: 'onboardingMinutes60',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A longer escape`
+  String get onboardingMinutes60Detail {
+    return Intl.message(
+      'A longer escape',
+      name: 'onboardingMinutes60Detail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your space\nis ready.`
+  String get onboardingReadyTitle {
+    return Intl.message(
+      'Your space\nis ready.',
+      name: 'onboardingReadyTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start with these settings, then explore at your own pace.`
+  String get onboardingReadyDesc {
+    return Intl.message(
+      'Start with these settings, then explore at your own pace.',
+      name: 'onboardingReadyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `YOUR SOUND MODE`
+  String get onboardingGoalLabel {
+    return Intl.message(
+      'YOUR SOUND MODE',
+      name: 'onboardingGoalLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `YOUR LISTENING MOMENTS`
+  String get onboardingTimeLabel {
+    return Intl.message(
+      'YOUR LISTENING MOMENTS',
+      name: 'onboardingTimeLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `YOUR FIRST SESSION`
+  String get onboardingDurationLabel {
+    return Intl.message(
+      'YOUR FIRST SESSION',
+      name: 'onboardingDurationLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not set yet`
+  String get onboardingNotSet {
+    return Intl.message(
+      'Not set yet',
+      name: 'onboardingNotSet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Relax · default`
+  String get onboardingDefaultMode {
+    return Intl.message(
+      'Relax · default',
+      name: 'onboardingDefaultMode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `45 minutes · default`
+  String get onboardingDefaultDuration {
+    return Intl.message(
+      '45 minutes · default',
+      name: 'onboardingDefaultDuration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your answers stay on this device. No account needed.`
+  String get onboardingLocalNote {
+    return Intl.message(
+      'Your answers stay on this device. No account needed.',
+      name: 'onboardingLocalNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn’t save your choices. Please try again.`
+  String get onboardingSaveError {
+    return Intl.message(
+      'Couldn’t save your choices. Please try again.',
+      name: 'onboardingSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `ILLUSTRATIVE PREVIEW`
+  String get onboardingPreview {
+    return Intl.message(
+      'ILLUSTRATIVE PREVIEW',
+      name: 'onboardingPreview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tune Sound`
+  String get onboardingTune {
+    return Intl.message(
+      'Tune Sound',
+      name: 'onboardingTune',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wave visuals`
+  String get onboardingVisual {
+    return Intl.message(
+      'Wave visuals',
+      name: 'onboardingVisual',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Timer & Zen mode`
+  String get onboardingZen {
+    return Intl.message(
+      'Timer & Zen mode',
+      name: 'onboardingZen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Find a little space for yourself.`
+  String get playerSubtitle {
+    return Intl.message(
+      'Find a little space for yourself.',
+      name: 'playerSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Visual space`
+  String get playerVisuals {
+    return Intl.message(
+      'Visual space',
+      name: 'playerVisuals',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Change visual`
+  String get playerChangeVisual {
+    return Intl.message(
+      'Change visual',
+      name: 'playerChangeVisual',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter Zen mode`
+  String get playerZen {
+    return Intl.message(
+      'Enter Zen mode',
+      name: 'playerZen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show controls`
+  String get playerExitZen {
+    return Intl.message(
+      'Show controls',
+      name: 'playerExitZen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap anywhere to show controls`
+  String get playerZenHint {
+    return Intl.message(
+      'Tap anywhere to show controls',
+      name: 'playerZenHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Session timer`
+  String get playerTimer {
+    return Intl.message(
+      'Session timer',
+      name: 'playerTimer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `REMAINING`
+  String get playerRemaining {
+    return Intl.message(
+      'REMAINING',
+      name: 'playerRemaining',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `ELAPSED · CONTINUOUS`
+  String get playerElapsed {
+    return Intl.message(
+      'ELAPSED · CONTINUOUS',
+      name: 'playerElapsed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reset timer`
+  String get playerReset {
+    return Intl.message('Reset timer', name: 'playerReset', desc: '', args: []);
+  }
+
+  /// `Audio`
+  String get playerAudio {
+    return Intl.message('Audio', name: 'playerAudio', desc: '', args: []);
+  }
+
+  /// `Choose a track`
+  String get playerTracks {
+    return Intl.message(
+      'Choose a track',
+      name: 'playerTracks',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Play`
+  String get playerPlay {
+    return Intl.message('Play', name: 'playerPlay', desc: '', args: []);
+  }
+
+  /// `Pause`
+  String get playerPause {
+    return Intl.message('Pause', name: 'playerPause', desc: '', args: []);
+  }
+
+  /// `Stop session`
+  String get playerStop {
+    return Intl.message('Stop session', name: 'playerStop', desc: '', args: []);
+  }
+
+  /// `Loading audio`
+  String get playerLoading {
+    return Intl.message(
+      'Loading audio',
+      name: 'playerLoading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ready to play`
+  String get playerReady {
+    return Intl.message(
+      'Ready to play',
+      name: 'playerReady',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Now playing`
+  String get playerPlaying {
+    return Intl.message(
+      'Now playing',
+      name: 'playerPlaying',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Paused`
+  String get playerPaused {
+    return Intl.message('Paused', name: 'playerPaused', desc: '', args: []);
+  }
+
+  /// `Unable to play audio. Please try again.`
+  String get playerError {
+    return Intl.message(
+      'Unable to play audio. Please try again.',
+      name: 'playerError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Session complete. Take a moment for yourself.`
+  String get playerComplete {
+    return Intl.message(
+      'Session complete. Take a moment for yourself.',
+      name: 'playerComplete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tune Sound`
+  String get playerTune {
+    return Intl.message('Tune Sound', name: 'playerTune', desc: '', args: []);
+  }
+
+  /// `Auto`
+  String get playerAuto {
+    return Intl.message('Auto', name: 'playerAuto', desc: '', args: []);
+  }
+
+  /// `Follow the visual style of your selected track.`
+  String get playerAutoDesc {
+    return Intl.message(
+      'Follow the visual style of your selected track.',
+      name: 'playerAutoDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the atmosphere for your listening space.`
+  String get playerVisualDesc {
+    return Intl.message(
+      'Choose the atmosphere for your listening space.',
+      name: 'playerVisualDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `CUSTOM`
+  String get playerCustom {
+    return Intl.message('CUSTOM', name: 'playerCustom', desc: '', args: []);
+  }
+
+  /// `Session duration`
+  String get playerSetDuration {
+    return Intl.message(
+      'Session duration',
+      name: 'playerSetDuration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `APPLY`
+  String get playerApply {
+    return Intl.message('APPLY', name: 'playerApply', desc: '', args: []);
+  }
+
+  /// `Close`
+  String get playerClose {
+    return Intl.message('Close', name: 'playerClose', desc: '', args: []);
   }
 }
 

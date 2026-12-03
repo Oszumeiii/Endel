@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../shared/themes/app_theme.dart';
 import '../../domain/entities/tune_sound_config.dart';
 import '../cubit/soundscape_cubit.dart';
 import '../cubit/soundscape_state.dart';
@@ -170,7 +171,7 @@ class _TunePad2D extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              color: const Color(0xFF1A1D21).withValues(alpha: 0.68),
+              color: AppTheme.background.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
                 color: Colors.white.withValues(alpha: isDragging ? 0.28 : 0.14),
@@ -261,9 +262,9 @@ class _TunePad2D extends StatelessWidget {
                     height: puckSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.28),
+                      color: AppTheme.gradientStart.withValues(alpha: 0.28),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.96),
+                        color: AppTheme.gradientEnd.withValues(alpha: 0.96),
                         width: isDragging ? 3.2 : 2.8,
                       ),
                       boxShadow: [
@@ -288,10 +289,7 @@ class _TunePad2D extends StatelessWidget {
 }
 
 class _InsideEdgeLabel extends StatelessWidget {
-  const _InsideEdgeLabel({
-    required this.label,
-    required this.emphasis,
-  });
+  const _InsideEdgeLabel({required this.label, required this.emphasis});
 
   final String label;
   final double emphasis;
@@ -316,10 +314,7 @@ class _InsideEdgeLabel extends StatelessWidget {
 }
 
 class _TunePadPainter extends CustomPainter {
-  const _TunePadPainter({
-    required this.position,
-    required this.isDragging,
-  });
+  const _TunePadPainter({required this.position, required this.isDragging});
 
   final TunePosition position;
   final bool isDragging;
@@ -334,16 +329,17 @@ class _TunePadPainter extends CustomPainter {
     // 1. Soft radial glow centered on puck
     final glowAlpha = 0.12 + 0.18 * position.intensity;
     final glowPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          Colors.white.withValues(alpha: glowAlpha),
-          Colors.white.withValues(alpha: glowAlpha * 0.35),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.45, 1.0],
-      ).createShader(
-        Rect.fromCircle(center: puckOffset, radius: size.width * 0.60),
-      );
+      ..shader =
+          RadialGradient(
+            colors: [
+              Colors.white.withValues(alpha: glowAlpha),
+              Colors.white.withValues(alpha: glowAlpha * 0.35),
+              Colors.transparent,
+            ],
+            stops: const [0.0, 0.45, 1.0],
+          ).createShader(
+            Rect.fromCircle(center: puckOffset, radius: size.width * 0.60),
+          );
     canvas.drawRect(Offset.zero & size, glowPaint);
 
     // 2. Smooth symmetric Lissajous wave curves inspired by Endel's Tune pad

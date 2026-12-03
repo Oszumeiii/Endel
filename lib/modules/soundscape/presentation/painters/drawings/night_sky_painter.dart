@@ -213,7 +213,8 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
     final minDim = math.min(size.width, size.height);
     if (minDim <= 0) return;
 
-    final playScale = isPlaying ? 1.0 : 0.4;
+    final playScale =
+        0.4 + (1 - 0.4) * ((activityFactor - .25) / .75).clamp(0.0, 1.0);
     final activityMod = 0.75 + 0.25 * activityFactor.clamp(0.0, 1.5);
     final audioMod = 0.97 + 0.03 * audioReactiveFactor.clamp(0.0, 2.0);
 
@@ -246,7 +247,15 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
     );
 
     // 3. Các đám tinh vân mềm trôi theo nhiều hướng khác nhau (không dùng blur)
-    _drawDriftingNebulae(canvas, size, minDim, time, playScale, config, activityMod);
+    _drawDriftingNebulae(
+      canvas,
+      size,
+      minDim,
+      time,
+      playScale,
+      config,
+      activityMod,
+    );
 
     // 4. Quay bầu trời rất chậm quanh cực ngoài khung
     final pole = Offset(size.width * 0.75, size.height * 1.1);
@@ -261,7 +270,15 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
     _drawMilkyWay(canvas, size, minDim, time, playScale, config, activityMod);
 
     // 4b. Trường sao nền 3 cấp có thị sai trôi đa hướng
-    _drawStarField(canvas, size, time, playScale, config, activityMod, audioMod);
+    _drawStarField(
+      canvas,
+      size,
+      time,
+      playScale,
+      config,
+      activityMod,
+      audioMod,
+    );
 
     canvas.restore();
 
@@ -277,10 +294,26 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
     );
 
     // 5. Hành tinh có vành đai ở vùng trời trái (đối trọng với mặt trăng)
-    _drawRingedPlanet(canvas, size, minDim, time, playScale, config, activityMod);
+    _drawRingedPlanet(
+      canvas,
+      size,
+      minDim,
+      time,
+      playScale,
+      config,
+      activityMod,
+    );
 
     // 6. Hạt bụi sáng trôi lên/chéo đa hướng nhẹ nhàng
-    _drawFloatingMotes(canvas, size, minDim, time, playScale, config, activityMod);
+    _drawFloatingMotes(
+      canvas,
+      size,
+      minDim,
+      time,
+      playScale,
+      config,
+      activityMod,
+    );
 
     // 7. Trăng khuyết, quầng sáng và mây mỏng trôi đa hướng
     _drawMoonAndClouds(
@@ -330,7 +363,11 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
       canvas.save();
       canvas.translate(cx, cy);
       canvas.rotate(-0.4 + i * 0.55 + math.sin(time * 0.05 + i) * 0.06);
-      final rect = Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2);
+      final rect = Rect.fromCenter(
+        center: Offset.zero,
+        width: rx * 2,
+        height: ry * 2,
+      );
       _nebulaPaint.shader = RadialGradient(
         colors: [
           color.withValues(alpha: alpha),
@@ -354,8 +391,8 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
     VisualThemeConfig config,
     double activityMod,
   ) {
-    final mwAlpha =
-        ((0.075 + 0.015 * math.sin(time * 0.2)) * activityMod).clamp(0.0, 0.10);
+    final mwAlpha = ((0.075 + 0.015 * math.sin(time * 0.2)) * activityMod)
+        .clamp(0.0, 0.10);
     final swayAngle = -0.55 + math.sin(time * 0.04) * 0.03 * playScale;
     final mwRect = Rect.fromCenter(
       center: Offset(size.width * 0.45, size.height * 0.48),
@@ -395,7 +432,9 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
       _milkyDustPts.add(Offset(dx, dy));
     }
     _starPointsPaint
-      ..color = config.primaryColor.withValues(alpha: (0.18 * activityMod).clamp(0.0, 0.25))
+      ..color = config.primaryColor.withValues(
+        alpha: (0.18 * activityMod).clamp(0.0, 0.25),
+      )
       ..strokeWidth = 1.0;
     canvas.drawPoints(PointMode.points, _milkyDustPts, _starPointsPaint);
 
@@ -434,8 +473,10 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
       final tierRoll = _hash(i, 13);
       final driftAngle = _hash(i, 19) * math.pi * 2.0;
       final driftSpeed = (tierRoll < 0.72 ? 0.0012 : 0.0024) * playScale;
-      final uX = (_hash(i, 11) + time * driftSpeed * math.cos(driftAngle)) % 1.0;
-      final uY = (_hash(i, 12) + time * driftSpeed * math.sin(driftAngle)) % 1.0;
+      final uX =
+          (_hash(i, 11) + time * driftSpeed * math.cos(driftAngle)) % 1.0;
+      final uY =
+          (_hash(i, 12) + time * driftSpeed * math.sin(driftAngle)) % 1.0;
 
       final x = -padX + (uX < 0 ? uX + 1.0 : uX) * spanW;
       final y = -padY + (uY < 0 ? uY + 1.0 : uY) * spanH;
@@ -489,13 +530,17 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
     final smallBase = 0.36 * activityMod * audioMod;
     if (_smallBucketA.isNotEmpty) {
       _starPointsPaint
-        ..color = starWhite.withValues(alpha: (smallBase * 1.25).clamp(0.0, 0.75))
+        ..color = starWhite.withValues(
+          alpha: (smallBase * 1.25).clamp(0.0, 0.75),
+        )
         ..strokeWidth = 1.3;
       canvas.drawPoints(PointMode.points, _smallBucketA, _starPointsPaint);
     }
     if (_smallBucketB.isNotEmpty) {
       _starPointsPaint
-        ..color = starCool.withValues(alpha: (smallBase * 0.72).clamp(0.0, 0.55))
+        ..color = starCool.withValues(
+          alpha: (smallBase * 0.72).clamp(0.0, 0.55),
+        )
         ..strokeWidth = 1.1;
       canvas.drawPoints(PointMode.points, _smallBucketB, _starPointsPaint);
     }
@@ -544,8 +589,11 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
 
       final baseX = (size.width * def.anchorX * 0.78 + size.width * 0.5 * 0.22)
           .clamp(minX, maxX);
-      final baseY = (size.height * def.anchorY * 0.78 + size.height * 0.5 * 0.22)
-          .clamp(minY, maxY);
+      final baseY =
+          (size.height * def.anchorY * 0.78 + size.height * 0.5 * 0.22).clamp(
+            minY,
+            maxY,
+          );
 
       final maxAmpX = math.min(
         size.width * (0.12 + _hash(c, 55) * 0.08),
@@ -566,11 +614,13 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
       final py2 = _hash(c, 60) * math.pi * 2.0;
 
       final waveX =
-          (0.68 * math.sin(time * fx1 + px1) + 0.32 * math.cos(time * fx2 + px2)) *
-              playScale;
+          (0.68 * math.sin(time * fx1 + px1) +
+              0.32 * math.cos(time * fx2 + px2)) *
+          playScale;
       final waveY =
-          (0.68 * math.cos(time * fy1 + py1) + 0.32 * math.sin(time * fy2 + py2)) *
-              playScale;
+          (0.68 * math.cos(time * fy1 + py1) +
+              0.32 * math.sin(time * fy2 + py2)) *
+          playScale;
 
       final driftX = waveX * maxAmpX;
       final driftY = waveY * maxAmpY;
@@ -590,15 +640,21 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
 
       final breath = 0.5 + 0.5 * math.sin(time * 0.45 + c * 1.7);
       final highlightBoost = (c == activeIdx) ? activeWave * 0.16 : 0.0;
-      final lineAlpha =
-          ((0.20 + 0.12 * breath + highlightBoost) * activityMod).clamp(0.0, 0.42);
+      final lineAlpha = ((0.20 + 0.12 * breath + highlightBoost) * activityMod)
+          .clamp(0.0, 0.42);
 
       _linePaint
         ..color = config.primaryColor.withValues(alpha: lineAlpha)
         ..strokeWidth = 0.85;
 
       for (int e = 0; e < def.edges.length; e += 2) {
-        final p1 = _transformStar(def.stars[def.edges[e]], origin, scale, cosR, sinR);
+        final p1 = _transformStar(
+          def.stars[def.edges[e]],
+          origin,
+          scale,
+          cosR,
+          sinR,
+        );
         final p2 = _transformStar(
           def.stars[def.edges[e + 1]],
           origin,
@@ -609,8 +665,8 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
         canvas.drawLine(p1, p2, _linePaint);
       }
 
-      final orbAlpha =
-          ((0.36 + 0.14 * breath + highlightBoost) * activityMod).clamp(0.0, 0.65);
+      final orbAlpha = ((0.36 + 0.14 * breath + highlightBoost) * activityMod)
+          .clamp(0.0, 0.65);
       for (int s = 0; s < def.stars.length; s++) {
         final pt = _transformStar(def.stars[s], origin, scale, cosR, sinR);
         VisualEffectsHelper.drawSoftOrb(
@@ -692,7 +748,9 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
     canvas.translate(planetCenter.dx, planetCenter.dy);
     canvas.rotate(ringTilt);
     _ringPaint
-      ..color = config.primaryColor.withValues(alpha: (0.34 * activityMod).clamp(0.0, 0.45))
+      ..color = config.primaryColor.withValues(
+        alpha: (0.34 * activityMod).clamp(0.0, 0.45),
+      )
       ..strokeWidth = 1.0;
     canvas.drawOval(
       Rect.fromCenter(
@@ -764,7 +822,9 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
     _moonGlowPaint.shader = RadialGradient(
       colors: [
         config.primaryColor.withValues(alpha: glowAlpha),
-        config.accentColor.withValues(alpha: (glowAlpha * 0.4).clamp(0.0, 0.18)),
+        config.accentColor.withValues(
+          alpha: (glowAlpha * 0.4).clamp(0.0, 0.18),
+        ),
         Colors.transparent,
       ],
       stops: const [0.0, 0.45, 1.0],
@@ -774,7 +834,9 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
 
     // Vòng hào quang mảnh mờ quanh trăng
     _ringPaint
-      ..color = config.primaryColor.withValues(alpha: (0.06 * activityMod).clamp(0.0, 0.1))
+      ..color = config.primaryColor.withValues(
+        alpha: (0.06 * activityMod).clamp(0.0, 0.1),
+      )
       ..strokeWidth = 0.8;
     canvas.drawCircle(moonCenter, moonRadius * 1.85, _ringPaint);
 
@@ -786,7 +848,9 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
       moonCenter.dy - moonRadius * 0.22,
     );
     final innerCircle = Path()
-      ..addOval(Rect.fromCircle(center: cutoutCenter, radius: moonRadius * 0.92));
+      ..addOval(
+        Rect.fromCircle(center: cutoutCenter, radius: moonRadius * 0.92),
+      );
     final crescent = Path.combine(
       PathOperation.difference,
       outerCircle,
@@ -821,7 +885,8 @@ class NightSkyVisualPainter extends VisualPainterStrategy {
       final rawX = (0.20 + i * 0.22 + time * speed * playScale) % 1.4;
       final cxNorm = (rawX < 0 ? rawX + 1.4 : rawX) - 0.2;
       final cx = cxNorm * size.width;
-      final cy = moonCenter.dy +
+      final cy =
+          moonCenter.dy +
           (i - 1.5) * moonRadius * 0.55 +
           math.sin(time * 0.16 + i * 1.4) * minDim * 0.012 * playScale;
       final w = minDim * (0.36 + (i % 3) * 0.12);

@@ -545,27 +545,151 @@ class MessageLookup extends MessageLookupByLibrary {
     "noneSelected": MessageLookupByLibrary.simpleMessage("None selected"),
     "nouveautes": MessageLookupByLibrary.simpleMessage("New Arrivals"),
     "ok": MessageLookupByLibrary.simpleMessage("OK"),
+    "onboardingActivity": MessageLookupByLibrary.simpleMessage(
+      "Stay in motion",
+    ),
+    "onboardingActivityDetail": MessageLookupByLibrary.simpleMessage(
+      "A soundtrack for movement",
+    ),
+    "onboardingAdhd": MessageLookupByLibrary.simpleMessage(
+      "Support my attention",
+    ),
+    "onboardingAdhdDetail": MessageLookupByLibrary.simpleMessage(
+      "Explore the ADHD sound mode",
+    ),
+    "onboardingBack": MessageLookupByLibrary.simpleMessage("Back"),
+    "onboardingBedtime": MessageLookupByLibrary.simpleMessage("Before bed"),
+    "onboardingBedtimeDetail": MessageLookupByLibrary.simpleMessage(
+      "Create a quieter evening",
+    ),
+    "onboardingDefaultDuration": MessageLookupByLibrary.simpleMessage(
+      "45 minutes · default",
+    ),
+    "onboardingDefaultMode": MessageLookupByLibrary.simpleMessage(
+      "Relax · default",
+    ),
     "onboardingDesc1": MessageLookupByLibrary.simpleMessage(
-      "Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.",
+      "A sound space for every part of your day. Find focus, slow down, or ease into sleep.",
     ),
     "onboardingDesc2": MessageLookupByLibrary.simpleMessage(
-      "Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.",
+      "Choose a track, adjust its texture with Tune Sound, and pair it with your favorite visual.",
     ),
     "onboardingDesc3": MessageLookupByLibrary.simpleMessage(
-      "Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion.",
+      "Set a listening timer. Tap the center of the player to hide the controls and settle into Zen mode.",
     ),
-    "onboardingGetStarted": MessageLookupByLibrary.simpleMessage("Get Started"),
-    "onboardingNext": MessageLookupByLibrary.simpleMessage("Next"),
-    "onboardingSkip": MessageLookupByLibrary.simpleMessage("Skip"),
+    "onboardingDiscover": MessageLookupByLibrary.simpleMessage(
+      "MEET YOUR SOUND SPACE",
+    ),
+    "onboardingDurationDesc": MessageLookupByLibrary.simpleMessage(
+      "Choose a starting session length. You can always change the timer in the player.",
+    ),
+    "onboardingDurationLabel": MessageLookupByLibrary.simpleMessage(
+      "YOUR FIRST SESSION",
+    ),
+    "onboardingDurationTitle": MessageLookupByLibrary.simpleMessage(
+      "How much time\nis yours?",
+    ),
+    "onboardingEvening": MessageLookupByLibrary.simpleMessage(
+      "After a busy day",
+    ),
+    "onboardingEveningDetail": MessageLookupByLibrary.simpleMessage(
+      "Pause and reset",
+    ),
+    "onboardingFocus": MessageLookupByLibrary.simpleMessage("Find my focus"),
+    "onboardingFocusDetail": MessageLookupByLibrary.simpleMessage(
+      "A space for work and study",
+    ),
+    "onboardingGetStarted": MessageLookupByLibrary.simpleMessage(
+      "Enter my sound space",
+    ),
+    "onboardingGoalDesc": MessageLookupByLibrary.simpleMessage(
+      "Choose your main intention. We’ll open the matching sound mode for your first session.",
+    ),
+    "onboardingGoalLabel": MessageLookupByLibrary.simpleMessage(
+      "YOUR SOUND MODE",
+    ),
+    "onboardingGoalTitle": MessageLookupByLibrary.simpleMessage(
+      "What brings\nyou here?",
+    ),
+    "onboardingLater": MessageLookupByLibrary.simpleMessage("Set up later"),
+    "onboardingLocalNote": MessageLookupByLibrary.simpleMessage(
+      "Your answers stay on this device. No account needed.",
+    ),
+    "onboardingMinutes15": MessageLookupByLibrary.simpleMessage("15 minutes"),
+    "onboardingMinutes15Detail": MessageLookupByLibrary.simpleMessage(
+      "A small pause",
+    ),
+    "onboardingMinutes25": MessageLookupByLibrary.simpleMessage("25 minutes"),
+    "onboardingMinutes25Detail": MessageLookupByLibrary.simpleMessage(
+      "A focused moment",
+    ),
+    "onboardingMinutes45": MessageLookupByLibrary.simpleMessage("45 minutes"),
+    "onboardingMinutes45Detail": MessageLookupByLibrary.simpleMessage(
+      "Time to settle in",
+    ),
+    "onboardingMinutes60": MessageLookupByLibrary.simpleMessage("60 minutes"),
+    "onboardingMinutes60Detail": MessageLookupByLibrary.simpleMessage(
+      "A longer escape",
+    ),
+    "onboardingMorning": MessageLookupByLibrary.simpleMessage("Morning"),
+    "onboardingMorningDetail": MessageLookupByLibrary.simpleMessage(
+      "Start the day with intention",
+    ),
+    "onboardingNext": MessageLookupByLibrary.simpleMessage("Continue"),
+    "onboardingNotSet": MessageLookupByLibrary.simpleMessage("Not set yet"),
+    "onboardingPersonalize": MessageLookupByLibrary.simpleMessage(
+      "MADE FOR YOUR DAY",
+    ),
+    "onboardingPreview": MessageLookupByLibrary.simpleMessage(
+      "ILLUSTRATIVE PREVIEW",
+    ),
+    "onboardingReadyDesc": MessageLookupByLibrary.simpleMessage(
+      "Start with these settings, then explore at your own pace.",
+    ),
+    "onboardingReadyTitle": MessageLookupByLibrary.simpleMessage(
+      "Your space\nis ready.",
+    ),
+    "onboardingRelax": MessageLookupByLibrary.simpleMessage(
+      "Unwind & recharge",
+    ),
+    "onboardingRelaxDetail": MessageLookupByLibrary.simpleMessage(
+      "Slow down between busy moments",
+    ),
+    "onboardingSaveError": MessageLookupByLibrary.simpleMessage(
+      "Couldn’t save your choices. Please try again.",
+    ),
+    "onboardingSkip": MessageLookupByLibrary.simpleMessage("Skip intro"),
+    "onboardingSleep": MessageLookupByLibrary.simpleMessage("Ease into sleep"),
+    "onboardingSleepDetail": MessageLookupByLibrary.simpleMessage(
+      "Wind down at the end of the day",
+    ),
+    "onboardingTimeDesc": MessageLookupByLibrary.simpleMessage(
+      "Pick the moments you’d like sound to accompany you. You can choose more than one.",
+    ),
+    "onboardingTimeLabel": MessageLookupByLibrary.simpleMessage(
+      "YOUR LISTENING MOMENTS",
+    ),
+    "onboardingTimeTitle": MessageLookupByLibrary.simpleMessage(
+      "When is your\nmoment of calm?",
+    ),
     "onboardingTitle1": MessageLookupByLibrary.simpleMessage(
-      "Adaptive Soundscapes",
+      "Find your rhythm.\nFeel more like you.",
     ),
     "onboardingTitle2": MessageLookupByLibrary.simpleMessage(
-      "Tune Sound & Visuals",
+      "Make the sound\nyour own.",
     ),
     "onboardingTitle3": MessageLookupByLibrary.simpleMessage(
-      "Timer & Zen Mode",
+      "A little time.\nA little more space.",
     ),
+    "onboardingTune": MessageLookupByLibrary.simpleMessage("Tune Sound"),
+    "onboardingVisual": MessageLookupByLibrary.simpleMessage("Wave visuals"),
+    "onboardingWork": MessageLookupByLibrary.simpleMessage(
+      "During work or study",
+    ),
+    "onboardingWorkDetail": MessageLookupByLibrary.simpleMessage(
+      "Make room for concentration",
+    ),
+    "onboardingZen": MessageLookupByLibrary.simpleMessage("Timer & Zen mode"),
     "openYourGallery": MessageLookupByLibrary.simpleMessage(
       "Open Your Gallery",
     ),
@@ -615,6 +739,51 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "plan_yearly_premium": MessageLookupByLibrary.simpleMessage(
       "Yearly Premium",
+    ),
+    "playerApply": MessageLookupByLibrary.simpleMessage("APPLY"),
+    "playerAudio": MessageLookupByLibrary.simpleMessage("Audio"),
+    "playerAuto": MessageLookupByLibrary.simpleMessage("Auto"),
+    "playerAutoDesc": MessageLookupByLibrary.simpleMessage(
+      "Follow the visual style of your selected track.",
+    ),
+    "playerChangeVisual": MessageLookupByLibrary.simpleMessage("Change visual"),
+    "playerClose": MessageLookupByLibrary.simpleMessage("Close"),
+    "playerComplete": MessageLookupByLibrary.simpleMessage(
+      "Session complete. Take a moment for yourself.",
+    ),
+    "playerCustom": MessageLookupByLibrary.simpleMessage("CUSTOM"),
+    "playerElapsed": MessageLookupByLibrary.simpleMessage(
+      "ELAPSED · CONTINUOUS",
+    ),
+    "playerError": MessageLookupByLibrary.simpleMessage(
+      "Unable to play audio. Please try again.",
+    ),
+    "playerExitZen": MessageLookupByLibrary.simpleMessage("Show controls"),
+    "playerLoading": MessageLookupByLibrary.simpleMessage("Loading audio"),
+    "playerPause": MessageLookupByLibrary.simpleMessage("Pause"),
+    "playerPaused": MessageLookupByLibrary.simpleMessage("Paused"),
+    "playerPlay": MessageLookupByLibrary.simpleMessage("Play"),
+    "playerPlaying": MessageLookupByLibrary.simpleMessage("Now playing"),
+    "playerReady": MessageLookupByLibrary.simpleMessage("Ready to play"),
+    "playerRemaining": MessageLookupByLibrary.simpleMessage("REMAINING"),
+    "playerReset": MessageLookupByLibrary.simpleMessage("Reset timer"),
+    "playerSetDuration": MessageLookupByLibrary.simpleMessage(
+      "Session duration",
+    ),
+    "playerStop": MessageLookupByLibrary.simpleMessage("Stop session"),
+    "playerSubtitle": MessageLookupByLibrary.simpleMessage(
+      "Find a little space for yourself.",
+    ),
+    "playerTimer": MessageLookupByLibrary.simpleMessage("Session timer"),
+    "playerTracks": MessageLookupByLibrary.simpleMessage("Choose a track"),
+    "playerTune": MessageLookupByLibrary.simpleMessage("Tune Sound"),
+    "playerVisualDesc": MessageLookupByLibrary.simpleMessage(
+      "Choose the atmosphere for your listening space.",
+    ),
+    "playerVisuals": MessageLookupByLibrary.simpleMessage("Visual space"),
+    "playerZen": MessageLookupByLibrary.simpleMessage("Enter Zen mode"),
+    "playerZenHint": MessageLookupByLibrary.simpleMessage(
+      "Tap anywhere to show controls",
     ),
     "pleaseCheckEmail": MessageLookupByLibrary.simpleMessage(
       "Please check your email",

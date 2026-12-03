@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:rx_shared_preferences/rx_shared_preferences.dart';
@@ -22,6 +24,7 @@ class _Keys {
   static const soundscapeWaveStyle = 'soundscape_wave_style';
   static const soundscapeTuneXPrefix = 'soundscape_tune_x_';
   static const soundscapeTuneYPrefix = 'soundscape_tune_y_';
+  static const onboardingPreferences = 'onboarding_preferences_v1';
   static const hasSeenOnboarding = 'has_seen_onboarding';
 }
 
@@ -190,6 +193,40 @@ class Storage {
   static String? get deviceName => _get(_Keys.deviceName);
 
   static Future<void> setDeviceName(String? val) => _set(_Keys.deviceName, val);
+
+  /// Optional onboarding answers, stored only on this device.
+  static Map<String, dynamic> get onboardingPreferences {
+    final raw = _get<String>(_Keys.onboardingPreferences);
+    if (raw == null) return {};
+    try {
+      return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } on FormatException {
+      return {};
+    } on TypeError {
+      return {};
+    }
+  }
+
+  static int? get onboardingSessionMinutes {
+    final value = onboardingPreferences['sessionMinutes'];
+    return value is int && const [15, 25, 45, 60].contains(value)
+        ? value
+        : null;
+  }
+
+  static Future<void> setOnboardingPreferences({
+    required String? goal,
+    required List<String> listeningTimes,
+    required int? sessionMinutes,
+  }) => _set(
+    _Keys.onboardingPreferences,
+    jsonEncode({
+      'version': 1,
+      'goal': goal,
+      'listeningTimes': listeningTimes,
+      'sessionMinutes': sessionMinutes,
+    }),
+  );
 
   static bool get hasSeenOnboarding =>
       _get<bool>(_Keys.hasSeenOnboarding) ?? false;

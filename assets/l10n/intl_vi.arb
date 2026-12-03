@@ -769,11 +769,11 @@
   "@myProfile": {
     "description": "Tiêu đề màn hình profile"
   },
-  "followers": "Followers",
+  "followers": "Người theo dõi",
   "@followers": {
     "description": "Nhãn người theo dõi"
   },
-  "following": "Following",
+  "following": "Đang theo dõi",
   "@following": {
     "description": "Nhãn đang theo dõi"
   },
@@ -883,7 +883,7 @@
   },
   "editProfile": "Chỉnh sửa hồ sơ",
   "@editProfile": {
-    "description": "Nhãn chỉnh sửa hồ sơ"
+    "description": "Tiêu đề chỉnh sửa hồ sơ"
   },
   "changePassword": "Đổi mật khẩu",
   "@changePassword": {
@@ -924,10 +924,6 @@
   "errorSelectImage": "Không thể chọn ảnh. Vui lòng thử lại.",
   "@errorSelectImage": {
     "description": "Thông báo lỗi chọn ảnh"
-  },
-  "editProfile": "Chỉnh sửa hồ sơ",
-  "@editProfile": {
-    "description": "Tiêu đề chỉnh sửa hồ sơ"
   },
   "profileUpdatedSuccessfully": "Hồ sơ đã được cập nhật thành công!",
   "@profileUpdatedSuccessfully": {
@@ -1435,14 +1431,6 @@
   "@userProfile": {
     "description": "Tiêu đề hồ sơ người dùng"
   },
-  "followers": "Người theo dõi",
-  "@followers": {
-    "description": "Nhãn người theo dõi"
-  },
-  "following": "Đang theo dõi",
-  "@following": {
-    "description": "Nhãn đang theo dõi"
-  },
   "follow": "Theo dõi",
   "@follow": {
     "description": "Nút theo dõi"
@@ -1570,10 +1558,6 @@
   "activityNoInteractions": "Chưa có hoạt động nào",
   "@activityNoInteractions": {
     "description": "Thông báo không có hoạt động"
-  },
-  "retry": "Thử lại",
-  "@retry": {
-    "description": "Nút thử lại"
   },
   "profileTabInfo": "Thông tin",
   "@profileTabInfo": {
@@ -2118,13 +2102,92 @@
     }
   },
   "splashTagline": "Soundscapes for focus, rest & sleep",
-  "onboardingSkip": "Skip",
-  "onboardingNext": "Next",
-  "onboardingGetStarted": "Get Started",
-  "onboardingTitle1": "Adaptive Soundscapes",
-  "onboardingDesc1": "Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.",
-  "onboardingTitle2": "Tune Sound & Visuals",
-  "onboardingDesc2": "Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.",
-  "onboardingTitle3": "Timer & Zen Mode",
-  "onboardingDesc3": "Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion."
+  "onboardingSkip": "Bỏ qua giới thiệu",
+  "onboardingNext": "Tiếp tục",
+  "onboardingGetStarted": "Vào không gian của tôi",
+  "onboardingTitle1": "Tìm nhịp riêng.\nChạm sự an yên.",
+  "onboardingDesc1": "Một không gian âm thanh cho từng khoảnh khắc. Tập trung hơn, thư giãn sâu hoặc nhẹ nhàng vào giấc ngủ.",
+  "onboardingTitle2": "Âm thanh theo\ncách của bạn.",
+  "onboardingDesc2": "Chọn bản nhạc, tinh chỉnh chất âm với Tune Sound và kết hợp hiệu ứng hình ảnh bạn yêu thích.",
+  "onboardingTitle3": "Một chút thời gian.\nMột khoảng bình yên.",
+  "onboardingDesc3": "Hẹn giờ cho phiên nghe. Chạm giữa màn hình phát để ẩn điều khiển và tận hưởng chế độ Zen.",
+  "onboardingDiscover": "KHÁM PHÁ KHÔNG GIAN ÂM THANH",
+  "onboardingPersonalize": "DÀNH RIÊNG CHO NGÀY CỦA BẠN",
+  "onboardingBack": "Quay lại",
+  "onboardingLater": "Thiết lập sau",
+  "onboardingGoalTitle": "Bạn đang cần\nđiều gì nhất?",
+  "onboardingGoalDesc": "Chọn nhu cầu chính. App sẽ mở chế độ âm thanh phù hợp cho phiên nghe đầu tiên.",
+  "onboardingFocus": "Tập trung hơn",
+  "onboardingFocusDetail": "Không gian cho công việc và học tập",
+  "onboardingRelax": "Thư giãn, nạp năng lượng",
+  "onboardingRelaxDetail": "Chậm lại giữa những lúc bận rộn",
+  "onboardingSleep": "Dễ vào giấc ngủ",
+  "onboardingSleepDetail": "Thả lỏng khi ngày dài khép lại",
+  "onboardingActivity": "Tiếp thêm nhịp vận động",
+  "onboardingActivityDetail": "Âm thanh đồng hành khi vận động",
+  "onboardingAdhd": "Hỗ trợ duy trì chú ý",
+  "onboardingAdhdDetail": "Khám phá chế độ âm thanh ADHD",
+  "onboardingTimeTitle": "Khi nào bạn muốn\ndành chút thời gian?",
+  "onboardingTimeDesc": "Chọn những thời điểm bạn muốn có âm thanh đồng hành. Bạn có thể chọn nhiều đáp án.",
+  "onboardingMorning": "Buổi sáng",
+  "onboardingMorningDetail": "Bắt đầu ngày mới theo nhịp riêng",
+  "onboardingWork": "Khi làm việc hoặc học tập",
+  "onboardingWorkDetail": "Dành không gian cho sự tập trung",
+  "onboardingEvening": "Sau một ngày bận rộn",
+  "onboardingEveningDetail": "Tạm dừng và lấy lại cân bằng",
+  "onboardingBedtime": "Trước khi đi ngủ",
+  "onboardingBedtimeDetail": "Tạo khoảng lặng cuối ngày",
+  "onboardingDurationTitle": "Bạn muốn dành\nbao nhiêu thời gian?",
+  "onboardingDurationDesc": "Chọn thời lượng ban đầu. Bạn luôn có thể đổi hẹn giờ trong màn hình phát.",
+  "onboardingMinutes15": "15 phút",
+  "onboardingMinutes15Detail": "Một khoảng nghỉ ngắn",
+  "onboardingMinutes25": "25 phút",
+  "onboardingMinutes25Detail": "Một phiên tập trung",
+  "onboardingMinutes45": "45 phút",
+  "onboardingMinutes45Detail": "Thêm thời gian để thả lỏng",
+  "onboardingMinutes60": "60 phút",
+  "onboardingMinutes60Detail": "Một khoảng riêng dài hơn",
+  "onboardingReadyTitle": "Không gian của bạn\nđã sẵn sàng.",
+  "onboardingReadyDesc": "Bắt đầu với những lựa chọn này, rồi khám phá theo nhịp của bạn.",
+  "onboardingGoalLabel": "CHẾ ĐỘ ÂM THANH",
+  "onboardingTimeLabel": "THỜI ĐIỂM NGHE",
+  "onboardingDurationLabel": "PHIÊN NGHE ĐẦU TIÊN",
+  "onboardingNotSet": "Chưa chọn",
+  "onboardingDefaultMode": "Relax · mặc định",
+  "onboardingDefaultDuration": "45 phút · mặc định",
+  "onboardingLocalNote": "Câu trả lời chỉ lưu trên thiết bị này. Không cần tài khoản.",
+  "onboardingSaveError": "Chưa lưu được lựa chọn. Vui lòng thử lại.",
+  "onboardingPreview": "HÌNH ẢNH MINH HỌA",
+  "onboardingTune": "Tinh chỉnh âm thanh",
+  "onboardingVisual": "Hiệu ứng sóng",
+  "onboardingZen": "Hẹn giờ & chế độ Zen",
+  "playerSubtitle": "Dành một khoảng riêng cho bạn.",
+  "playerVisuals": "Không gian hình ảnh",
+  "playerChangeVisual": "Đổi hình động",
+  "playerZen": "Vào chế độ Zen",
+  "playerExitZen": "Hiện điều khiển",
+  "playerZenHint": "Chạm màn hình để hiện điều khiển",
+  "playerTimer": "Hẹn giờ phiên nghe",
+  "playerRemaining": "THỜI GIAN CÒN LẠI",
+  "playerElapsed": "ĐÃ NGHE · LIÊN TỤC",
+  "playerReset": "Đặt lại hẹn giờ",
+  "playerAudio": "Âm thanh",
+  "playerTracks": "Chọn bản nhạc",
+  "playerPlay": "Phát nhạc",
+  "playerPause": "Tạm dừng",
+  "playerStop": "Dừng phiên nghe",
+  "playerLoading": "Đang tải âm thanh",
+  "playerReady": "Sẵn sàng phát",
+  "playerPlaying": "Đang phát",
+  "playerPaused": "Đã tạm dừng",
+  "playerError": "Chưa phát được âm thanh. Vui lòng thử lại.",
+  "playerComplete": "Phiên nghe đã hoàn tất. Hãy dành chút thời gian cho mình.",
+  "playerTune": "Tinh chỉnh âm thanh",
+  "playerAuto": "Tự động",
+  "playerAutoDesc": "Dùng hình động phù hợp với bản nhạc đã chọn.",
+  "playerVisualDesc": "Chọn bầu không khí cho không gian nghe của bạn.",
+  "playerCustom": "TÙY CHỈNH",
+  "playerSetDuration": "Thời lượng phiên nghe",
+  "playerApply": "ÁP DỤNG",
+  "playerClose": "Đóng"
 }

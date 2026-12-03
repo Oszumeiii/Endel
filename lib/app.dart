@@ -12,8 +12,7 @@ import 'common/constants/constants.dart';
 import 'core/locators/locator.dart';
 import 'core/services/dialog/dialog_service.dart';
 import 'core/services/switch_theme/switch_theme_cubit.dart';
-import 'shared/themes/dark_mode.dart';
-import 'shared/themes/light_mode.dart';
+import 'shared/themes/app_theme.dart';
 import 'initializer.dart';
 
 /**
@@ -69,9 +68,9 @@ class _AppContent extends StatelessWidget {
             child: BlocBuilder<SwitchThemeCubit, SwitchThemeState>(
               builder: (context, state) {
                 return MaterialApp.router(
-                  theme: lightMode, // Sử dụng theme lightMode
+                  theme: AppTheme.light,
                   title: AppConstants.nameApp,
-                  darkTheme: darkMode, // Sử dụng theme darkMode
+                  darkTheme: AppTheme.dark,
                   themeMode: state.themeMode,
                   debugShowCheckedModeBanner: false, // Tắt banner debug
                   // 🌐 Localizations

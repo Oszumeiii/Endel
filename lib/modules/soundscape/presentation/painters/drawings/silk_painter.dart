@@ -58,7 +58,8 @@ class SilkVisualPainter extends VisualPainterStrategy {
     );
 
     final t = time * 0.4;
-    final playScale = isPlaying ? 1.0 : 0.4;
+    final playScale =
+        0.4 + (1 - 0.4) * ((activityFactor - .25) / .75).clamp(0.0, 1.0);
     final audioScale = 0.97 + 0.03 * audioReactiveFactor.clamp(0.0, 2.0);
     final minDim = math.min(size.width, size.height);
 
@@ -132,11 +133,8 @@ class SilkVisualPainter extends VisualPainterStrategy {
             Color.lerp(config.primaryColor, config.accentColor, u) ??
             config.primaryColor;
         final edgeFade = 1.0 - (u - 0.5).abs() * 0.45;
-        final alpha =
-            ((0.10 + 0.12 * edgeFade) * (0.5 + 0.5 * activityFactor)).clamp(
-              0.0,
-              0.22,
-            );
+        final alpha = ((0.10 + 0.12 * edgeFade) * (0.5 + 0.5 * activityFactor))
+            .clamp(0.0, 0.22);
 
         _threadPaint
           ..color = threadColor.withValues(alpha: alpha)

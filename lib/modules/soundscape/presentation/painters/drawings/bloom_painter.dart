@@ -80,7 +80,8 @@ class BloomVisualPainter extends VisualPainterStrategy {
     );
 
     final t = time * _kSpeedScale;
-    final playScale = isPlaying ? 1.0 : 0.4;
+    final playScale =
+        0.4 + (1 - 0.4) * ((activityFactor - .25) / .75).clamp(0.0, 1.0);
     final audioScale = 0.97 + 0.03 * audioReactiveFactor.clamp(0.0, 2.0);
     final activityMod = 0.70 + 0.30 * activityFactor.clamp(0.0, 1.5);
     final deform = config.deformationIntensity.clamp(0.4, 1.8);
@@ -95,7 +96,9 @@ class BloomVisualPainter extends VisualPainterStrategy {
     _backdropGlowPaint.shader = RadialGradient(
       colors: [
         config.accentColor.withValues(alpha: backGlowAlpha),
-        config.primaryColor.withValues(alpha: (backGlowAlpha * 0.35).clamp(0.0, 0.15)),
+        config.primaryColor.withValues(
+          alpha: (backGlowAlpha * 0.35).clamp(0.0, 0.15),
+        ),
         Colors.transparent,
       ],
       stops: const [0.0, 0.5, 1.0],
@@ -106,7 +109,8 @@ class BloomVisualPainter extends VisualPainterStrategy {
     final threadCount = (64 * _kQuality).round().clamp(32, 72);
     final segments = (120 * _kQuality).round().clamp(60, _kMaxSegments);
     final petalCount = 3 + config.layerCount.clamp(2, 5);
-    final petalAmp = 0.38 * (0.8 + 0.2 * activityFactor.clamp(0.0, 1.5)) * deform;
+    final petalAmp =
+        0.38 * (0.8 + 0.2 * activityFactor.clamp(0.0, 1.5)) * deform;
 
     final globalRot = time * 0.12;
     final cosGlobal = math.cos(globalRot);
@@ -124,12 +128,17 @@ class BloomVisualPainter extends VisualPainterStrategy {
       // Độ sâu 3D để phân biệt mặt trước / mặt sau
       final depth = 0.5 + 0.5 * math.sin(phi).abs();
 
-      final scaleK = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(u * math.pi + _hash(k, 1) * 0.08));
+      final scaleK =
+          0.35 +
+          0.65 * (0.5 + 0.5 * math.sin(u * math.pi + _hash(k, 1) * 0.08));
       final phaseShift = t * 0.5 * playScale + u * math.pi * 2.0;
 
       for (int s = 0; s < segments; s++) {
         final theta = (s / segments) * math.pi * 2.0;
-        final r = baseR * (1.0 + petalAmp * math.sin(petalCount * theta + phaseShift)) * scaleK;
+        final r =
+            baseR *
+            (1.0 + petalAmp * math.sin(petalCount * theta + phaseShift)) *
+            scaleK;
 
         // Tọa độ phẳng hoa hồng -> xoay phối cảnh nhẹ thành vật thể 3D
         final lx = r * math.cos(theta) * cosPhi;

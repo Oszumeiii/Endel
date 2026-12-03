@@ -21,7 +21,9 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     AudioPlayerService? audioService,
   }) : _repository = repository ?? const SoundscapeRepositoryImpl(),
        _audioService = audioService ?? JustAudioPlayerService(),
-       super(_createInitialState(repository ?? const SoundscapeRepositoryImpl())) {
+       super(
+         _createInitialState(repository ?? const SoundscapeRepositoryImpl()),
+       ) {
     _init();
   }
 
@@ -72,12 +74,15 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
       (style) => style.id == savedWaveStyleId,
     );
     final tunePosition = _loadTunePosition(category);
+    final duration = Duration(minutes: Storage.onboardingSessionMinutes ?? 45);
     return SoundscapeState(
       selectedSoundscape: selectedSoundscape,
       availableSoundscapes: items,
       selectedCategory: category,
       manualWaveStyle: manualWaveStyle.isEmpty ? null : manualWaveStyle.first,
       tunePosition: tunePosition,
+      selectedDuration: duration,
+      remainingDuration: duration,
     );
   }
 
@@ -162,15 +167,11 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     unawaited(_audioService.configureStems(resolvedItems));
     unawaited(
       _audioService.applyTuneParams(
-        TuneSoundMapper.mapToAudioParams(
-          soundscape.category,
-          nextTunePosition,
-        ),
+        TuneSoundMapper.mapToAudioParams(soundscape.category, nextTunePosition),
       ),
     );
 
-    if ((wasPlaying || state.isLoading) &&
-        !_isPlaybackTransitionInProgress) {
+    if ((wasPlaying || state.isLoading) && !_isPlaybackTransitionInProgress) {
       _isPlaybackTransitionInProgress = true;
       try {
         await _playSelectedSoundscape();
@@ -190,9 +191,7 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
 
   /// Bắt đầu phiên mới hoặc tiếp tục phiên đang tạm dừng.
   Future<void> play() async {
-    if (state.isLoading ||
-        state.isPlaying ||
-        _isPlaybackTransitionInProgress) {
+    if (state.isLoading || state.isPlaying || _isPlaybackTransitionInProgress) {
       return;
     }
 
@@ -337,7 +336,10 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     if (_tuneAudioThrottleTimer == null) {
       unawaited(_audioService.applyTuneParams(params));
       _pendingTuneAudioParams = null;
-      _tuneAudioThrottleTimer = Timer(_tuneAudioThrottleInterval, _flushTuneAudio);
+      _tuneAudioThrottleTimer = Timer(
+        _tuneAudioThrottleInterval,
+        _flushTuneAudio,
+      );
     }
   }
 
@@ -347,7 +349,10 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     _pendingTuneAudioParams = null;
     if (pending != null) {
       unawaited(_audioService.applyTuneParams(pending));
-      _tuneAudioThrottleTimer = Timer(_tuneAudioThrottleInterval, _flushTuneAudio);
+      _tuneAudioThrottleTimer = Timer(
+        _tuneAudioThrottleInterval,
+        _flushTuneAudio,
+      );
     }
   }
 
@@ -412,9 +417,7 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     if (newRemaining <= _endFadeDuration && !_isFadingOutAtEnd) {
       _isFadingOutAtEnd = true;
       unawaited(
-        _runAudioAction(
-          () => _audioService.fadeOut(duration: newRemaining),
-        ),
+        _runAudioAction(() => _audioService.fadeOut(duration: newRemaining)),
       );
     }
   }

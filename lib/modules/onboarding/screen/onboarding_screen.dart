@@ -4,17 +4,15 @@ import 'package:flutter/material.dart';
 import '../../../core/app/app_router.dart';
 import '../../../core/language/generated/l10n.dart';
 import '../../../data/local/shared_prefs/storage.dart';
+import '../widgets/onboarding_visual.dart';
 
-/// Màn hình Onboarding gồm 3 trang ngắn gọn giới thiệu & hướng dẫn người mới:
-/// 1. 5 chế độ âm thanh khoa học (Relax, Focus, Sleep, Activity, ADHD)
-/// 2. Đổi nhạc, tinh chỉnh Tune Sound & chọn hiệu ứng sóng động
-/// 3. Hẹn giờ nghe & chế độ Zen (chạm giữa màn hình để ẩn thanh điều khiển)
+const _background = Color(0xFF07090A);
+const _accent = Color(0xFFBBD9CF);
+const _muted = Color(0xFFA0AAA8);
+
 @RoutePage()
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({
-    super.key,
-    this.onCompleteOverride,
-  });
+  const OnboardingScreen({super.key, this.onCompleteOverride});
 
   final Future<void> Function()? onCompleteOverride;
 
@@ -23,560 +21,632 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
+  int _step = 0;
+  String? _goal;
+  final Set<String> _times = {};
+  int? _minutes;
+  bool _saving = false;
 
-  static const int _totalPages = 3;
+  bool get _canContinue => switch (_step) {
+    3 => _goal != null,
+    4 => _times.isNotEmpty,
+    5 => _minutes != null,
+    _ => true,
+  };
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
+  void _go(int step) => setState(() => _step = step);
 
-  Future<void> _completeOnboarding() async {
-    if (widget.onCompleteOverride != null) {
-      await widget.onCompleteOverride!();
-    } else {
-      await Storage.setHasSeenOnboarding(true);
-    }
-    if (!mounted) return;
-    context.router.replace(const MainRoute());
-  }
-
-  void _onNextPressed() {
-    if (_currentPage < _totalPages - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 360),
-        curve: Curves.easeOutCubic,
+  Future<void> _complete() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      if (widget.onCompleteOverride != null) {
+        await widget.onCompleteOverride!();
+      } else {
+        await Storage.setOnboardingPreferences(
+          goal: _goal,
+          listeningTimes: _times.toList(),
+          sessionMinutes: _minutes,
+        );
+        if (_goal != null) await Storage.setSoundscapeCategoryId(_goal);
+        await Storage.setHasSeenOnboarding(true);
+      }
+      if (!mounted) return;
+      await context.router.replace(const MainRoute());
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(S.of(context).onboardingSaveError)),
       );
-    } else {
-      _completeOnboarding();
     }
   }
 
-  Color _accentForPage(int page) {
-    switch (page) {
-      case 0:
-        return const Color(0xFF6488B4);
-      case 1:
-        return const Color(0xFF14B8A6);
-      default:
-        return const Color(0xFF7986CB);
-    }
-  }
+  List<_Choice> _goals(S s) => [
+    _Choice(
+      'focus',
+      s.onboardingFocus,
+      s.onboardingFocusDetail,
+      Icons.center_focus_strong_rounded,
+    ),
+    _Choice(
+      'relax',
+      s.onboardingRelax,
+      s.onboardingRelaxDetail,
+      Icons.spa_outlined,
+    ),
+    _Choice(
+      'sleep',
+      s.onboardingSleep,
+      s.onboardingSleepDetail,
+      Icons.bedtime_outlined,
+    ),
+    _Choice(
+      'activity',
+      s.onboardingActivity,
+      s.onboardingActivityDetail,
+      Icons.waves_rounded,
+    ),
+    _Choice(
+      'adhd',
+      s.onboardingAdhd,
+      s.onboardingAdhdDetail,
+      Icons.blur_on_rounded,
+    ),
+  ];
+
+  List<_Choice> _moments(S s) => [
+    _Choice(
+      'morning',
+      s.onboardingMorning,
+      s.onboardingMorningDetail,
+      Icons.wb_sunny_outlined,
+    ),
+    _Choice(
+      'work',
+      s.onboardingWork,
+      s.onboardingWorkDetail,
+      Icons.work_outline_rounded,
+    ),
+    _Choice(
+      'evening',
+      s.onboardingEvening,
+      s.onboardingEveningDetail,
+      Icons.wb_twilight_rounded,
+    ),
+    _Choice(
+      'bedtime',
+      s.onboardingBedtime,
+      s.onboardingBedtimeDetail,
+      Icons.nights_stay_outlined,
+    ),
+  ];
+
+  List<_Choice> _durations(S s) => [
+    _Choice(
+      '15',
+      s.onboardingMinutes15,
+      s.onboardingMinutes15Detail,
+      Icons.timelapse_rounded,
+    ),
+    _Choice(
+      '25',
+      s.onboardingMinutes25,
+      s.onboardingMinutes25Detail,
+      Icons.timelapse_rounded,
+    ),
+    _Choice(
+      '45',
+      s.onboardingMinutes45,
+      s.onboardingMinutes45Detail,
+      Icons.timelapse_rounded,
+    ),
+    _Choice(
+      '60',
+      s.onboardingMinutes60,
+      s.onboardingMinutes60Detail,
+      Icons.timelapse_rounded,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final l10n = S.maybeOf(context);
-    final pages = _buildPages(l10n);
-    final accent = _accentForPage(_currentPage);
-    final isLastPage = _currentPage == _totalPages - 1;
+    final s = S.of(context);
+    final titles = [
+      s.onboardingTitle1,
+      s.onboardingTitle2,
+      s.onboardingTitle3,
+      s.onboardingGoalTitle,
+      s.onboardingTimeTitle,
+      s.onboardingDurationTitle,
+      s.onboardingReadyTitle,
+    ];
+    final descriptions = [
+      s.onboardingDesc1,
+      s.onboardingDesc2,
+      s.onboardingDesc3,
+      s.onboardingGoalDesc,
+      s.onboardingTimeDesc,
+      s.onboardingDurationDesc,
+      s.onboardingReadyDesc,
+    ];
 
-    final skipLabel = l10n?.onboardingSkip ?? 'Skip';
-    final nextLabel = l10n?.onboardingNext ?? 'Next';
-    final getStartedLabel = l10n?.onboardingGetStarted ?? 'Get Started';
-
-    return Scaffold(
-      backgroundColor: const Color(0xFF07090A),
-      body: Stack(
-        children: [
-          // Nền gradient chuyển màu mượt theo từng trang
-          Positioned.fill(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 450),
-              curve: Curves.easeOutCubic,
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.25),
-                  radius: 0.95,
-                  colors: [
-                    accent.withValues(alpha: 0.22),
-                    accent.withValues(alpha: 0.05),
-                    const Color(0xFF07090A),
-                  ],
-                  stops: const [0.0, 0.5, 1.0],
-                ),
-              ),
-            ),
-          ),
-
-          SafeArea(
-            child: Column(
-              children: [
-                // Top bar: nút Bỏ qua
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      AnimatedOpacity(
-                        opacity: isLastPage ? 0.0 : 1.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: IgnorePointer(
-                          ignoring: isLastPage,
-                          child: TextButton(
-                            key: const Key('onboarding_skip_button'),
-                            onPressed: _completeOnboarding,
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.white.withValues(
-                                alpha: 0.72,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
-                              ),
-                            ),
-                            child: Text(
-                              skipLabel,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Nội dung 3 trang
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: pages.length,
-                    onPageChanged: (index) {
-                      setState(() => _currentPage = index);
-                    },
-                    itemBuilder: (context, index) {
-                      return _OnboardingPageView(data: pages[index]);
-                    },
-                  ),
-                ),
-
-                // Bottom bar: Indicator + nút Tiếp tục / Bắt đầu
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                  child: Row(
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: List.generate(_totalPages, (index) {
-                          final active = index == _currentPage;
-                          return AnimatedContainer(
-                            duration: const Duration(milliseconds: 260),
-                            curve: Curves.easeOutCubic,
-                            margin: const EdgeInsets.only(right: 8),
-                            width: active ? 24 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(4),
-                              color: active
-                                  ? Colors.white
-                                  : Colors.white.withValues(alpha: 0.24),
-                            ),
-                          );
-                        }),
-                      ),
-                      const Spacer(),
-                      GestureDetector(
-                        key: Key(
-                          isLastPage
-                              ? 'onboarding_get_started_button'
-                              : 'onboarding_next_button',
-                        ),
-                        onTap: _onNextPressed,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 260),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 14,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(
-                                color: accent.withValues(alpha: 0.32),
-                                blurRadius: 20,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                isLastPage ? getStartedLabel : nextLabel,
-                                style: const TextStyle(
-                                  color: Color(0xFF07090A),
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.2,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Icon(
-                                isLastPage
-                                    ? Icons.check_rounded
-                                    : Icons.arrow_forward_rounded,
-                                size: 18,
-                                color: const Color(0xFF07090A),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+    return PopScope(
+      canPop: _step == 0 && !_saving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_saving && _step > 0) _go(_step - 1);
+      },
+      child: Scaffold(
+        backgroundColor: _background,
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0.8, -0.65),
+              radius: 1.15,
+              colors: [
+                const Color(0xFF16302B).withValues(alpha: .55),
+                _background,
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  List<_OnboardingPageData> _buildPages(S? l10n) {
-    return [
-      _OnboardingPageData(
-        title: l10n?.onboardingTitle1 ?? 'Adaptive Soundscapes',
-        description:
-            l10n?.onboardingDesc1 ??
-            'Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.',
-        illustration: const _ModesIllustration(),
-      ),
-      _OnboardingPageData(
-        title: l10n?.onboardingTitle2 ?? 'Tune Sound & Visuals',
-        description:
-            l10n?.onboardingDesc2 ??
-            'Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.',
-        illustration: const _CustomizeIllustration(),
-      ),
-      _OnboardingPageData(
-        title: l10n?.onboardingTitle3 ?? 'Timer & Zen Mode',
-        description:
-            l10n?.onboardingDesc3 ??
-            'Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion.',
-        illustration: const _ZenTimerIllustration(),
-      ),
-    ];
-  }
-}
-
-class _OnboardingPageData {
-  const _OnboardingPageData({
-    required this.title,
-    required this.description,
-    required this.illustration,
-  });
-
-  final String title;
-  final String description;
-  final Widget illustration;
-}
-
-class _OnboardingPageView extends StatelessWidget {
-  const _OnboardingPageView({required this.data});
-
-  final _OnboardingPageData data;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isCompact = constraints.maxHeight < 540;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                flex: isCompact ? 4 : 5,
-                child: Center(child: data.illustration),
-              ),
-              SizedBox(height: isCompact ? 20 : 36),
-              Text(
-                data.title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: isCompact ? 22 : 26,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.2,
-                  height: 1.25,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                data.description,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.68),
-                  fontSize: isCompact ? 13.5 : 15,
-                  fontWeight: FontWeight.w400,
-                  height: 1.55,
-                ),
-              ),
-              SizedBox(height: isCompact ? 12 : 24),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ModesIllustration extends StatelessWidget {
-  const _ModesIllustration();
-
-  @override
-  Widget build(BuildContext context) {
-    const modes = ['Relax', 'Focus', 'Sleep', 'Activity', 'ADHD'];
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 300),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: const Color(0xFF141618).withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  const Color(0xFF88A0B8).withValues(alpha: 0.65),
-                  const Color(0xFF6488B4).withValues(alpha: 0.18),
-                ],
-              ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
-            ),
-            child: const Icon(
-              Icons.graphic_eq_rounded,
-              size: 38,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: modes
-                .map(
-                  (mode) => Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: mode == 'Focus'
-                          ? Colors.white.withValues(alpha: 0.16)
-                          : Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: mode == 'Focus'
-                            ? Colors.white.withValues(alpha: 0.4)
-                            : Colors.white.withValues(alpha: 0.12),
+          child: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 540),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Row(
+                        children: [
+                          if (_step > 0)
+                            IconButton(
+                              key: const Key('onboarding_back_button'),
+                              tooltip: s.onboardingBack,
+                              onPressed: _saving ? null : () => _go(_step - 1),
+                              icon: const Icon(
+                                Icons.arrow_back_rounded,
+                                color: Colors.white,
+                              ),
+                            )
+                          else
+                            const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              'RESONA',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                letterSpacing: 4,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          if (_step < 6)
+                            Flexible(
+                              child: TextButton(
+                                key: const Key('onboarding_skip_button'),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: _muted,
+                                  minimumSize: const Size(48, 48),
+                                ),
+                                onPressed: _saving
+                                    ? null
+                                    : () => _go(_step < 3 ? 3 : 6),
+                                child: Text(
+                                  _step < 3
+                                      ? s.onboardingSkip
+                                      : s.onboardingLater,
+                                  textAlign: TextAlign.end,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    child: Text(
-                      mode,
-                      style: TextStyle(
-                        color: Colors.white.withValues(
-                          alpha: mode == 'Focus' ? 1.0 : 0.72,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 16, 28, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              label: '${_step + 1} / 7',
+                              child: Row(
+                                children: List.generate(
+                                  7,
+                                  (index) => Expanded(
+                                    child: Container(
+                                      height: 3,
+                                      margin: EdgeInsets.only(
+                                        right: index == 6 ? 0 : 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: index <= _step
+                                            ? _accent
+                                            : Colors.white.withValues(
+                                                alpha: .12,
+                                              ),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Text(
+                            '0${_step + 1} / 07',
+                            style: const TextStyle(
+                              color: _muted,
+                              fontSize: 11,
+                              letterSpacing: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 240),
+                        child: SingleChildScrollView(
+                          key: ValueKey(_step),
+                          padding: const EdgeInsets.fromLTRB(28, 30, 28, 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (_step < 3) ...[
+                                OnboardingVisual(
+                                  step: _step,
+                                  previewLabel: s.onboardingPreview,
+                                ),
+                                const SizedBox(height: 28),
+                              ],
+                              Text(
+                                _step < 3
+                                    ? s.onboardingDiscover
+                                    : s.onboardingPersonalize,
+                                style: const TextStyle(
+                                  color: _accent,
+                                  fontSize: 10,
+                                  letterSpacing: 2,
+                                  height: 1.6,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  titles[_step],
+                                  style: const TextStyle(
+                                    color: Color(0xFFF3F5F2),
+                                    fontSize: 34,
+                                    height: 1.15,
+                                    fontWeight: FontWeight.w400,
+                                    letterSpacing: -.8,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                descriptions[_step],
+                                style: const TextStyle(
+                                  color: _muted,
+                                  fontSize: 15,
+                                  height: 1.65,
+                                ),
+                              ),
+                              const SizedBox(height: 28),
+                              if (_step < 3) _featureTags(s),
+                              if (_step == 3)
+                                ..._goals(s).map(
+                                  (choice) => _choiceCard(
+                                    choice,
+                                    selected: _goal == choice.id,
+                                    onTap: () =>
+                                        setState(() => _goal = choice.id),
+                                  ),
+                                ),
+                              if (_step == 4)
+                                ..._moments(s).map(
+                                  (choice) => _choiceCard(
+                                    choice,
+                                    multiple: true,
+                                    selected: _times.contains(choice.id),
+                                    onTap: () => setState(() {
+                                      if (!_times.add(choice.id)) {
+                                        _times.remove(choice.id);
+                                      }
+                                    }),
+                                  ),
+                                ),
+                              if (_step == 5)
+                                ..._durations(s).map(
+                                  (choice) => _choiceCard(
+                                    choice,
+                                    selected: _minutes.toString() == choice.id,
+                                    onTap: () => setState(
+                                      () => _minutes = int.parse(choice.id),
+                                    ),
+                                  ),
+                                ),
+                              if (_step == 6) _summary(s),
+                            ],
+                          ),
                         ),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
                       ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 12, 28, 20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              key: Key(
+                                _step == 6
+                                    ? 'onboarding_get_started_button'
+                                    : 'onboarding_next_button',
+                              ),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _accent,
+                                foregroundColor: _background,
+                                disabledBackgroundColor: const Color(
+                                  0xFF27332F,
+                                ),
+                                disabledForegroundColor: _muted,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 18,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                              ),
+                              onPressed: _saving || !_canContinue
+                                  ? null
+                                  : () {
+                                      if (_step == 6) {
+                                        _complete();
+                                      } else {
+                                        _go(_step + 1);
+                                      }
+                                    },
+                              child: _saving
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: _accent,
+                                      ),
+                                    )
+                                  : Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _step == 6
+                                                ? s.onboardingGetStarted
+                                                : s.onboardingNext,
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        const Icon(
+                                          Icons.arrow_forward_rounded,
+                                          size: 20,
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                          if (_step >= 3) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              s.onboardingLocalNote,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: _muted,
+                                fontSize: 11,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _featureTags(S s) {
+    final tags = switch (_step) {
+      0 => ['Focus', 'Relax', 'Sleep', 'Activity', 'ADHD'],
+      1 => [s.onboardingTune, s.onboardingVisual],
+      _ => [s.onboardingZen],
+    };
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: tags
+          .map(
+            (label) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white.withValues(alpha: .12)),
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: Text(
+                label,
+                style: const TextStyle(color: Color(0xFFCBD4D1), fontSize: 12),
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Widget _choiceCard(
+    _Choice choice, {
+    required bool selected,
+    required VoidCallback onTap,
+    bool multiple = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: Material(
+          color: selected ? const Color(0xFF1B2B26) : const Color(0xFF121818),
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
+            key: Key('onboarding_choice_${choice.id}'),
+            borderRadius: BorderRadius.circular(20),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(17),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: selected
+                      ? _accent.withValues(alpha: .65)
+                      : Colors.white.withValues(alpha: .07),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    choice.icon,
+                    color: selected ? _accent : _muted,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          choice.title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          choice.detail,
+                          style: const TextStyle(
+                            color: _muted,
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                )
-                .toList(),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CustomizeIllustration extends StatelessWidget {
-  const _CustomizeIllustration();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 300),
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: const Color(0xFF141618).withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _GuideRow(
-            icon: Icons.music_note_rounded,
-            label: 'Track Selector',
-            accent: const Color(0xFF14B8A6),
-          ),
-          const SizedBox(height: 12),
-          _GuideRow(
-            icon: Icons.tune_rounded,
-            label: 'Tune Sound',
-            accent: const Color(0xFF5EEAD4),
-          ),
-          const SizedBox(height: 12),
-          _GuideRow(
-            icon: Icons.waves_rounded,
-            label: 'Wave Visuals',
-            accent: const Color(0xFF6488B4),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ZenTimerIllustration extends StatelessWidget {
-  const _ZenTimerIllustration();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 300),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: const Color(0xFF141618).withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 82,
-            height: 82,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.08),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-            ),
-            child: const Icon(
-              Icons.play_arrow_rounded,
-              size: 40,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: const [
-              _MiniBadge(icon: Icons.timer_outlined, text: '25:00'),
-              _MiniBadge(icon: Icons.touch_app_outlined, text: 'Zen Mode'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GuideRow extends StatelessWidget {
-  const _GuideRow({
-    required this.icon,
-    required this.label,
-    required this.accent,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent.withValues(alpha: 0.18),
-            ),
-            child: Icon(icon, size: 18, color: Colors.white),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w500,
+                  const SizedBox(width: 12),
+                  Icon(
+                    selected
+                        ? Icons.check_circle_rounded
+                        : multiple
+                        ? Icons.check_box_outline_blank_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: selected ? _accent : const Color(0xFF4F605A),
+                    size: 22,
+                  ),
+                ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _summary(S s) {
+    final goal = _goal == null
+        ? s.onboardingDefaultMode
+        : _goals(s).firstWhere((c) => c.id == _goal).title;
+    final moments = _moments(
+      s,
+    ).where((c) => _times.contains(c.id)).map((c) => c.title).join(' · ');
+    final duration = _minutes == null
+        ? s.onboardingDefaultDuration
+        : _durations(s).firstWhere((c) => c.id == '$_minutes').title;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFF131E1B),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: _accent.withValues(alpha: .18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.check_circle_outline_rounded,
+            color: _accent,
+            size: 42,
+          ),
+          const SizedBox(height: 28),
+          for (final row in [
+            (s.onboardingGoalLabel, goal),
+            (
+              s.onboardingTimeLabel,
+              moments.isEmpty ? s.onboardingNotSet : moments,
+            ),
+            (s.onboardingDurationLabel, duration),
+          ]) ...[
+            Text(
+              row.$1,
+              style: const TextStyle(
+                color: _accent,
+                fontSize: 10,
+                letterSpacing: 1.4,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              row.$2,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 22),
+          ],
         ],
       ),
     );
   }
 }
 
-class _MiniBadge extends StatelessWidget {
-  const _MiniBadge({required this.icon, required this.text});
-
+class _Choice {
+  const _Choice(this.id, this.title, this.detail, this.icon);
+  final String id;
+  final String title;
+  final String detail;
   final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: Colors.white.withValues(alpha: 0.85)),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.9),
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

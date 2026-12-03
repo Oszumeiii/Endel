@@ -2,14 +2,19 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rvc_mobile_application/core/app/app_router.dart';
 import 'package:rvc_mobile_application/core/language/generated/l10n.dart';
+import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
 import 'package:rvc_mobile_application/modules/onboarding/screen/onboarding_screen.dart';
 import 'package:rvc_mobile_application/modules/splash/screen/splash_screen.dart';
 
 class _TestAppRouter extends RootStackRouter {
-  _TestAppRouter({required this.initialRoute, required this.hasSeenOnboarding, this.onComplete});
-
+  _TestAppRouter({
+    required this.initialRoute,
+    this.hasSeenOnboarding = false,
+    this.onComplete,
+  });
   final PageRouteInfo initialRoute;
   final bool hasSeenOnboarding;
   final Future<void> Function()? onComplete;
@@ -47,108 +52,182 @@ class _TestAppRouter extends RootStackRouter {
   ];
 }
 
-Widget _buildRouterApp(RootStackRouter router, {Locale locale = const Locale('vi')}) {
-  return MaterialApp.router(
-    locale: locale,
-    supportedLocales: S.delegate.supportedLocales,
-    localizationsDelegates: const [
-      S.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    routerConfig: router.config(),
-  );
+Widget _buildRouterApp(
+  RootStackRouter router, {
+  Locale locale = const Locale('vi'),
+  double textScale = 1,
+}) => MaterialApp.router(
+  locale: locale,
+  supportedLocales: S.delegate.supportedLocales,
+  localizationsDelegates: const [
+    S.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(
+      context,
+    ).copyWith(textScaler: TextScaler.linear(textScale)),
+    child: child!,
+  ),
+  routerConfig: router.config(),
+);
+
+Future<void> _tap(WidgetTester tester, String key) async {
+  final finder = find.byKey(Key(key));
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('SplashScreen navigates to Onboarding when not seen yet', (
-    tester,
-  ) async {
-    final router = _TestAppRouter(
-      initialRoute: SplashRoute(),
-      hasSeenOnboarding: false,
-    );
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await Storage.setup();
+  });
 
+  setUp(() async {
+    await (await SharedPreferences.getInstance()).clear();
+  });
+
+  testWidgets('First launch opens localized onboarding', (tester) async {
+    final router = _TestAppRouter(initialRoute: SplashRoute());
     await tester.pumpWidget(_buildRouterApp(router));
     await tester.pump();
     expect(find.text('RESONA'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
-
     expect(find.byType(OnboardingScreen), findsOneWidget);
-    expect(find.text('Adaptive Soundscapes'), findsOneWidget);
+    expect(find.text('Tìm nhịp riêng.\nChạm sự an yên.'), findsOneWidget);
   });
 
-  testWidgets('SplashScreen navigates directly to MainRoute when already seen', (
-    tester,
-  ) async {
+  testWidgets('Returning users go straight to the player', (tester) async {
     final router = _TestAppRouter(
       initialRoute: SplashRoute(),
       hasSeenOnboarding: true,
     );
-
     await tester.pumpWidget(_buildRouterApp(router));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
-
     expect(find.text('MAIN_SCREEN_PLACEHOLDER'), findsOneWidget);
   });
 
-  testWidgets('OnboardingScreen advances 3 pages and completes to MainRoute', (
+  testWidgets('Seven steps save preferences and open the player', (
     tester,
   ) async {
-    var completed = false;
-    final router = _TestAppRouter(
-      initialRoute: OnboardingRoute(),
-      hasSeenOnboarding: false,
-      onComplete: () async {
-        completed = true;
-      },
-    );
-
+    final router = _TestAppRouter(initialRoute: OnboardingRoute());
     await tester.pumpWidget(_buildRouterApp(router));
     await tester.pumpAndSettle();
+    await _tap(tester, 'onboarding_next_button');
+    expect(find.text('Âm thanh theo\ncách của bạn.'), findsOneWidget);
+    await _tap(tester, 'onboarding_next_button');
+    expect(
+      find.text('Một chút thời gian.\nMột khoảng bình yên.'),
+      findsOneWidget,
+    );
+    await _tap(tester, 'onboarding_next_button');
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('onboarding_next_button')))
+          .onPressed,
+      isNull,
+    );
+    await _tap(tester, 'onboarding_choice_sleep');
+    await _tap(tester, 'onboarding_next_button');
+    await _tap(tester, 'onboarding_choice_morning');
+    await _tap(tester, 'onboarding_choice_bedtime');
+    await _tap(
+      tester,
+      'onboarding_choice_morning',
+    ); // Deselect a multi-choice answer.
+    await _tap(tester, 'onboarding_next_button');
+    await _tap(tester, 'onboarding_choice_25');
+    await _tap(tester, 'onboarding_back_button');
+    expect(find.text('Khi nào bạn muốn\ndành chút thời gian?'), findsOneWidget);
+    await _tap(tester, 'onboarding_next_button');
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('onboarding_next_button')))
+          .onPressed,
+      isNotNull,
+    );
+    await _tap(tester, 'onboarding_next_button');
+    expect(find.text('Dễ vào giấc ngủ'), findsOneWidget);
+    expect(find.text('Trước khi đi ngủ'), findsOneWidget);
+    expect(find.text('25 phút'), findsOneWidget);
+    expect(Storage.hasSeenOnboarding, isFalse);
+    await _tap(tester, 'onboarding_get_started_button');
+    expect(Storage.hasSeenOnboarding, isTrue);
+    expect(Storage.soundscapeCategoryId, 'sleep');
+    expect(Storage.onboardingSessionMinutes, 25);
+    expect(Storage.onboardingPreferences['listeningTimes'], ['bedtime']);
+    expect(find.text('MAIN_SCREEN_PLACEHOLDER'), findsOneWidget);
+    expect(Storage.onboardingPreferences['goal'], 'sleep');
+  });
 
-    // Page 1
-    expect(find.text('Adaptive Soundscapes'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('onboarding_next_button')));
+  testWidgets('Skipping intro still offers optional questions and defaults', (
+    tester,
+  ) async {
+    final router = _TestAppRouter(initialRoute: OnboardingRoute());
+    await tester.pumpWidget(
+      _buildRouterApp(router, locale: const Locale('en')),
+    );
     await tester.pumpAndSettle();
-
-    // Page 2
-    expect(find.text('Tune Sound & Visuals'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('onboarding_next_button')));
-    await tester.pumpAndSettle();
-
-    // Page 3
-    expect(find.text('Timer & Zen Mode'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('onboarding_get_started_button')));
-    await tester.pumpAndSettle();
-
-    expect(completed, isTrue);
+    await _tap(tester, 'onboarding_skip_button');
+    expect(find.text('What brings\nyou here?'), findsOneWidget);
+    expect(Storage.hasSeenOnboarding, isFalse);
+    await _tap(tester, 'onboarding_skip_button');
+    expect(find.text('Relax · default'), findsOneWidget);
+    await _tap(tester, 'onboarding_get_started_button');
+    expect(Storage.onboardingPreferences['goal'], isNull);
+    expect(Storage.onboardingPreferences['listeningTimes'], isEmpty);
     expect(find.text('MAIN_SCREEN_PLACEHOLDER'), findsOneWidget);
   });
 
-  testWidgets('OnboardingScreen Skip button completes onboarding and navigates to MainRoute', (
+  testWidgets('Saving errors allow retry without losing choices', (
     tester,
   ) async {
-    var completed = false;
+    var attempts = 0;
     final router = _TestAppRouter(
       initialRoute: OnboardingRoute(),
-      hasSeenOnboarding: false,
       onComplete: () async {
-        completed = true;
+        attempts++;
+        if (attempts == 1) throw Exception('save failed');
       },
     );
-
-    await tester.pumpWidget(_buildRouterApp(router, locale: const Locale('en')));
+    await tester.pumpWidget(_buildRouterApp(router));
     await tester.pumpAndSettle();
+    await _tap(tester, 'onboarding_skip_button');
+    await _tap(tester, 'onboarding_skip_button');
+    await _tap(tester, 'onboarding_get_started_button');
+    expect(
+      find.text('Chưa lưu được lựa chọn. Vui lòng thử lại.'),
+      findsOneWidget,
+    );
+    await _tap(tester, 'onboarding_get_started_button');
+    expect(attempts, 2);
+    expect(find.text('MAIN_SCREEN_PLACEHOLDER'), findsOneWidget);
+  });
 
-    expect(find.text('Adaptive Soundscapes'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('onboarding_skip_button')));
+  testWidgets('All steps fit a small screen with large text', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final router = _TestAppRouter(initialRoute: OnboardingRoute());
+    await tester.pumpWidget(_buildRouterApp(router, textScale: 1.6));
     await tester.pumpAndSettle();
-
-    expect(completed, isTrue);
+    for (var i = 0; i < 3; i++) {
+      expect(tester.takeException(), isNull);
+      await _tap(tester, 'onboarding_next_button');
+    }
+    await _tap(tester, 'onboarding_choice_focus');
+    await _tap(tester, 'onboarding_next_button');
+    await _tap(tester, 'onboarding_choice_work');
+    await _tap(tester, 'onboarding_next_button');
+    await _tap(tester, 'onboarding_choice_60');
+    await _tap(tester, 'onboarding_next_button');
+    expect(tester.takeException(), isNull);
+    await _tap(tester, 'onboarding_get_started_button');
     expect(find.text('MAIN_SCREEN_PLACEHOLDER'), findsOneWidget);
   });
 }

@@ -132,7 +132,7 @@
   },
   "retry": "Retry",
   "@retry": {
-    "description": "Retry button text"
+    "description": "Retry button"
   },
   "tried": "Tried",
   "@tried": {
@@ -883,7 +883,7 @@
   },
   "editProfile": "Edit Profile",
   "@editProfile": {
-    "description": "Edit profile label"
+    "description": "Edit profile title"
   },
   "changePassword": "Change Password",
   "@changePassword": {
@@ -924,10 +924,6 @@
   "errorSelectImage": "Failed to select image. Please try again.",
   "@errorSelectImage": {
     "description": "Error message for image selection failure"
-  },
-  "editProfile": "Edit Profile",
-  "@editProfile": {
-    "description": "Edit profile title"
   },
   "profileUpdatedSuccessfully": "Profile updated successfully!",
   "@profileUpdatedSuccessfully": {
@@ -1435,14 +1431,6 @@
   "@userProfile": {
     "description": "User profile title"
   },
-  "followers": "Followers",
-  "@followers": {
-    "description": "Followers label"
-  },
-  "following": "Following",
-  "@following": {
-    "description": "Following label"
-  },
   "follow": "Follow",
   "@follow": {
     "description": "Follow button"
@@ -1570,10 +1558,6 @@
   "activityNoInteractions": "No activities yet",
   "@activityNoInteractions": {
     "description": "No activities message"
-  },
-  "retry": "Retry",
-  "@retry": {
-    "description": "Retry button"
   },
   "profileTabInfo": "Info",
   "@profileTabInfo": {
@@ -2118,13 +2102,92 @@
     }
   },
   "splashTagline": "Soundscapes for focus, rest & sleep",
-  "onboardingSkip": "Skip",
-  "onboardingNext": "Next",
-  "onboardingGetStarted": "Get Started",
-  "onboardingTitle1": "Adaptive Soundscapes",
-  "onboardingDesc1": "Choose from 5 curated modes — Relax, Focus, Sleep, Activity, and ADHD — to match your state of mind.",
-  "onboardingTitle2": "Tune Sound & Visuals",
-  "onboardingDesc2": "Switch tracks at the top, sculpt the sound texture with Tune Sound, or pick your favorite animated wave.",
-  "onboardingTitle3": "Timer & Zen Mode",
-  "onboardingDesc3": "Set a session timer at the bottom, and tap the center of the screen anytime to hide controls for pure immersion."
+  "onboardingSkip": "Skip intro",
+  "onboardingNext": "Continue",
+  "onboardingGetStarted": "Enter my sound space",
+  "onboardingTitle1": "Find your rhythm.\nFeel more like you.",
+  "onboardingDesc1": "A sound space for every part of your day. Find focus, slow down, or ease into sleep.",
+  "onboardingTitle2": "Make the sound\nyour own.",
+  "onboardingDesc2": "Choose a track, adjust its texture with Tune Sound, and pair it with your favorite visual.",
+  "onboardingTitle3": "A little time.\nA little more space.",
+  "onboardingDesc3": "Set a listening timer. Tap the center of the player to hide the controls and settle into Zen mode.",
+  "onboardingDiscover": "MEET YOUR SOUND SPACE",
+  "onboardingPersonalize": "MADE FOR YOUR DAY",
+  "onboardingBack": "Back",
+  "onboardingLater": "Set up later",
+  "onboardingGoalTitle": "What brings\nyou here?",
+  "onboardingGoalDesc": "Choose your main intention. We’ll open the matching sound mode for your first session.",
+  "onboardingFocus": "Find my focus",
+  "onboardingFocusDetail": "A space for work and study",
+  "onboardingRelax": "Unwind & recharge",
+  "onboardingRelaxDetail": "Slow down between busy moments",
+  "onboardingSleep": "Ease into sleep",
+  "onboardingSleepDetail": "Wind down at the end of the day",
+  "onboardingActivity": "Stay in motion",
+  "onboardingActivityDetail": "A soundtrack for movement",
+  "onboardingAdhd": "Support my attention",
+  "onboardingAdhdDetail": "Explore the ADHD sound mode",
+  "onboardingTimeTitle": "When is your\nmoment of calm?",
+  "onboardingTimeDesc": "Pick the moments you’d like sound to accompany you. You can choose more than one.",
+  "onboardingMorning": "Morning",
+  "onboardingMorningDetail": "Start the day with intention",
+  "onboardingWork": "During work or study",
+  "onboardingWorkDetail": "Make room for concentration",
+  "onboardingEvening": "After a busy day",
+  "onboardingEveningDetail": "Pause and reset",
+  "onboardingBedtime": "Before bed",
+  "onboardingBedtimeDetail": "Create a quieter evening",
+  "onboardingDurationTitle": "How much time\nis yours?",
+  "onboardingDurationDesc": "Choose a starting session length. You can always change the timer in the player.",
+  "onboardingMinutes15": "15 minutes",
+  "onboardingMinutes15Detail": "A small pause",
+  "onboardingMinutes25": "25 minutes",
+  "onboardingMinutes25Detail": "A focused moment",
+  "onboardingMinutes45": "45 minutes",
+  "onboardingMinutes45Detail": "Time to settle in",
+  "onboardingMinutes60": "60 minutes",
+  "onboardingMinutes60Detail": "A longer escape",
+  "onboardingReadyTitle": "Your space\nis ready.",
+  "onboardingReadyDesc": "Start with these settings, then explore at your own pace.",
+  "onboardingGoalLabel": "YOUR SOUND MODE",
+  "onboardingTimeLabel": "YOUR LISTENING MOMENTS",
+  "onboardingDurationLabel": "YOUR FIRST SESSION",
+  "onboardingNotSet": "Not set yet",
+  "onboardingDefaultMode": "Relax · default",
+  "onboardingDefaultDuration": "45 minutes · default",
+  "onboardingLocalNote": "Your answers stay on this device. No account needed.",
+  "onboardingSaveError": "Couldn’t save your choices. Please try again.",
+  "onboardingPreview": "ILLUSTRATIVE PREVIEW",
+  "onboardingTune": "Tune Sound",
+  "onboardingVisual": "Wave visuals",
+  "onboardingZen": "Timer & Zen mode",
+  "playerSubtitle": "Find a little space for yourself.",
+  "playerVisuals": "Visual space",
+  "playerChangeVisual": "Change visual",
+  "playerZen": "Enter Zen mode",
+  "playerExitZen": "Show controls",
+  "playerZenHint": "Tap anywhere to show controls",
+  "playerTimer": "Session timer",
+  "playerRemaining": "REMAINING",
+  "playerElapsed": "ELAPSED · CONTINUOUS",
+  "playerReset": "Reset timer",
+  "playerAudio": "Audio",
+  "playerTracks": "Choose a track",
+  "playerPlay": "Play",
+  "playerPause": "Pause",
+  "playerStop": "Stop session",
+  "playerLoading": "Loading audio",
+  "playerReady": "Ready to play",
+  "playerPlaying": "Now playing",
+  "playerPaused": "Paused",
+  "playerError": "Unable to play audio. Please try again.",
+  "playerComplete": "Session complete. Take a moment for yourself.",
+  "playerTune": "Tune Sound",
+  "playerAuto": "Auto",
+  "playerAutoDesc": "Follow the visual style of your selected track.",
+  "playerVisualDesc": "Choose the atmosphere for your listening space.",
+  "playerCustom": "CUSTOM",
+  "playerSetDuration": "Session duration",
+  "playerApply": "APPLY",
+  "playerClose": "Close"
 }

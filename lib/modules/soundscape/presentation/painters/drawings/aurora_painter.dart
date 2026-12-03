@@ -4,18 +4,10 @@ import '../../../domain/entities/visual_theme_config.dart';
 import '../visual_painter_strategy.dart';
 import 'visual_effects_helper.dart';
 
-/// 1. AURORA: Những mảng ánh sáng màu lớn, mờ, trôi chậm theo quỹ đạo Lissajous và hòa vào nhau.
+/// Luminous aurora ribbons with depth, slowly travelling highlights and a soft halo.
+/// Gradients replace blur passes; all movement derives from the shared clock.
 class AuroraVisualPainter extends VisualPainterStrategy {
   const AuroraVisualPainter();
-
-  static final Paint _blobPaint = Paint()
-    ..style = PaintingStyle.fill
-    ..blendMode = BlendMode.plus
-    ..isAntiAlias = true;
-
-  static final Paint _grainPaint = Paint()
-    ..style = PaintingStyle.fill
-    ..blendMode = BlendMode.plus;
 
   @override
   void paint({
@@ -26,111 +18,85 @@ class AuroraVisualPainter extends VisualPainterStrategy {
     required double time,
     required bool isPlaying,
     required VisualThemeConfig config,
-    double activityFactor = 1.0,
-    double audioReactiveFactor = 1.0,
+    double activityFactor = 1,
+    double audioReactiveFactor = 1,
   }) {
-    // 1. Nền gradient sâu thẳm
+    if (size.isEmpty) return;
     VisualEffectsHelper.drawBackdrop(
       canvas,
       size,
       config.primaryColor,
       config.accentColor,
-      intensity: activityFactor,
+      intensity: .6 + .4 * activityFactor,
     );
-
-    // 2. Ánh sáng khí quyển nền
     VisualEffectsHelper.drawAtmosphere(
       canvas,
       size,
       center,
       config.primaryColor,
       config.accentColor,
-      intensity: activityFactor,
+      intensity: activityFactor * .6,
       audioReactiveFactor: audioReactiveFactor,
     );
-
-    final minDim = math.min(size.width, size.height);
-    if (minDim <= 0) return;
-
-    final t = time * 1.15;
-    final playScale = isPlaying ? 1.0 : 0.45;
-    final audioScale = 0.97 + 0.03 * audioReactiveFactor.clamp(0.0, 2.0);
-    final blobCount = config.layerCount.clamp(4, 6);
-
-    final amp =
-        0.28 *
-        minDim *
-        (0.75 + 0.25 * activityFactor) *
-        config.deformationIntensity.clamp(0.4, 1.8) *
-        playScale;
-
-    // 3. Các mảng sáng lớn trôi nhanh vừa phải và hòa vào nhau (0 MaskFilter.blur)
-    for (int i = 0; i < blobCount; i++) {
-      // Tần số Lissajous xác định trong khoảng 0.10 - 0.24 rad/s
-      final seedA = ((math.sin(i * 12.9898 + 1.23) + 1.0) * 0.5);
-      final seedB = ((math.cos(i * 78.233 + 4.56) + 1.0) * 0.5);
-      final fx = 0.10 + seedA * 0.14;
-      final fy = 0.10 + seedB * 0.14;
-      final px = i * 1.6180339887;
-      final py = i * 2.3999632297;
-
-      final dx = amp * math.sin(t * fx + px);
-      final dy = amp * math.cos(t * fy + py);
-      final blobCenter = Offset(center.dx + dx, center.dy + dy);
-
-      final radius =
-          minDim * (0.30 + 0.12 * math.sin(t * 0.22 + i) * playScale) * audioScale;
-
-      final colorMix = i.isEven
-          ? (i / math.max(1, blobCount - 1)) * 0.45
-          : 0.55 + (i / math.max(1, blobCount - 1)) * 0.45;
-      final blobColor =
-          Color.lerp(
-            config.primaryColor,
-            config.accentColor,
-            colorMix.clamp(0.0, 1.0),
-          ) ??
-          config.primaryColor;
-
-      final centerAlpha = (0.35 * (0.55 + 0.45 * activityFactor)).clamp(
-        0.0,
-        1.0,
-      );
-
-      _blobPaint.shader = RadialGradient(
-        center: Alignment.center,
-        radius: 1.0,
-        colors: [
-          blobColor.withValues(alpha: centerAlpha),
-          blobColor.withValues(alpha: (centerAlpha * 0.45).clamp(0.0, 1.0)),
-          blobColor.withValues(alpha: 0.0),
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(Rect.fromCircle(center: blobCenter, radius: radius));
-
-      // Kéo dãn nhẹ một blob lớn thành elip để tạo dòng cực quang tự nhiên
-      if (i == 0) {
-        canvas.save();
-        canvas.translate(blobCenter.dx, blobCenter.dy);
-        canvas.scale(1.32, 0.78);
-        canvas.translate(-blobCenter.dx, -blobCenter.dy);
-        canvas.drawCircle(blobCenter, radius, _blobPaint);
-        canvas.restore();
-      } else {
-        canvas.drawCircle(blobCenter, radius, _blobPaint);
+    final rect = Offset.zero & size;
+    final energy = .55 + activityFactor * .45;
+    final amplitude =
+        size.shortestSide *
+        .18 *
+        config.deformationIntensity.clamp(.4, 1.8) *
+        energy;
+    final phase = time * .28;
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..isAntiAlias = true;
+    final count = 24 + config.layerCount.clamp(1, 6) * 3;
+    for (var strand = 0; strand < count; strand++) {
+      final depth = strand / (count - 1);
+      final path = Path();
+      for (var segment = 0; segment <= 88; segment++) {
+        final u = segment / 88;
+        final envelope = math.sin(u * math.pi);
+        final x = u * size.width;
+        final y =
+            center.dy +
+            (depth - .5) * size.height * .28 +
+            math.sin(u * math.pi * 2.4 + phase + depth * 2.1) *
+                amplitude *
+                envelope +
+            math.cos(u * math.pi * 4 - phase * .7 + depth * 3) *
+                amplitude *
+                .3 *
+                envelope;
+        if (segment == 0) {
+          path.moveTo(x, y);
+        } else {
+          path.lineTo(x, y);
+        }
       }
+      final front = math.sin(depth * math.pi);
+      final alpha = (.16 + .4 * front) * energy;
+      line
+        ..strokeWidth = .7 + front * .7
+        ..shader = LinearGradient(
+          colors: [
+            config.primaryColor.withValues(alpha: 0),
+            config.primaryColor.withValues(alpha: alpha),
+            config.accentColor.withValues(alpha: alpha * .9),
+            config.accentColor.withValues(alpha: 0),
+          ],
+          stops: const [0, .25, .7, 1],
+        ).createShader(rect);
+      canvas.drawPath(path, line);
     }
-    _blobPaint.shader = null;
-
-    // 4. Grain rất nhẹ xác định theo chỉ số i để giảm banding chuyển sắc
-    const grainCount = 48;
-    final grainAlpha = (0.045 * (0.5 + 0.5 * activityFactor)).clamp(0.0, 0.06);
-    _grainPaint.color = config.primaryColor.withValues(alpha: grainAlpha);
-    for (int i = 0; i < grainCount; i++) {
-      final phi = i * 0.61803398875;
-      final gx = (((phi * 17.13 + t * 0.012) % 1.0) + 1.0) % 1.0 * size.width;
-      final gy = (((phi * 29.71 - t * 0.008) % 1.0) + 1.0) % 1.0 * size.height;
-      canvas.drawCircle(Offset(gx, gy), 0.6, _grainPaint);
-    }
+    line.shader = null;
+    VisualEffectsHelper.drawAmbientParticles(
+      canvas,
+      size,
+      time * .35,
+      config.accentColor,
+      intensity: energy * .5,
+      count: 26,
+      audioReactiveFactor: audioReactiveFactor,
+    );
   }
 }

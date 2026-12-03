@@ -49,6 +49,10 @@ class _EndelVisualizerState extends State<EndelVisualizer>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   late final Ticker _ticker;
   late final AnimationController _activityController;
+  late final AnimationController _styleController;
+  late final Listenable _repaint;
+  WaveStyle? _previousStyle;
+  VisualThemeConfig? _previousConfig;
   final ValueNotifier<double> _timeNotifier = ValueNotifier<double>(0.0);
 
   StreamSubscription<Duration>? _positionSubscription;
@@ -76,6 +80,16 @@ class _EndelVisualizerState extends State<EndelVisualizer>
       value: widget.isPlaying ? 1.0 : 0.25,
     );
 
+    _styleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+      value: 1,
+    );
+    _repaint = Listenable.merge([
+      _timeNotifier,
+      _activityController,
+      _styleController,
+    ]);
     _initAudioSubscriptions();
     _ticker = createTicker(_onTick);
   }
@@ -84,6 +98,9 @@ class _EndelVisualizerState extends State<EndelVisualizer>
     _positionSubscription?.cancel();
     _volumeSubscription?.cancel();
 
+    _latestAudioPosition = null;
+    _audioSyncInstant = null;
+    _currentVolume = 1;
     _positionSubscription = widget.audioPositionStream?.listen((pos) {
       _latestAudioPosition = pos;
       _audioSyncInstant = DateTime.now();
@@ -106,7 +123,7 @@ class _EndelVisualizerState extends State<EndelVisualizer>
       final currentActivity = _activityController.value;
 
       // Khi chơi nhạc: tốc độ 100%. Khi tạm dừng: tốc độ giảm mượt về ~25% duy trì nhịp thở êm
-      final speedFactor = 0.25 + 0.75 * currentActivity;
+      final speedFactor = currentActivity;
       _continuousTime += clampedDt * speed * speedFactor;
 
       // 4. AUDIO REACTIVITY: Đồng bộ pha nhịp đập thực tế từ âm thanh
@@ -124,9 +141,12 @@ class _EndelVisualizerState extends State<EndelVisualizer>
         final beatPulse = math.exp(-3.5 * beatProgress);
         final targetReactive = 1.0 + (0.22 * beatPulse * _currentVolume);
         // Bộ lọc thông thấp làm mịn xung (Spring Damper Filter)
-        _audioReactiveFactor += (targetReactive - _audioReactiveFactor) * 0.35;
+        _audioReactiveFactor +=
+            (targetReactive - _audioReactiveFactor) *
+            (1 - math.exp(-clampedDt * 20));
       } else {
-        _audioReactiveFactor += (1.0 - _audioReactiveFactor) * 0.1;
+        _audioReactiveFactor +=
+            (1.0 - _audioReactiveFactor) * (1 - math.exp(-clampedDt * 6));
       }
 
       _timeNotifier.value = _continuousTime;
@@ -137,8 +157,12 @@ class _EndelVisualizerState extends State<EndelVisualizer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _tickerModeEnabled = TickerMode.of(context);
-    _animationsDisabled = MediaQuery.of(context).disableAnimations;
+    _tickerModeEnabled = TickerMode.valuesOf(context).enabled;
+    _animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    if (_animationsDisabled) {
+      _activityController.value = widget.isPlaying ? 1 : .25;
+      _styleController.value = 1;
+    }
     _syncTicker();
   }
 
@@ -147,7 +171,9 @@ class _EndelVisualizerState extends State<EndelVisualizer>
     super.didUpdateWidget(oldWidget);
 
     if (widget.isPlaying != oldWidget.isPlaying) {
-      if (widget.isPlaying) {
+      if (_animationsDisabled) {
+        _activityController.value = widget.isPlaying ? 1 : .25;
+      } else if (widget.isPlaying) {
         _activityController.animateTo(
           1.0,
           duration: const Duration(milliseconds: 1400),
@@ -167,6 +193,17 @@ class _EndelVisualizerState extends State<EndelVisualizer>
       _initAudioSubscriptions();
     }
 
+    if (widget.activeWaveStyle != oldWidget.activeWaveStyle ||
+        widget.themeConfig.primaryColor != oldWidget.themeConfig.primaryColor ||
+        widget.themeConfig.accentColor != oldWidget.themeConfig.accentColor) {
+      _previousStyle = oldWidget.activeWaveStyle;
+      _previousConfig = oldWidget.themeConfig;
+      if (_animationsDisabled) {
+        _styleController.value = 1;
+      } else {
+        _styleController.forward(from: 0);
+      }
+    }
     _syncTicker();
   }
 
@@ -197,80 +234,103 @@ class _EndelVisualizerState extends State<EndelVisualizer>
     _volumeSubscription?.cancel();
     _ticker.dispose();
     _activityController.dispose();
+    _styleController.dispose();
     _timeNotifier.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final painterStrategy = VisualPainterFactory.getPainter(
-      widget.activeWaveStyle,
-    );
-
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_timeNotifier, _activityController]),
-        builder: (context, child) {
-          return CustomPaint(
-            painter: _EndelMasterPainter(
-              time: _timeNotifier.value,
-              isPlaying: widget.isPlaying,
-              activityFactor: _activityController.value,
-              audioReactiveFactor: _audioReactiveFactor,
-              config: widget.themeConfig,
-              strategy: painterStrategy,
-            ),
-            child: const SizedBox.expand(),
-          );
-        },
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: ClipRect(
+      child: CustomPaint(
+        painter: _EndelMasterPainter(
+          time: _timeNotifier,
+          activity: _activityController,
+          transition: _styleController,
+          audioReactive: () => _audioReactiveFactor,
+          config: widget.themeConfig,
+          strategy: VisualPainterFactory.getPainter(widget.activeWaveStyle),
+          previous: _previousStyle == null
+              ? null
+              : VisualPainterFactory.getPainter(_previousStyle!),
+          previousConfig: _previousConfig,
+          repaint: _repaint,
+        ),
+        child: const SizedBox.expand(),
       ),
-    );
-  }
+    ),
+  );
 }
 
+/// Repaints the canvas directly: no widget builds or layout work on every frame.
 class _EndelMasterPainter extends CustomPainter {
-  const _EndelMasterPainter({
+  _EndelMasterPainter({
     required this.time,
-    required this.isPlaying,
-    required this.activityFactor,
-    required this.audioReactiveFactor,
+    required this.activity,
+    required this.transition,
+    required this.audioReactive,
     required this.config,
     required this.strategy,
-  });
+    this.previous,
+    this.previousConfig,
+    required Listenable repaint,
+  }) : super(repaint: repaint);
 
-  final double time;
-  final bool isPlaying;
-  final double activityFactor;
-  final double audioReactiveFactor;
+  final ValueNotifier<double> time;
+  final Animation<double> activity;
+  final Animation<double> transition;
+  final double Function() audioReactive;
   final VisualThemeConfig config;
   final VisualPainterStrategy strategy;
+  final VisualPainterStrategy? previous;
+  final VisualThemeConfig? previousConfig;
+
+  void _draw(
+    Canvas canvas,
+    Size size,
+    VisualPainterStrategy painter,
+    VisualThemeConfig theme,
+  ) {
+    painter.paint(
+      canvas: canvas,
+      size: size,
+      center: Offset(size.width / 2, size.height / 2),
+      baseRadius: size.shortestSide * theme.baseRadiusFactor,
+      time: time.value,
+      isPlaying: activity.value > .5,
+      config: theme,
+      activityFactor: activity.value,
+      audioReactiveFactor: audioReactive(),
+    );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final baseRadius =
-        math.min(size.width, size.height) * config.baseRadiusFactor;
-
-    strategy.paint(
-      canvas: canvas,
-      size: size,
-      center: center,
-      baseRadius: baseRadius,
-      time: time,
-      isPlaying: isPlaying,
-      config: config,
-      activityFactor: activityFactor,
-      audioReactiveFactor: audioReactiveFactor,
-    );
+    if (size.isEmpty) return;
+    final progress = Curves.easeInOutCubic.transform(transition.value);
+    if (progress < 1 && previous != null && previousConfig != null) {
+      final rect = Offset.zero & size;
+      canvas.saveLayer(
+        rect,
+        Paint()..color = Colors.white.withValues(alpha: 1 - progress),
+      );
+      _draw(canvas, size, previous!, previousConfig!);
+      canvas.restore();
+      canvas.saveLayer(
+        rect,
+        Paint()..color = Colors.white.withValues(alpha: progress),
+      );
+      _draw(canvas, size, strategy, config);
+      canvas.restore();
+    } else {
+      _draw(canvas, size, strategy, config);
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _EndelMasterPainter oldDelegate) {
-    return oldDelegate.time != time ||
-        oldDelegate.isPlaying != isPlaying ||
-        oldDelegate.activityFactor != activityFactor ||
-        oldDelegate.audioReactiveFactor != audioReactiveFactor ||
-        oldDelegate.strategy != strategy ||
-        oldDelegate.config != config;
-  }
+  bool shouldRepaint(_EndelMasterPainter oldDelegate) =>
+      oldDelegate.config != config ||
+      oldDelegate.strategy != strategy ||
+      oldDelegate.previous != previous ||
+      oldDelegate.time != time;
 }

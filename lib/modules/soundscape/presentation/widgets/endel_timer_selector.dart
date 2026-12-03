@@ -1,349 +1,174 @@
 import 'package:flutter/material.dart';
+import '../../../../core/language/generated/l10n.dart';
 
-/// Listening timer with presets, custom duration, and continuous playback.
+/// Timer presets wrap at narrow widths and remain separate from audio playback.
 class EndelTimerSelector extends StatelessWidget {
   const EndelTimerSelector({
     super.key,
     required this.selectedDuration,
     required this.onDurationSelected,
+    this.scrollable = false,
   });
-
+  final bool scrollable;
   final Duration? selectedDuration;
   final ValueChanged<Duration?> onDurationSelected;
-
-  static const List<_PresetOption> _presets = [
-    _PresetOption(label: '15M', duration: Duration(minutes: 15)),
-    _PresetOption(label: '30M', duration: Duration(minutes: 30)),
-    _PresetOption(label: '45M', duration: Duration(minutes: 45)),
-    _PresetOption(label: '60M', duration: Duration(minutes: 60)),
-  ];
-
-  bool get _isPresetSelected =>
-      _presets.any((opt) => opt.duration == selectedDuration);
-
-  bool get _isEndless => selectedDuration == null;
-
-  bool get _isCustom => !_isPresetSelected && !_isEndless;
-
-  String get _customLabel {
-    if (_isCustom && selectedDuration != null) {
-      final mins = selectedDuration!.inMinutes;
-      if (mins < 60) return '${mins}M';
-      final hrs = mins ~/ 60;
-      final remMins = mins % 60;
-      return remMins == 0 ? '${hrs}H' : '${hrs}H${remMins}M';
-    }
-    return 'CUSTOM';
-  }
-
-  void _openCustomTimerSheet(BuildContext context) {
-    showModalBottomSheet<Duration>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) => _EndelCustomTimerSheet(
-        initialDuration: selectedDuration ?? const Duration(minutes: 25),
-      ),
-    ).then((chosen) {
-      if (chosen != null) {
-        onDurationSelected(chosen);
-      }
-    });
-  }
+  static const _presets = [15, 30, 45, 60];
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // 1. Các preset mặc định: 15M, 30M, 45M, 60M
-          ..._presets.map((opt) {
-            final isSelected = selectedDuration == opt.duration;
-            return _buildChip(
-              label: opt.label,
-              isSelected: isSelected,
-              onTap: () => onDurationSelected(opt.duration),
-            );
-          }),
-
-          // 2. Tùy chọn Custom thời gian (hẹn giờ tùy ý theo phút)
-          _buildChip(
-            label: _customLabel,
-            isSelected: _isCustom,
-            icon: Icons.tune_rounded,
-            onTap: () => _openCustomTimerSheet(context),
-          ),
-
-          // Phát liên tục không giới hạn thời gian.
-          _buildChip(
-            label: '∞',
-            isSelected: _isEndless,
-            onTap: () => onDurationSelected(null),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChip({
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-    IconData? icon,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? Colors.white.withValues(alpha: 0.16)
-                : const Color(0xFF141618),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: isSelected
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.12),
-              width: 0.8,
+    final s = S.maybeOf(context);
+    final isCustom =
+        selectedDuration != null &&
+        !_presets.contains(selectedDuration!.inMinutes);
+    final choices = <Widget>[
+      for (final minutes in _presets)
+        _chip(
+          context,
+          '${minutes}M',
+          selectedDuration == Duration(minutes: minutes),
+          () => onDurationSelected(Duration(minutes: minutes)),
+        ),
+      _chip(
+        context,
+        isCustom
+            ? '${selectedDuration!.inMinutes}M'
+            : s?.playerCustom ?? 'CUSTOM',
+        isCustom,
+        () async {
+          final chosen = await showModalBottomSheet<Duration>(
+            context: context,
+            isScrollControlled: true,
+            useSafeArea: true,
+            builder: (_) => _CustomTimerSheet(
+              initial: selectedDuration ?? const Duration(minutes: 25),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 11,
-                  color: isSelected ? Colors.white : const Color(0xFF777777),
-                ),
-                const SizedBox(width: 4),
+          );
+          if (chosen != null) onDurationSelected(chosen);
+        },
+      ),
+      _chip(
+        context,
+        '∞',
+        selectedDuration == null,
+        () => onDurationSelected(null),
+      ),
+    ];
+    return scrollable
+        ? SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < choices.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  choices[i],
+                ],
               ],
-              Text(
-                label,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFF777777),
-                  fontSize: 11,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  letterSpacing: 1.0,
-                  fontFamily: 'monospace',
-                ),
-              ),
-            ],
-          ),
+            ),
+          )
+        : Wrap(spacing: 6, runSpacing: 6, children: choices);
+  }
+
+  Widget _chip(
+    BuildContext context,
+    String label,
+    bool selected,
+    VoidCallback onTap,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
         ),
       ),
+      selected: selected,
+      showCheckmark: false,
+      selectedColor: colors.primaryContainer,
+      side: BorderSide(
+        color: selected ? colors.primary : colors.outlineVariant,
+      ),
+      onSelected: (_) => onTap(),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
     );
   }
 }
 
-class _PresetOption {
-  const _PresetOption({required this.label, required this.duration});
-  final String label;
-  final Duration duration;
+class _CustomTimerSheet extends StatefulWidget {
+  const _CustomTimerSheet({required this.initial});
+  final Duration initial;
+  @override
+  State<_CustomTimerSheet> createState() => _CustomTimerSheetState();
 }
 
-/// BottomSheet chọn thời gian tùy chỉnh chuẩn phong cách tối giản Endel
-class _EndelCustomTimerSheet extends StatefulWidget {
-  const _EndelCustomTimerSheet({required this.initialDuration});
-
-  final Duration initialDuration;
-
-  @override
-  State<_EndelCustomTimerSheet> createState() => _EndelCustomTimerSheetState();
-}
-
-class _EndelCustomTimerSheetState extends State<_EndelCustomTimerSheet> {
-  late int _minutes;
-
-  static const List<int> _quickMinutes = [5, 10, 20, 25, 90, 120, 480];
-
-  @override
-  void initState() {
-    super.initState();
-    _minutes = widget.initialDuration.inMinutes.clamp(1, 480);
-  }
-
-  String _formatDuration(int mins) {
-    if (mins < 60) return '$mins MIN';
-    final hrs = mins ~/ 60;
-    final rem = mins % 60;
-    if (rem == 0) return '$hrs HR';
-    return '$hrs HR $rem MIN';
-  }
-
+class _CustomTimerSheetState extends State<_CustomTimerSheet> {
+  late int _minutes = widget.initial.inMinutes.clamp(5, 480);
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      decoration: const BoxDecoration(
-        color: Color(0xFF101214),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black54,
-            blurRadius: 20,
-            offset: Offset(0, -5),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
+    final s = S.maybeOf(context);
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Thanh gạt ở đỉnh modal
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Tiêu đề modal
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'SET SESSION DURATION',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2.0,
-                    fontFamily: 'monospace',
+                Expanded(
+                  child: Text(
+                    s?.playerSetDuration ?? 'Session duration',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  behavior: HitTestBehavior.opaque,
-                  child: const Padding(
-                    padding: EdgeInsets.all(4.0),
-                    child: Icon(Icons.close_rounded, color: Color(0xFF888888), size: 18),
-                  ),
+                IconButton(
+                  tooltip: s?.playerClose ?? 'Close',
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
-
-            // Hiển thị thời lượng dạng số lớn
-            Text(
-              _formatDuration(_minutes),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.w300,
-                letterSpacing: 3.0,
-                fontFamily: 'monospace',
+            const SizedBox(height: 16),
+            Center(
+              child: Text(
+                '$_minutes MIN',
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
-            const SizedBox(height: 16),
-
-            // Slider điều chỉnh thời gian
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                activeTrackColor: Colors.white,
-                inactiveTrackColor: Colors.white.withValues(alpha: 0.15),
-                thumbColor: Colors.white,
-                overlayColor: Colors.white.withValues(alpha: 0.1),
-                trackHeight: 2.0,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7.0),
-              ),
-              child: Slider(
-                value: _minutes.toDouble(),
-                min: 5.0,
-                max: 480.0,
-                divisions: 95,
-                onChanged: (val) {
-                  setState(() {
-                    _minutes = val.round();
-                  });
-                },
-              ),
+            Slider(
+              value: _minutes.toDouble(),
+              min: 5,
+              max: 480,
+              divisions: 95,
+              label: '$_minutes MIN',
+              onChanged: (value) => setState(() => _minutes = value.round()),
             ),
             const SizedBox(height: 12),
-
-            // Các mốc thời lượng chọn nhanh.
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: _quickMinutes.map((mins) {
-                final isCurrent = _minutes == mins;
-                final                 tag = '$mins MIN';
-
-                return GestureDetector(
-                  onTap: () => setState(() => _minutes = mins),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: isCurrent
-                          ? Colors.white.withValues(alpha: 0.2)
-                          : const Color(0xFF181B1D),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isCurrent
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.1),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Text(
-                      tag,
-                      style: TextStyle(
-                        color: isCurrent ? Colors.white : const Color(0xFF888888),
-                        fontSize: 10,
-                        fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
-                        fontFamily: 'monospace',
-                      ),
-                    ),
+              children: [
+                for (final minutes in [5, 10, 20, 25, 90, 120, 480])
+                  ChoiceChip(
+                    label: Text('$minutes MIN'),
+                    selected: _minutes == minutes,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _minutes = minutes),
                   ),
-                );
-              }).toList(),
+              ],
             ),
             const SizedBox(height: 24),
-
-            // Nút Xác nhận
             SizedBox(
               width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context, Duration(minutes: _minutes));
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                ),
-                child: const Text(
-                  'APPLY',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2.0,
-                    fontFamily: 'monospace',
-                  ),
-                ),
+              child: FilledButton(
+                onPressed: () =>
+                    Navigator.pop(context, Duration(minutes: _minutes)),
+                child: Text(s?.playerApply ?? 'APPLY'),
               ),
             ),
           ],

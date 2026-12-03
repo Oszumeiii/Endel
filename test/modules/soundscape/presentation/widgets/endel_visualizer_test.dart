@@ -7,6 +7,58 @@ import 'package:rvc_mobile_application/modules/soundscape/presentation/painters/
 import 'package:rvc_mobile_application/modules/soundscape/presentation/widgets/endel_visualizer.dart';
 
 void main() {
+  testWidgets('reduced motion freezes all styles and their transitions', (
+    tester,
+  ) async {
+    for (final style in WaveStyle.values) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: SizedBox(
+              width: 360,
+              height: 240,
+              child: EndelVisualizer(
+                isPlaying: true,
+                themeConfig: VisualThemeConfig(waveStyle: style),
+                activeWaveStyle: style,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('offscreen visuals stop requesting frames', (tester) async {
+    Widget scene(bool enabled) => MaterialApp(
+      home: TickerMode(
+        enabled: enabled,
+        child: const SizedBox(
+          width: 360,
+          height: 240,
+          child: EndelVisualizer(
+            isPlaying: true,
+            themeConfig: VisualThemeConfig(waveStyle: WaveStyle.bloom),
+            activeWaveStyle: WaveStyle.bloom,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(scene(true));
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpWidget(scene(false));
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.pumpWidget(scene(true));
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+  });
+
   group('EndelVisualizer Widget & Painter Tests', () {
     test('VisualPainterFactory returns strategy for every WaveStyle', () {
       for (final style in WaveStyle.values) {
@@ -102,53 +154,54 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('EndelVisualizer responds to audio position & volume streams cleanly', (
-      tester,
-    ) async {
-      final positionController = StreamController<Duration>.broadcast();
-      final volumeController = StreamController<double>.broadcast();
+    testWidgets(
+      'EndelVisualizer responds to audio position & volume streams cleanly',
+      (tester) async {
+        final positionController = StreamController<Duration>.broadcast();
+        final volumeController = StreamController<double>.broadcast();
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SizedBox(
-              width: 360,
-              height: 640,
-              child: EndelVisualizer(
-                isPlaying: true,
-                themeConfig: const VisualThemeConfig(
-                  waveStyle: WaveStyle.aurora,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 360,
+                height: 640,
+                child: EndelVisualizer(
+                  isPlaying: true,
+                  themeConfig: const VisualThemeConfig(
+                    waveStyle: WaveStyle.aurora,
+                  ),
+                  activeWaveStyle: WaveStyle.aurora,
+                  audioPositionStream: positionController.stream,
+                  audioVolumeStream: volumeController.stream,
+                  bpm: 120,
                 ),
-                activeWaveStyle: WaveStyle.aurora,
-                audioPositionStream: positionController.stream,
-                audioVolumeStream: volumeController.stream,
-                bpm: 120,
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      // Phát các nhịp audio
-      positionController.add(const Duration(seconds: 1));
-      volumeController.add(0.8);
-      await tester.pump(const Duration(milliseconds: 100));
+        // Phát các nhịp audio
+        positionController.add(const Duration(seconds: 1));
+        volumeController.add(0.8);
+        await tester.pump(const Duration(milliseconds: 100));
 
-      positionController.add(const Duration(seconds: 2));
-      volumeController.add(1.0);
-      await tester.pump(const Duration(milliseconds: 200));
+        positionController.add(const Duration(seconds: 2));
+        volumeController.add(1.0);
+        await tester.pump(const Duration(milliseconds: 200));
 
-      expect(tester.takeException(), isNull);
+        expect(tester.takeException(), isNull);
 
-      await positionController.close();
-      await volumeController.close();
-    });
+        await positionController.close();
+        await volumeController.close();
+      },
+    );
 
     test('WaveStyle.fromId maps legacy ids safely without crashing', () {
-      expect(WaveStyle.values.length, 7);
+      expect(WaveStyle.values.length, 9);
       expect(WaveStyle.fromId('geometric'), WaveStyle.constellation);
       expect(WaveStyle.fromId('dunes'), WaveStyle.nightSky);
-      expect(WaveStyle.fromId('pulse'), WaveStyle.activity);
+      expect(WaveStyle.fromId('pulse'), WaveStyle.pulse);
       expect(WaveStyle.fromId('night_sky'), WaveStyle.nightSky);
       expect(WaveStyle.fromId('cascade'), WaveStyle.cascade);
       expect(WaveStyle.fromId('bloom'), WaveStyle.bloom);
@@ -159,11 +212,7 @@ void main() {
     testWidgets(
       'All painters render cleanly across phone, tablet sizes and layerCount=1 when paused',
       (tester) async {
-        const sizes = [
-          Size(320, 568),
-          Size(1024, 768),
-          Size(768, 1024),
-        ];
+        const sizes = [Size(320, 568), Size(1024, 768), Size(768, 1024)];
 
         for (final size in sizes) {
           for (final style in WaveStyle.values) {
