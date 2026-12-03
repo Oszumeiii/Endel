@@ -166,6 +166,12 @@ class SoundscapePlayerView extends StatelessWidget {
                                             _showTracks(context),
                                       ),
                                     ),
+                                    IconButton(
+                                      key: const Key('settings_button'),
+                                      tooltip: s?.settings ?? 'Settings',
+                                      onPressed: null,
+                                      icon: const Icon(Icons.settings_outlined),
+                                    ),
                                     if (onToggleTheme != null)
                                       IconButton(
                                         tooltip:

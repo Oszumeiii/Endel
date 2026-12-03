@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoTimerPicker;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/enums/soundscape_category.dart';
@@ -93,11 +94,67 @@ void main() {
 
     await tester.tap(find.text('CUSTOM'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('480 MIN'));
+    tester
+        .widget<CupertinoTimerPicker>(
+          find.byKey(const Key('session_duration_picker')),
+        )
+        .onTimerDurationChanged(const Duration(hours: 8));
+    await tester.pump();
     await tester.tap(find.text('APPLY'));
     await tester.pumpAndSettle();
 
     expect(selectedDuration, const Duration(hours: 8));
+  });
+
+  testWidgets('iPhone timer validates bounds and preserves seconds', (
+    tester,
+  ) async {
+    Duration? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EndelTimerSelector(
+            selectedDuration: const Duration(minutes: 30),
+            onDurationSelected: (value) => selected = value,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('CUSTOM'));
+    await tester.pumpAndSettle();
+    final picker = tester.widget<CupertinoTimerPicker>(
+      find.byKey(const Key('session_duration_picker')),
+    );
+    picker.onTimerDurationChanged(const Duration(seconds: 30));
+    await tester.pump();
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.byKey(const Key('apply_session_duration')),
+          )
+          .onPressed,
+      isNull,
+    );
+    picker.onTimerDurationChanged(const Duration(hours: 8, seconds: 1));
+    await tester.pump();
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.byKey(const Key('apply_session_duration')),
+          )
+          .onPressed,
+      isNull,
+    );
+    picker.onTimerDurationChanged(const Duration(minutes: 5, seconds: 15));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('apply_session_duration')));
+    await tester.pumpAndSettle();
+    expect(selected, const Duration(minutes: 5, seconds: 15));
+    await tester.tap(find.text('CUSTOM'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(selected, const Duration(minutes: 5, seconds: 15));
   });
 
   testWidgets('visual selector allows selecting auto and manual styles', (

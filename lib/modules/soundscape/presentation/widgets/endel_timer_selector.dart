@@ -1,3 +1,9 @@
+import 'package:flutter/cupertino.dart'
+    show
+        CupertinoTimerPicker,
+        CupertinoTimerPickerMode,
+        CupertinoTheme,
+        CupertinoThemeData;
 import 'package:flutter/material.dart';
 import '../../../../core/language/generated/l10n.dart';
 
@@ -19,7 +25,9 @@ class EndelTimerSelector extends StatelessWidget {
     final s = S.maybeOf(context);
     final isCustom =
         selectedDuration != null &&
-        !_presets.contains(selectedDuration!.inMinutes);
+        !_presets.any(
+          (minutes) => selectedDuration == Duration(minutes: minutes),
+        );
     final choices = <Widget>[
       for (final minutes in _presets)
         _chip(
@@ -31,7 +39,9 @@ class EndelTimerSelector extends StatelessWidget {
       _chip(
         context,
         isCustom
-            ? '${selectedDuration!.inMinutes}M'
+            ? (selectedDuration!.inSeconds % 60 == 0
+                  ? '${selectedDuration!.inMinutes}M'
+                  : '${selectedDuration!.inMinutes}M ${selectedDuration!.inSeconds % 60}S')
             : s?.playerCustom ?? 'CUSTOM',
         isCustom,
         () async {
@@ -104,76 +114,127 @@ class _CustomTimerSheet extends StatefulWidget {
 }
 
 class _CustomTimerSheetState extends State<_CustomTimerSheet> {
-  late int _minutes = widget.initial.inMinutes.clamp(5, 480);
+  late Duration _duration;
+  static const _minimum = Duration(minutes: 5);
+  static const _maximum = Duration(hours: 8);
+
+  @override
+  void initState() {
+    super.initState();
+    _duration = widget.initial < _minimum
+        ? _minimum
+        : widget.initial > _maximum
+        ? _maximum
+        : widget.initial;
+  }
+
+  bool get _valid => _duration >= _minimum && _duration <= _maximum;
+
   @override
   Widget build(BuildContext context) {
     final s = S.maybeOf(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final vi = Localizations.localeOf(context).languageCode == 'vi';
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    s?.playerSetDuration ?? 'Session duration',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  tooltip: s?.playerClose ?? 'Close',
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Center(
-              child: Text(
-                '$_minutes MIN',
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+            Text(
+              s?.playerSetDuration ?? 'Session duration',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
             ),
-            Slider(
-              value: _minutes.toDouble(),
-              min: 5,
-              max: 480,
-              divisions: 95,
-              label: '$_minutes MIN',
-              onChanged: (value) => setState(() => _minutes = value.round()),
+            const SizedBox(height: 20),
+            CupertinoTheme(
+              data: CupertinoThemeData(
+                brightness: theme.brightness,
+                primaryColor: colors.primary,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: CupertinoTimerPicker(
+                  key: const Key('session_duration_picker'),
+                  mode: CupertinoTimerPickerMode.hms,
+                  initialTimerDuration: _duration,
+                  backgroundColor: Colors.transparent,
+                  onTimerDurationChanged: (duration) =>
+                      setState(() => _duration = duration),
+                ),
+              ),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final minutes in [5, 10, 20, 25, 90, 120, 480])
-                  ChoiceChip(
-                    label: Text('$minutes MIN'),
-                    selected: _minutes == minutes,
-                    showCheckmark: false,
-                    onSelected: (_) => setState(() => _minutes = minutes),
-                  ),
-              ],
+            Text(
+              vi
+                  ? 'Thời lượng từ 5 phút đến 8 giờ'
+                  : 'Choose between 5 minutes and 8 hours',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: _valid ? colors.onSurfaceVariant : colors.error,
+              ),
             ),
             const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () =>
-                    Navigator.pop(context, Duration(minutes: _minutes)),
-                child: Text(s?.playerApply ?? 'APPLY'),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _roundButton(
+                  context,
+                  label: vi ? 'Hủy' : 'Cancel',
+                  color: colors.surfaceContainerHighest,
+                  foreground: colors.onSurface,
+                  onPressed: () => Navigator.pop(context),
+                ),
+                _roundButton(
+                  context,
+                  key: const Key('apply_session_duration'),
+                  label: s?.playerApply ?? 'APPLY',
+                  color: colors.primaryContainer,
+                  foreground: colors.onPrimaryContainer,
+                  onPressed: _valid
+                      ? () => Navigator.pop(context, _duration)
+                      : null,
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _roundButton(
+    BuildContext context, {
+    Key? key,
+    required String label,
+    required Color color,
+    required Color foreground,
+    required VoidCallback? onPressed,
+  }) => SizedBox(
+    width: 92,
+    height: 92,
+    child: OutlinedButton(
+      key: key,
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: foreground,
+        disabledBackgroundColor: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerHighest,
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        shape: const CircleBorder(),
+        padding: const EdgeInsets.all(8),
+      ),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
 }

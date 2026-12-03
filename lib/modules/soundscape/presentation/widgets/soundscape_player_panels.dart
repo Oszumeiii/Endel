@@ -84,9 +84,13 @@ class ClassicPlaybackControls extends StatelessWidget {
               IconButton(
                 key: const Key('reset_timer_button'),
                 tooltip: s?.playerReset ?? 'Reset timer',
+                style: _sessionActionStyle(
+                  context,
+                  Theme.of(context).colorScheme.primary,
+                ),
                 onPressed: () =>
                     cubit.selectDuration(cubit.state.selectedDuration),
-                icon: const Icon(Icons.restart_alt_rounded, size: 20),
+                icon: const Icon(Icons.restart_alt_rounded, size: 25),
               ),
               const SizedBox(width: 12),
               Flexible(
@@ -102,8 +106,12 @@ class ClassicPlaybackControls extends StatelessWidget {
               IconButton(
                 key: const Key('stop_session_button'),
                 tooltip: s?.playerStop ?? 'Stop session',
+                style: _sessionActionStyle(
+                  context,
+                  Theme.of(context).colorScheme.secondary,
+                ),
                 onPressed: clock.loading ? null : cubit.stop,
-                icon: const Icon(Icons.stop_rounded, size: 20),
+                icon: const Icon(Icons.stop_rounded, size: 25),
               ),
             ],
           ),
@@ -138,4 +146,20 @@ class ClassicPlaybackControls extends StatelessWidget {
       ],
     );
   }
+}
+
+ButtonStyle _sessionActionStyle(BuildContext context, Color accent) {
+  final colors = Theme.of(context).colorScheme;
+  return IconButton.styleFrom(
+    minimumSize: const Size(48, 48),
+    foregroundColor: accent,
+    backgroundColor: Color.alphaBlend(
+      accent.withValues(alpha: .16),
+      colors.surface,
+    ),
+    side: BorderSide(color: accent.withValues(alpha: .55), width: 1.2),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    disabledForegroundColor: colors.onSurfaceVariant.withValues(alpha: .5),
+    disabledBackgroundColor: colors.surfaceContainerHighest,
+  );
 }

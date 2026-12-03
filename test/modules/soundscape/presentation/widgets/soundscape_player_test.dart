@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoTimerPicker;
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -138,6 +139,22 @@ void main() {
     expect(cubit.state.remainingDuration, cubit.state.selectedDuration);
   });
 
+  testWidgets('settings icon is visible but not active yet', (tester) async {
+    audio = PlayerTestAudio();
+    cubit = SoundscapeCubit(audioService: audio);
+    await tester.pumpWidget(buildPlayerTestApp(cubit));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const Key('settings_button')))
+          .onPressed,
+      isNull,
+    );
+    expect(find.byTooltip('Settings'), findsOneWidget);
+  });
+
   testWidgets('track picker, effect gallery and auto mode stay connected', (
     tester,
   ) async {
@@ -214,8 +231,12 @@ void main() {
         await tester.tap(find.text('CUSTOM'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        await tester.ensureVisible(find.text('480 MIN'));
-        await tester.tap(find.text('480 MIN'));
+        tester
+            .widget<CupertinoTimerPicker>(
+              find.byKey(const Key('session_duration_picker')),
+            )
+            .onTimerDurationChanged(const Duration(hours: 8));
+        await tester.pump();
         await tester.ensureVisible(find.text('APPLY'));
         await tester.tap(find.text('APPLY'));
         await tester.pumpAndSettle();

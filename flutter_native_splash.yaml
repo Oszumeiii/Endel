@@ -1,12 +1,15 @@
 flutter_native_splash:
   android: true
   ios: true
-  color: "#ffffff"
-  image: assets/images/logo_app.png
-  image_dark: assets/images/logo_app.png
+  color: "#0C122B"
+  color_dark: "#0C122B"
+  # Logo is displayed by Flutter SplashScreen, not the native launch screen.
+  # image: assets/images/logo_app.png
+  # image_dark: assets/images/logo_app.png
 
   android_12:
-    color: "#ffffff"
-    image: assets/images/logo_app.png
-    color_dark: "#ffffff"
-    image_dark: assets/images/logo_app.png
+    color: "#0C122B"
+    color_dark: "#0C122B"
+    # Transparent image suppresses the Android launcher-icon fallback.
+    image: assets/images/native_splash_empty.png
+    image_dark: assets/images/native_splash_empty.png

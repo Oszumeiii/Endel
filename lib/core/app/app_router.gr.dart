@@ -86,7 +86,7 @@ class OnboardingRouteArgs {
 class SplashRoute extends PageRouteInfo<SplashRouteArgs> {
   SplashRoute({
     Key? key,
-    Duration splashDuration = const Duration(milliseconds: 1400),
+    Duration splashDuration = const Duration(seconds: 2),
     bool Function()? hasSeenOnboardingReader,
     List<PageRouteInfo>? children,
   }) : super(
@@ -119,7 +119,7 @@ class SplashRoute extends PageRouteInfo<SplashRouteArgs> {
 class SplashRouteArgs {
   const SplashRouteArgs({
     this.key,
-    this.splashDuration = const Duration(milliseconds: 1400),
+    this.splashDuration = const Duration(seconds: 2),
     this.hasSeenOnboardingReader,
   });
 

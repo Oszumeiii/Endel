@@ -8,14 +8,17 @@ import 'package:rvc_mobile_application/core/language/generated/l10n.dart';
 import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
 import 'package:rvc_mobile_application/modules/onboarding/screen/onboarding_screen.dart';
 import 'package:rvc_mobile_application/modules/splash/screen/splash_screen.dart';
+import 'package:rvc_mobile_application/shared/themes/app_theme.dart';
 
 class _TestAppRouter extends RootStackRouter {
   _TestAppRouter({
     required this.initialRoute,
+    this.splashDuration = const Duration(milliseconds: 50),
     this.hasSeenOnboarding = false,
     this.onComplete,
   });
   final PageRouteInfo initialRoute;
+  final Duration splashDuration;
   final bool hasSeenOnboarding;
   final Future<void> Function()? onComplete;
 
@@ -26,7 +29,7 @@ class _TestAppRouter extends RootStackRouter {
       page: PageInfo(
         SplashRoute.name,
         builder: (_) => SplashScreen(
-          splashDuration: const Duration(milliseconds: 50),
+          splashDuration: splashDuration,
           hasSeenOnboardingReader: () => hasSeenOnboarding,
         ),
       ),
@@ -89,6 +92,36 @@ void main() {
 
   setUp(() async {
     await (await SharedPreferences.getInstance()).clear();
+  });
+
+  test('splash and route default to a two-second duration', () {
+    const expectedDuration = Duration(seconds: 2);
+
+    expect(const SplashScreen().splashDuration, expectedDuration);
+    expect(
+      (SplashRoute().args as SplashRouteArgs).splashDuration,
+      expectedDuration,
+    );
+  });
+
+  testWidgets('splash matches the app palette and highlights its tagline', (
+    tester,
+  ) async {
+    final router = _TestAppRouter(
+      initialRoute: SplashRoute(),
+      splashDuration: const Duration(seconds: 5),
+    );
+    await tester.pumpWidget(_buildRouterApp(router));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      AppTheme.background,
+    );
+    expect(find.byKey(const Key('splash_tagline_zoom')), findsOneWidget);
+    expect(find.byType(ShaderMask), findsOneWidget);
+    expect(find.text('Soundscapes for focus, rest & sleep'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('First launch opens localized onboarding', (tester) async {
