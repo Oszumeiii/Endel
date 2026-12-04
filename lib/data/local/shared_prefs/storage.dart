@@ -226,8 +226,9 @@ class Storage {
       'sessionMinutes': sessionMinutes,
     };
     await _set(_Keys.onboardingPreferences, jsonEncode(answers));
-    if (appSettings.isNotEmpty)
+    if (appSettings.isNotEmpty) {
       await setAppSettings({...appSettings, ...answers});
+    }
   }
 
   static Map<String, dynamic> get appSettings {
