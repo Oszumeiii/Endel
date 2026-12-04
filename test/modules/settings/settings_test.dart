@@ -12,12 +12,7 @@ import 'package:rvc_mobile_application/modules/settings/settings_cubit.dart';
 import 'package:rvc_mobile_application/modules/settings/settings_data.dart';
 import 'package:rvc_mobile_application/modules/settings/settings_screen.dart';
 import 'package:rvc_mobile_application/modules/settings/reminder_service.dart';
-import 'package:rvc_mobile_application/modules/soundscape/domain/enums/soundscape_category.dart';
-import 'package:rvc_mobile_application/modules/soundscape/presentation/cubit/soundscape_cubit.dart';
-import 'package:rvc_mobile_application/modules/soundscape/presentation/screens/soundscape_screen.dart';
 import 'package:rvc_mobile_application/shared/themes/app_theme.dart';
-import '../soundscape/presentation/widgets/soundscape_player_test.dart'
-    show PlayerTestAudio;
 
 class FakeReminders extends ReminderService {
   bool allowed = true;
@@ -123,28 +118,15 @@ void main() {
 
   for (final dark in [false, true]) {
     testWidgets(
-      'settings edits habits on narrow ${dark ? 'dark' : 'light'} screens without interrupting playback',
+      'simplified settings saves duration on narrow ${dark ? 'dark' : 'light'} screens',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(320, 640));
         addTearDown(() => tester.binding.setSurfaceSize(null));
-        await Storage.setOnboardingPreferences(
-          goal: 'sleep',
-          listeningTimes: ['bedtime'],
-          sessionMinutes: 25,
-        );
         final settings = SettingsCubit(reminders: FakeReminders());
-        final theme = SwitchThemeCubit();
-        final player = SoundscapeCubit(audioService: PlayerTestAudio());
         addTearDown(settings.close);
-        addTearDown(theme.close);
-        addTearDown(player.close);
         await tester.pumpWidget(
-          MultiBlocProvider(
-            providers: [
-              BlocProvider.value(value: settings),
-              BlocProvider.value(value: theme),
-              BlocProvider.value(value: player),
-            ],
+          BlocProvider.value(
+            value: settings,
             child: MaterialApp(
               theme: dark ? AppTheme.dark : AppTheme.light,
               locale: const Locale('en'),
@@ -162,73 +144,45 @@ void main() {
                 ),
                 child: child!,
               ),
-              home: const SoundscapePlayerView(),
+              home: const SettingsScreen(),
             ),
           ),
         );
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.byKey(const Key('play_pause_button')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('play_pause_button')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('settings_button')));
-        await tester.pumpAndSettle();
-        expect(find.byType(SettingsScreen), findsOneWidget);
-        expect(player.state.isPlaying, isTrue);
-        await tester.scrollUntilVisible(
-          find.byKey(const Key('settings_goal')),
-          250,
-          scrollable: find
-              .descendant(
-                of: find.byKey(const Key('settings_list')),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('settings_goal')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Find my focus'));
-        await tester.pumpAndSettle();
-        expect(settings.state.goal, 'focus');
-        expect(player.state.selectedCategory, SoundscapeCategory.sleep);
-        expect(player.state.isPlaying, isTrue);
-        await tester.scrollUntilVisible(
-          find.byKey(const Key('settings_duration')),
-          250,
-          scrollable: find
-              .descendant(
-                of: find.byKey(const Key('settings_list')),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        );
+        expect(find.byKey(const Key('settings_language')), findsOneWidget);
+        expect(find.byKey(const Key('settings_goal')), findsNothing);
+        expect(find.byKey(const Key('settings_volume')), findsNothing);
+        await tester.ensureVisible(find.byKey(const Key('settings_duration')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('settings_duration')));
         await tester.pumpAndSettle();
         await tester.tap(find.text('15 minutes'));
         await tester.pumpAndSettle();
         expect(settings.state.minutes, 15);
-        expect(player.state.selectedDuration, const Duration(minutes: 25));
+        expect(SettingsData.load().minutes, 15);
+        await tester.ensureVisible(find.byKey(const Key('settings_reminder_time')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('settings_reminder_time')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('settings_reminder')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('settings_reminder_save')));
+        await tester.tap(find.byKey(const Key('settings_reminder_save')));
+        await tester.pumpAndSettle();
+        expect(settings.state.reminder, isTrue);
+        expect(SettingsData.load().reminder, isTrue);
+
         await tester.scrollUntilVisible(
-          find.byKey(const Key('settings_start_session')),
-          -250,
-          scrollable: find
-              .descendant(
-                of: find.byKey(const Key('settings_list')),
-                matching: find.byType(Scrollable),
-              )
-              .first,
+          find.byKey(const Key('weekly_usage_card')),
+          200,
+          scrollable: find.descendant(
+            of: find.byKey(const Key('settings_list')),
+            matching: find.byType(Scrollable),
+          ).first,
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('settings_start_session')));
-        await tester.pumpAndSettle();
-        expect(player.state.selectedCategory, SoundscapeCategory.focus);
-        expect(player.state.selectedDuration, const Duration(minutes: 15));
-        expect(player.state.isPlaying, isTrue);
+        expect(find.byKey(const Key('usage_week_total')), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await player.stop();
-        await tester.pumpAndSettle();
       },
     );
   }

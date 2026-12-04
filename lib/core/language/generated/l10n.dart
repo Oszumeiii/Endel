@@ -6058,6 +6058,306 @@ class S {
       args: [],
     );
   }
+
+  /// `Your preferences`
+  String get settingsPreferencesTitle {
+    return Intl.message(
+      'Your preferences',
+      name: 'settingsPreferencesTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Make Resona fit your daily rhythm.`
+  String get settingsPreferencesDescription {
+    return Intl.message(
+      'Make Resona fit your daily rhythm.',
+      name: 'settingsPreferencesDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the language used throughout the app.`
+  String get settingsLanguageDescription {
+    return Intl.message(
+      'Choose the language used throughout the app.',
+      name: 'settingsLanguageDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Set the starting length for new listening sessions.`
+  String get settingsDurationDescription {
+    return Intl.message(
+      'Set the starting length for new listening sessions.',
+      name: 'settingsDurationDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose when to take a moment for yourself.`
+  String get settingsReminderDescription {
+    return Intl.message(
+      'Choose when to take a moment for yourself.',
+      name: 'settingsReminderDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One thing. Your full attention.`
+  String get playerMessageFocus {
+    return Intl.message(
+      'One thing. Your full attention.',
+      name: 'playerMessageFocus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Let go a little. There’s no rush.`
+  String get playerMessageRelax {
+    return Intl.message(
+      'Let go a little. There’s no rush.',
+      name: 'playerMessageRelax',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The day is done. Let yourself rest.`
+  String get playerMessageSleep {
+    return Intl.message(
+      'The day is done. Let yourself rest.',
+      name: 'playerMessageSleep',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Find your rhythm. Move your way.`
+  String get playerMessageActivity {
+    return Intl.message(
+      'Find your rhythm. Move your way.',
+      name: 'playerMessageActivity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No pressure. Start with one small thing.`
+  String get playerMessageAdhd {
+    return Intl.message(
+      'No pressure. Start with one small thing.',
+      name: 'playerMessageAdhd',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Let the next small step be enough.`
+  String get playerMessageFocus2 {
+    return Intl.message(
+      'Let the next small step be enough.',
+      name: 'playerMessageFocus2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Make room for what matters now.`
+  String get playerMessageFocus3 {
+    return Intl.message(
+      'Make room for what matters now.',
+      name: 'playerMessageFocus3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Settle in. Begin at your own pace.`
+  String get playerMessageFocus4 {
+    return Intl.message(
+      'Settle in. Begin at your own pace.',
+      name: 'playerMessageFocus4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Return gently to the task at hand.`
+  String get playerMessageFocus5 {
+    return Intl.message(
+      'Return gently to the task at hand.',
+      name: 'playerMessageFocus5',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Let your shoulders soften.`
+  String get playerMessageRelax2 {
+    return Intl.message(
+      'Let your shoulders soften.',
+      name: 'playerMessageRelax2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This moment asks nothing of you.`
+  String get playerMessageRelax3 {
+    return Intl.message(
+      'This moment asks nothing of you.',
+      name: 'playerMessageRelax3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pause here. You have time.`
+  String get playerMessageRelax4 {
+    return Intl.message(
+      'Pause here. You have time.',
+      name: 'playerMessageRelax4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Give yourself room to unwind.`
+  String get playerMessageRelax5 {
+    return Intl.message(
+      'Give yourself room to unwind.',
+      name: 'playerMessageRelax5',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Let tomorrow wait until tomorrow.`
+  String get playerMessageSleep2 {
+    return Intl.message(
+      'Let tomorrow wait until tomorrow.',
+      name: 'playerMessageSleep2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nothing more to do tonight.`
+  String get playerMessageSleep3 {
+    return Intl.message(
+      'Nothing more to do tonight.',
+      name: 'playerMessageSleep3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Close your eyes when you feel ready.`
+  String get playerMessageSleep4 {
+    return Intl.message(
+      'Close your eyes when you feel ready.',
+      name: 'playerMessageSleep4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Let the quiet carry you into rest.`
+  String get playerMessageSleep5 {
+    return Intl.message(
+      'Let the quiet carry you into rest.',
+      name: 'playerMessageSleep5',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One step, then another.`
+  String get playerMessageActivity2 {
+    return Intl.message(
+      'One step, then another.',
+      name: 'playerMessageActivity2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Let the sound move with you.`
+  String get playerMessageActivity3 {
+    return Intl.message(
+      'Let the sound move with you.',
+      name: 'playerMessageActivity3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your pace is yours to choose.`
+  String get playerMessageActivity4 {
+    return Intl.message(
+      'Your pace is yours to choose.',
+      name: 'playerMessageActivity4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stay with the movement, moment by moment.`
+  String get playerMessageActivity5 {
+    return Intl.message(
+      'Stay with the movement, moment by moment.',
+      name: 'playerMessageActivity5',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A wandering mind can begin again.`
+  String get playerMessageAdhd2 {
+    return Intl.message(
+      'A wandering mind can begin again.',
+      name: 'playerMessageAdhd2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `One small step counts, too.`
+  String get playerMessageAdhd3 {
+    return Intl.message(
+      'One small step counts, too.',
+      name: 'playerMessageAdhd3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Take a pause whenever you need.`
+  String get playerMessageAdhd4 {
+    return Intl.message(
+      'Take a pause whenever you need.',
+      name: 'playerMessageAdhd4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Come back gently, at your own pace.`
+  String get playerMessageAdhd5 {
+    return Intl.message(
+      'Come back gently, at your own pace.',
+      name: 'playerMessageAdhd5',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

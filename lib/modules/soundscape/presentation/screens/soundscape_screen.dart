@@ -13,6 +13,7 @@ import '../cubit/soundscape_cubit.dart';
 import '../cubit/soundscape_state.dart';
 import '../widgets/endel_visualizer.dart';
 import '../widgets/soundscape_category_bar.dart';
+import '../widgets/soundscape_mode_message.dart';
 import '../widgets/soundscape_player_panels.dart';
 import '../widgets/soundscape_hud_header.dart';
 import '../widgets/soundscape_track_sheet.dart';
@@ -234,7 +235,27 @@ class SoundscapePlayerView extends StatelessWidget {
                                           ),
                                     ),
                               ),
-                              const Expanded(child: SizedBox.expand()),
+                              Expanded(
+                                child: ClipRect(
+                                  child: Center(
+                                    child: SingleChildScrollView(
+                                      child:
+                                          BlocSelector<
+                                            SoundscapeCubit,
+                                            SoundscapeState,
+                                            SoundscapeCategory
+                                          >(
+                                            selector: (state) =>
+                                                state.selectedCategory,
+                                            builder: (context, category) =>
+                                                SoundscapeModeMessage(
+                                                  category: category,
+                                                ),
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                               ConstrainedBox(
                                 constraints: BoxConstraints(
                                   maxHeight: compact

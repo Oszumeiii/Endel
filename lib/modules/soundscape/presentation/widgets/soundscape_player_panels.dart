@@ -20,6 +20,7 @@ class ClassicPlaybackControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.maybeOf(context);
+    final colors = Theme.of(context).colorScheme;
     final cubit = context.read<SoundscapeCubit>();
     return Column(
       key: const Key('audio_player_panel'),
@@ -57,11 +58,18 @@ class ClassicPlaybackControls extends StatelessWidget {
           selector: (state) => state.selectedDuration,
           builder: (context, duration) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: EndelTimerSelector(
-              key: const Key('session_timer_panel'),
-              scrollable: true,
-              selectedDuration: duration,
-              onDurationSelected: cubit.selectDuration,
+            child: DecoratedBox(
+              key: const Key('session_timer_card'),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: .05),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: EndelTimerSelector(
+                key: const Key('session_timer_panel'),
+                scrollable: true,
+                selectedDuration: duration,
+                onDurationSelected: cubit.selectDuration,
+              ),
             ),
           ),
         ),

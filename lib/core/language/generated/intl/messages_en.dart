@@ -760,6 +760,81 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "playerExitZen": MessageLookupByLibrary.simpleMessage("Show controls"),
     "playerLoading": MessageLookupByLibrary.simpleMessage("Loading audio"),
+    "playerMessageActivity": MessageLookupByLibrary.simpleMessage(
+      "Find your rhythm. Move your way.",
+    ),
+    "playerMessageActivity2": MessageLookupByLibrary.simpleMessage(
+      "One step, then another.",
+    ),
+    "playerMessageActivity3": MessageLookupByLibrary.simpleMessage(
+      "Let the sound move with you.",
+    ),
+    "playerMessageActivity4": MessageLookupByLibrary.simpleMessage(
+      "Your pace is yours to choose.",
+    ),
+    "playerMessageActivity5": MessageLookupByLibrary.simpleMessage(
+      "Stay with the movement, moment by moment.",
+    ),
+    "playerMessageAdhd": MessageLookupByLibrary.simpleMessage(
+      "No pressure. Start with one small thing.",
+    ),
+    "playerMessageAdhd2": MessageLookupByLibrary.simpleMessage(
+      "A wandering mind can begin again.",
+    ),
+    "playerMessageAdhd3": MessageLookupByLibrary.simpleMessage(
+      "One small step counts, too.",
+    ),
+    "playerMessageAdhd4": MessageLookupByLibrary.simpleMessage(
+      "Take a pause whenever you need.",
+    ),
+    "playerMessageAdhd5": MessageLookupByLibrary.simpleMessage(
+      "Come back gently, at your own pace.",
+    ),
+    "playerMessageFocus": MessageLookupByLibrary.simpleMessage(
+      "One thing. Your full attention.",
+    ),
+    "playerMessageFocus2": MessageLookupByLibrary.simpleMessage(
+      "Let the next small step be enough.",
+    ),
+    "playerMessageFocus3": MessageLookupByLibrary.simpleMessage(
+      "Make room for what matters now.",
+    ),
+    "playerMessageFocus4": MessageLookupByLibrary.simpleMessage(
+      "Settle in. Begin at your own pace.",
+    ),
+    "playerMessageFocus5": MessageLookupByLibrary.simpleMessage(
+      "Return gently to the task at hand.",
+    ),
+    "playerMessageRelax": MessageLookupByLibrary.simpleMessage(
+      "Let go a little. There’s no rush.",
+    ),
+    "playerMessageRelax2": MessageLookupByLibrary.simpleMessage(
+      "Let your shoulders soften.",
+    ),
+    "playerMessageRelax3": MessageLookupByLibrary.simpleMessage(
+      "This moment asks nothing of you.",
+    ),
+    "playerMessageRelax4": MessageLookupByLibrary.simpleMessage(
+      "Pause here. You have time.",
+    ),
+    "playerMessageRelax5": MessageLookupByLibrary.simpleMessage(
+      "Give yourself room to unwind.",
+    ),
+    "playerMessageSleep": MessageLookupByLibrary.simpleMessage(
+      "The day is done. Let yourself rest.",
+    ),
+    "playerMessageSleep2": MessageLookupByLibrary.simpleMessage(
+      "Let tomorrow wait until tomorrow.",
+    ),
+    "playerMessageSleep3": MessageLookupByLibrary.simpleMessage(
+      "Nothing more to do tonight.",
+    ),
+    "playerMessageSleep4": MessageLookupByLibrary.simpleMessage(
+      "Close your eyes when you feel ready.",
+    ),
+    "playerMessageSleep5": MessageLookupByLibrary.simpleMessage(
+      "Let the quiet carry you into rest.",
+    ),
     "playerPause": MessageLookupByLibrary.simpleMessage("Pause"),
     "playerPaused": MessageLookupByLibrary.simpleMessage("Paused"),
     "playerPlay": MessageLookupByLibrary.simpleMessage("Play"),
@@ -1065,12 +1140,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "settingsDefaultVolume": MessageLookupByLibrary.simpleMessage(
       "Default volume",
     ),
+    "settingsDurationDescription": MessageLookupByLibrary.simpleMessage(
+      "Set the starting length for new listening sessions.",
+    ),
     "settingsFadeIn": MessageLookupByLibrary.simpleMessage("Fade in"),
     "settingsIntroSubtitle": MessageLookupByLibrary.simpleMessage(
       "Shape your listening experience around your day.",
     ),
     "settingsIntroTitle": MessageLookupByLibrary.simpleMessage("Make it yours"),
     "settingsLanguage": MessageLookupByLibrary.simpleMessage("Language"),
+    "settingsLanguageDescription": MessageLookupByLibrary.simpleMessage(
+      "Choose the language used throughout the app.",
+    ),
     "settingsListeningMoments": MessageLookupByLibrary.simpleMessage(
       "Listening moments",
     ),
@@ -1090,11 +1171,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "settingsPersonalization": MessageLookupByLibrary.simpleMessage(
       "Personalization",
     ),
+    "settingsPreferencesDescription": MessageLookupByLibrary.simpleMessage(
+      "Make Resona fit your daily rhythm.",
+    ),
+    "settingsPreferencesTitle": MessageLookupByLibrary.simpleMessage(
+      "Your preferences",
+    ),
     "settingsPreferredGoal": MessageLookupByLibrary.simpleMessage(
       "Preferred goal",
     ),
     "settingsReduceMotion": MessageLookupByLibrary.simpleMessage(
       "Reduce motion",
+    ),
+    "settingsReminderDescription": MessageLookupByLibrary.simpleMessage(
+      "Choose when to take a moment for yourself.",
     ),
     "settingsReminderTime": MessageLookupByLibrary.simpleMessage(
       "Reminder time",

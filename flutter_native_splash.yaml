@@ -4,11 +4,11 @@ flutter_native_splash:
   web: true
   color: "#0C122B"
   color_dark: "#0C122B"
-  image: assets/images/Headphones with Sand-Timed Hourglass.png
-  image_dark: assets/images/Headphones with Sand-Timed Hourglass.png
+  image_web: assets/images/Headphones with Sand-Timed Hourglass.png
+  image_dark_web: assets/images/Headphones with Sand-Timed Hourglass.png
 
   android_12:
     color: "#0C122B"
     color_dark: "#0C122B"
-    image: assets/images/Headphones with Sand-Timed Hourglass.png
-    image_dark: assets/images/Headphones with Sand-Timed Hourglass.png
+    image: assets/images/native_splash_empty.png
+    image_dark: assets/images/native_splash_empty.png

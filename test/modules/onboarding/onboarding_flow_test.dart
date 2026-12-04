@@ -119,7 +119,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
-      const Color(0xFF07090A),
+      AppTheme.dark.colorScheme.surface,
     );
     expect(
       tester

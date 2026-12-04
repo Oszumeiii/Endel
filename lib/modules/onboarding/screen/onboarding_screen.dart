@@ -24,18 +24,12 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
-  Color get _background =>
-      _isDark ? const Color(0xFF07090A) : Theme.of(context).colorScheme.surface;
-  Color get _accent =>
-      _isDark ? const Color(0xFFBBD9CF) : Theme.of(context).colorScheme.primary;
-  Color get _muted => _isDark
-      ? const Color(0xFFA0AAA8)
-      : Theme.of(context).colorScheme.onSurfaceVariant;
-  Color get _text => _isDark
-      ? const Color(0xFFF3F5F2)
-      : Theme.of(context).colorScheme.onSurface;
-  Color get _introBackground =>
-      _isDark ? const Color(0xFF0C122B) : Theme.of(context).colorScheme.surface;
+  ColorScheme get _colors => Theme.of(context).colorScheme;
+  Color get _background => _colors.surface;
+  Color get _accent => _colors.primary;
+  Color get _muted => _colors.onSurfaceVariant;
+  Color get _text => _colors.onSurface;
+  Color get _introBackground => _colors.surface;
   Color get _pageAccent =>
       _step < 3 ? OnboardingVisual.accentFor(context, _step) : _accent;
 
@@ -479,11 +473,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 foregroundColor: _isDark
                                     ? _background
                                     : Colors.white,
-                                disabledBackgroundColor: _isDark
-                                    ? const Color(0xFF27332F)
-                                    : Theme.of(
-                                        context,
-                                      ).colorScheme.surfaceContainerHighest,
+                                disabledBackgroundColor:
+                                    _colors.surfaceContainerHighest,
                                 disabledForegroundColor: _muted,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
@@ -601,11 +592,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         selected: selected,
         button: true,
         child: Material(
-          color: _isDark
-              ? (selected ? const Color(0xFF1B2B26) : const Color(0xFF121818))
-              : (selected
-                    ? _accent.withValues(alpha: .1)
-                    : Theme.of(context).colorScheme.surfaceContainerLowest),
+          color: selected
+              ? (_isDark
+                    ? _colors.primaryContainer
+                    : _accent.withValues(alpha: .1))
+              : _colors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             key: Key('onboarding_choice_${choice.id}'),
@@ -618,7 +609,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 border: Border.all(
                   color: selected
                       ? _accent.withValues(alpha: .65)
-                      : _text.withValues(alpha: .07),
+                      : _colors.outlineVariant.withValues(alpha: .6),
                 ),
               ),
               child: Row(
@@ -688,7 +679,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: _isDark
-            ? const Color(0xFF131E1B)
+            ? _colors.surfaceContainerLowest
             : _accent.withValues(alpha: .07),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: _accent.withValues(alpha: .18)),

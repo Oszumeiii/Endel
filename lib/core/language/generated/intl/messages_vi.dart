@@ -812,6 +812,81 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "playerExitZen": MessageLookupByLibrary.simpleMessage("Hiện điều khiển"),
     "playerLoading": MessageLookupByLibrary.simpleMessage("Đang tải âm thanh"),
+    "playerMessageActivity": MessageLookupByLibrary.simpleMessage(
+      "Tìm nhịp riêng. Chuyển động theo bạn.",
+    ),
+    "playerMessageActivity2": MessageLookupByLibrary.simpleMessage(
+      "Một bước, rồi thêm một bước.",
+    ),
+    "playerMessageActivity3": MessageLookupByLibrary.simpleMessage(
+      "Để âm thanh đồng hành cùng chuyển động.",
+    ),
+    "playerMessageActivity4": MessageLookupByLibrary.simpleMessage(
+      "Bạn được chọn nhịp độ của mình.",
+    ),
+    "playerMessageActivity5": MessageLookupByLibrary.simpleMessage(
+      "Cảm nhận chuyển động, từng khoảnh khắc.",
+    ),
+    "playerMessageAdhd": MessageLookupByLibrary.simpleMessage(
+      "Không cần ép mình. Bắt đầu từ một điều nhỏ.",
+    ),
+    "playerMessageAdhd2": MessageLookupByLibrary.simpleMessage(
+      "Tâm trí đi xa vẫn có thể bắt đầu lại.",
+    ),
+    "playerMessageAdhd3": MessageLookupByLibrary.simpleMessage(
+      "Một bước nhỏ cũng đáng ghi nhận.",
+    ),
+    "playerMessageAdhd4": MessageLookupByLibrary.simpleMessage(
+      "Cứ nghỉ một chút khi bạn cần.",
+    ),
+    "playerMessageAdhd5": MessageLookupByLibrary.simpleMessage(
+      "Nhẹ nhàng quay lại, theo nhịp của bạn.",
+    ),
+    "playerMessageFocus": MessageLookupByLibrary.simpleMessage(
+      "Một việc thôi. Trọn tâm trí.",
+    ),
+    "playerMessageFocus2": MessageLookupByLibrary.simpleMessage(
+      "Chỉ cần bước nhỏ tiếp theo.",
+    ),
+    "playerMessageFocus3": MessageLookupByLibrary.simpleMessage(
+      "Dành tâm trí cho điều quan trọng lúc này.",
+    ),
+    "playerMessageFocus4": MessageLookupByLibrary.simpleMessage(
+      "Ổn định một chút. Bắt đầu theo nhịp của bạn.",
+    ),
+    "playerMessageFocus5": MessageLookupByLibrary.simpleMessage(
+      "Nhẹ nhàng quay lại việc đang làm.",
+    ),
+    "playerMessageRelax": MessageLookupByLibrary.simpleMessage(
+      "Thả lỏng một chút. Bạn không cần vội.",
+    ),
+    "playerMessageRelax2": MessageLookupByLibrary.simpleMessage(
+      "Thả lỏng đôi vai.",
+    ),
+    "playerMessageRelax3": MessageLookupByLibrary.simpleMessage(
+      "Khoảnh khắc này không đòi hỏi gì ở bạn.",
+    ),
+    "playerMessageRelax4": MessageLookupByLibrary.simpleMessage(
+      "Dừng lại một chút. Bạn có thời gian.",
+    ),
+    "playerMessageRelax5": MessageLookupByLibrary.simpleMessage(
+      "Cho bản thân một khoảng để thư giãn.",
+    ),
+    "playerMessageSleep": MessageLookupByLibrary.simpleMessage(
+      "Ngày đã khép lại. Đến lúc nghỉ ngơi.",
+    ),
+    "playerMessageSleep2": MessageLookupByLibrary.simpleMessage(
+      "Cứ để ngày mai chờ đến ngày mai.",
+    ),
+    "playerMessageSleep3": MessageLookupByLibrary.simpleMessage(
+      "Đêm nay, không cần làm thêm gì nữa.",
+    ),
+    "playerMessageSleep4": MessageLookupByLibrary.simpleMessage(
+      "Khép mắt khi bạn thấy sẵn sàng.",
+    ),
+    "playerMessageSleep5": MessageLookupByLibrary.simpleMessage(
+      "Để sự tĩnh lặng đưa bạn vào nghỉ ngơi.",
+    ),
     "playerPause": MessageLookupByLibrary.simpleMessage("Tạm dừng"),
     "playerPaused": MessageLookupByLibrary.simpleMessage("Đã tạm dừng"),
     "playerPlay": MessageLookupByLibrary.simpleMessage("Phát nhạc"),
@@ -1127,6 +1202,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "settingsDefaultVolume": MessageLookupByLibrary.simpleMessage(
       "Âm lượng mặc định",
     ),
+    "settingsDurationDescription": MessageLookupByLibrary.simpleMessage(
+      "Đặt thời lượng ban đầu cho các phiên nghe mới.",
+    ),
     "settingsFadeIn": MessageLookupByLibrary.simpleMessage("Âm thanh vào dần"),
     "settingsIntroSubtitle": MessageLookupByLibrary.simpleMessage(
       "Điều chỉnh trải nghiệm theo nhịp sống của bạn.",
@@ -1135,6 +1213,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Không gian của bạn",
     ),
     "settingsLanguage": MessageLookupByLibrary.simpleMessage("Ngôn ngữ"),
+    "settingsLanguageDescription": MessageLookupByLibrary.simpleMessage(
+      "Chọn ngôn ngữ hiển thị trong ứng dụng.",
+    ),
     "settingsListeningMoments": MessageLookupByLibrary.simpleMessage(
       "Thời điểm thường nghe",
     ),
@@ -1154,11 +1235,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "settingsPersonalization": MessageLookupByLibrary.simpleMessage(
       "Cá nhân hóa",
     ),
+    "settingsPreferencesDescription": MessageLookupByLibrary.simpleMessage(
+      "Điều chỉnh Resona theo nhịp sống của bạn.",
+    ),
+    "settingsPreferencesTitle": MessageLookupByLibrary.simpleMessage(
+      "Tùy chọn của bạn",
+    ),
     "settingsPreferredGoal": MessageLookupByLibrary.simpleMessage(
       "Mục tiêu ưu tiên",
     ),
     "settingsReduceMotion": MessageLookupByLibrary.simpleMessage(
       "Giảm chuyển động",
+    ),
+    "settingsReminderDescription": MessageLookupByLibrary.simpleMessage(
+      "Chọn giờ dành một khoảng lặng cho bản thân.",
     ),
     "settingsReminderTime": MessageLookupByLibrary.simpleMessage("Giờ nhắc"),
     "settingsReminders": MessageLookupByLibrary.simpleMessage("Lịch nhắc"),

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart'
+    show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/language/generated/l10n.dart';
 import '../../core/language/lang_cubit.dart';
-import '../../core/services/switch_theme/switch_theme_cubit.dart';
+import 'usage/weekly_usage_card.dart';
 import 'settings_cubit.dart';
 import 'settings_data.dart';
-import 'usage/weekly_usage_card.dart';
 import 'reminder_service.dart';
 import '../onboarding/screen/onboarding_screen.dart';
 
@@ -17,7 +18,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _busy = false;
-  double? _volumeDraft;
   bool get _vi => Localizations.localeOf(context).languageCode == 'vi';
 
   Future<void> _save(SettingsData value) => _perform(
@@ -60,11 +60,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _section(String title, List<Widget> children) {
+  Widget _section(String title, List<Widget> children, {String? description}) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 26),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -79,24 +79,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
+          if (description != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+              child: Text(
+                description,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  height: 1.5,
+                ),
+              ),
+            ),
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
               color: colors.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: colors.outlineVariant.withValues(alpha: .6),
               ),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(20),
               child: Material(
                 color: Colors.transparent,
                 child: ListTileTheme(
                   data: ListTileThemeData(
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 18,
-                      vertical: 7,
+                      vertical: 4,
                     ),
                     minLeadingWidth: 38,
                     horizontalTitleGap: 12,
@@ -120,122 +131,79 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _sessionCard(
-    SettingsData data,
-    Map<String, String> goals,
-    Map<String, String> moments,
-  ) {
-    final colors = Theme.of(context).colorScheme;
-    final s = S.of(context);
-    return Container(
-      key: const Key('settings_session_card'),
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 28),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: colors.primary.withValues(alpha: .2)),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colors.primaryContainer,
-            colors.tertiaryContainer.withValues(alpha: .65),
-            colors.surface,
-          ],
-        ),
-      ),
+  Widget _preferenceDetails(String value, String description) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              _settingIcon(Icons.spatial_audio_off_rounded),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  s.settingsSessionTitle,
-                  style: TextStyle(
-                    color: colors.onPrimaryContainer,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: .6,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 22),
           Text(
-            goals[data.goal] ?? s.onboardingRelax,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: colors.onPrimaryContainer,
+            value,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.primary,
               fontWeight: FontWeight.w600,
-              letterSpacing: -.6,
             ),
           ),
-          const SizedBox(height: 12),
-          Text.rich(
-            TextSpan(
+          const SizedBox(height: 4),
+          Text(description),
+        ],
+      ),
+    );
+  }
+
+  Future<T?> _showSheet<T>(String title, IconData icon, Widget content) {
+    final colors = Theme.of(context).colorScheme;
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      builder: (sheetContext) => SingleChildScrollView(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextSpan(
-                  text: '${data.minutes}',
-                  style: const TextStyle(
-                    fontSize: 44,
-                    fontWeight: FontWeight.w300,
-                    letterSpacing: -2,
-                  ),
-                ),
-                TextSpan(
-                  text: '  ${s.settingsMinutes}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-            style: TextStyle(color: colors.onPrimaryContainer),
-          ),
-          if (data.moments.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: data.moments
-                  .map(
-                    (moment) => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surface.withValues(alpha: .6),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                Row(
+                  children: [
+                    _settingIcon(icon),
+                    const SizedBox(width: 12),
+                    Expanded(
                       child: Text(
-                        moments[moment] ?? moment,
-                        style: TextStyle(
-                          color: colors.onPrimaryContainer,
-                          fontSize: 12,
+                        title,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                  )
-                  .toList(),
-            ),
-          ],
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              key: const Key('settings_start_session'),
-              onPressed: () => Navigator.pop(context, true),
-              icon: const Icon(Icons.play_arrow_rounded),
-              label: Text(s.settingsStart),
+                    IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).closeButtonTooltip,
+                      onPressed: () => Navigator.pop(sheetContext),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                content,
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -244,47 +212,133 @@ class _SettingsScreenState extends State<SettingsScreen> {
     String title,
     T selected,
     Map<T, String> options,
-    void Function(T) onSelect,
-  ) async {
-    final result = await showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => SingleChildScrollView(
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+    void Function(T) onSelect, {
+    IconData icon = Icons.timer_outlined,
+  }) async {
+    final colors = Theme.of(context).colorScheme;
+    final result = await _showSheet<T>(
+      title,
+      icon,
+      Builder(
+        builder: (context) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final entry in options.entries)
               Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge,
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Material(
+                  color: entry.key == selected
+                      ? colors.primary.withValues(alpha: .12)
+                      : colors.surfaceContainerLowest,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: BorderSide(
+                      color: entry.key == selected
+                          ? colors.primary.withValues(alpha: .6)
+                          : colors.outlineVariant.withValues(alpha: .5),
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                    title: Text(
+                      entry.value,
+                      style: TextStyle(
+                        fontWeight: entry.key == selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: entry.key == selected
+                            ? colors.primary
+                            : colors.onSurface,
+                      ),
+                    ),
+                    trailing: Icon(
+                      entry.key == selected
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      color: entry.key == selected
+                          ? colors.primary
+                          : colors.outline,
+                    ),
+                    selected: entry.key == selected,
+                    onTap: () => Navigator.pop(context, entry.key),
+                  ),
                 ),
               ),
-              for (final entry in options.entries)
-                ListTile(
-                  selected: entry.key == selected,
-                  selectedTileColor: Theme.of(
-                    context,
-                  ).colorScheme.primaryContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  title: Text(entry.value),
-                  trailing: entry.key == selected
-                      ? const Icon(Icons.check_rounded)
-                      : null,
-                  onTap: () => Navigator.pop(context, entry.key),
-                ),
-              const SizedBox(height: 16),
-            ],
-          ),
+          ],
         ),
       ),
     );
     if (result != null && mounted) onSelect(result);
+  }
+
+  Future<void> _chooseReminder(SettingsData data) async {
+    var minutes = data.reminderMinutes;
+    var enabled = data.reminder;
+    final supported = context.read<SettingsCubit>().reminders.supported;
+    final result = await _showSheet<SettingsData>(
+      S.of(context).settingsReminderTime,
+      Icons.notifications_none_rounded,
+      StatefulBuilder(
+        builder: (context, setSheetState) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SwitchListTile.adaptive(
+              key: const Key('settings_reminder'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(S.of(context).settingsMakeTimeForYourself),
+              subtitle: Text(
+                supported
+                    ? S.of(context).settingsOnlyAtTheTimeAndDays
+                    : S.of(context).settingsRemindersAreUnavailableOnThisDevice,
+              ),
+              value: enabled,
+              onChanged: supported
+                  ? (value) => setSheetState(() => enabled = value)
+                  : null,
+            ),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: SizedBox(
+                height: 200,
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.time,
+                  initialDateTime: DateTime(
+                    2026,
+                    1,
+                    1,
+                    minutes ~/ 60,
+                    minutes % 60,
+                  ),
+                  use24hFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+                  onDateTimeChanged: (time) =>
+                      minutes = time.hour * 60 + time.minute,
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('settings_reminder_save'),
+              style: FilledButton.styleFrom(padding: const EdgeInsets.all(16)),
+              onPressed: () => Navigator.pop(
+                context,
+                data.copyWith(reminder: enabled, reminderMinutes: minutes),
+              ),
+              child: Text(MaterialLocalizations.of(context).saveButtonLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result != null && mounted) await _save(result);
   }
 
   @override
@@ -302,24 +356,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       body: BlocBuilder<SettingsCubit, SettingsData>(
         builder: (context, data) {
-          final goals = {
-            'focus': s.onboardingFocus,
-            'relax': s.onboardingRelax,
-            'sleep': s.onboardingSleep,
-            'activity': s.onboardingActivity,
-            'adhd': s.onboardingAdhd,
-          };
-          final moments = {
-            'morning': s.onboardingMorning,
-            'work': s.onboardingWork,
-            'evening': s.onboardingEvening,
-            'bedtime': s.onboardingBedtime,
-          };
-          final themeModes = {
-            ThemeMode.light: s.lightMode,
-            ThemeMode.dark: s.darkMode,
-            ThemeMode.system: S.of(context).settingsSystem,
-          };
           return AbsorbPointer(
             absorbing: _busy,
             child: Center(
@@ -329,283 +365,68 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   key: const Key('settings_list'),
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 22),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.settingsIntroTitle,
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -.8,
-                                ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            s.settingsIntroSubtitle,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                  height: 1.6,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
                     if (_busy) const LinearProgressIndicator(),
-                    if (data.personalize) _sessionCard(data, goals, moments),
-                    const WeeklyUsageCard(),
-                    _section(S.of(context).settingsAppearance, [
-                      BlocBuilder<SwitchThemeCubit, SwitchThemeState>(
-                        builder: (context, state) => ListTile(
-                          leading: _settingIcon(Icons.palette_outlined),
-                          title: Text(S.of(context).settingsTheme),
-                          subtitle: Text(themeModes[state.themeMode]!),
+                    _section(
+                      s.settingsPreferencesTitle,
+                      [
+                        ListTile(
+                          key: const Key('settings_language'),
+                          leading: _settingIcon(Icons.language_rounded),
+                          title: Text(S.of(context).settingsLanguage),
+                          subtitle: _preferenceDetails(
+                            _vi ? 'Tiếng Việt' : 'English',
+                            s.settingsLanguageDescription,
+                          ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => _choose(
-                            S.of(context).settingsTheme,
-                            state.themeMode,
-                            themeModes,
-                            (value) => _perform(
-                              () => context
-                                  .read<SwitchThemeCubit>()
-                                  .setThemeMode(value),
+                            'Ngôn ngữ / Language',
+                            _vi ? 'vi' : 'en',
+                            {'vi': 'Tiếng Việt', 'en': 'English'},
+                            (value) => context.read<LangCubit>().setLocale(
+                              Locale(value),
                             ),
+                            icon: Icons.language_rounded,
                           ),
                         ),
-                      ),
-                      SwitchListTile.adaptive(
-                        key: const Key('settings_reduce_motion'),
-                        title: Text(S.of(context).settingsReduceMotion),
-                        value: data.reduceMotion,
-                        onChanged: (value) =>
-                            _save(data.copyWith(reduceMotion: value)),
-                      ),
-                      ListTile(
-                        leading: _settingIcon(Icons.language_rounded),
-                        title: Text(S.of(context).settingsLanguage),
-                        subtitle: Text(_vi ? 'Tiếng Việt' : 'English'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _choose(
-                          'Ngôn ngữ / Language',
-                          _vi ? 'vi' : 'en',
-                          {'vi': 'Tiếng Việt', 'en': 'English'},
-                          (value) => context.read<LangCubit>().setLocale(
-                            Locale(value),
+                        const Divider(height: 1, indent: 68, endIndent: 18),
+                        ListTile(
+                          key: const Key('settings_duration'),
+                          leading: _settingIcon(Icons.timer_outlined),
+                          title: Text(S.of(context).settingsDefaultDuration),
+                          subtitle: _preferenceDetails(
+                            '${data.minutes} ${s.settingsMinutes}',
+                            s.settingsDurationDescription,
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _choose(
+                            S.of(context).settingsDefaultDuration,
+                            data.minutes,
+                            {
+                              for (final m in [15, 25, 45, 60])
+                                m: '$m ${S.of(context).settingsMinutes}',
+                            },
+                            (m) => _save(data.copyWith(minutes: m)),
                           ),
                         ),
-                      ),
-                    ]),
-                    _section(S.of(context).settingsYourHabits, [
-                      SwitchListTile.adaptive(
-                        key: const Key('settings_personalize'),
-                        title: Text(S.of(context).settingsPersonalization),
-                        subtitle: Text(
-                          S.of(context).settingsUseYourPreferencesToPrepareNew,
-                        ),
-                        value: data.personalize,
-                        onChanged: (v) => _save(data.copyWith(personalize: v)),
-                      ),
-                      ListTile(
-                        key: const Key('settings_goal'),
-                        leading: _settingIcon(Icons.flag_outlined),
-                        title: Text(S.of(context).settingsPreferredGoal),
-                        subtitle: Text(
-                          goals[data.goal] ?? S.of(context).settingsNotSet,
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _choose(
-                          S.of(context).settingsPreferredGoal,
-                          data.goal,
-                          goals,
-                          (value) => _save(data.copyWith(goal: value)),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(S.of(context).settingsListeningMoments),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 4,
-                              children: moments.entries
-                                  .map(
-                                    (entry) => FilterChip(
-                                      key: Key('settings_moment_${entry.key}'),
-                                      label: Text(entry.value),
-                                      selected: data.moments.contains(
-                                        entry.key,
-                                      ),
-                                      onSelected: (selected) => _save(
-                                        data.copyWith(
-                                          moments: selected
-                                              ? [...data.moments, entry.key]
-                                              : data.moments
-                                                    .where(
-                                                      (m) => m != entry.key,
-                                                    )
-                                                    .toList(),
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
-                          ],
-                        ),
-                      ),
-                      ListTile(
-                        key: const Key('settings_duration'),
-                        leading: _settingIcon(Icons.timer_outlined),
-                        title: Text(S.of(context).settingsDefaultDuration),
-                        subtitle: Text(
-                          '${data.minutes} ${S.of(context).settingsMinutes}',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _choose(
-                          S.of(context).settingsDefaultDuration,
-                          data.minutes,
-                          {
-                            for (final m in [15, 25, 45, 60])
-                              m: '$m ${S.of(context).settingsMinutes}',
-                          },
-                          (m) => _save(data.copyWith(minutes: m)),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: Text(
-                          S
-                              .of(context)
-                              .settingsChangesApplyToNewSessionsCurrent,
-                        ),
-                      ),
-                    ]),
-                    _section(S.of(context).settingsReminders, [
-                      SwitchListTile.adaptive(
-                        key: const Key('settings_reminder'),
-                        title: Text(S.of(context).settingsMakeTimeForYourself),
-                        subtitle: Text(
-                          context.read<SettingsCubit>().reminders.supported
-                              ? S.of(context).settingsOnlyAtTheTimeAndDays
-                              : S
-                                    .of(context)
-                                    .settingsRemindersAreUnavailableOnThisDevice,
-                        ),
-                        value: data.reminder,
-                        onChanged:
-                            context.read<SettingsCubit>().reminders.supported
-                            ? (v) => _save(data.copyWith(reminder: v))
-                            : null,
-                      ),
-                      ListTile(
-                        key: const Key('settings_reminder_time'),
-                        leading: _settingIcon(Icons.schedule),
-                        title: Text(S.of(context).settingsReminderTime),
-                        subtitle: Text(
-                          TimeOfDay(
-                            hour: data.reminderMinutes ~/ 60,
-                            minute: data.reminderMinutes % 60,
-                          ).format(context),
-                        ),
-                        onTap: () async {
-                          final time = await showTimePicker(
-                            context: context,
-                            initialTime: TimeOfDay(
+                        const Divider(height: 1, indent: 68, endIndent: 18),
+                        ListTile(
+                          key: const Key('settings_reminder_time'),
+                          leading: _settingIcon(Icons.schedule),
+                          title: Text(S.of(context).settingsReminderTime),
+                          subtitle: _preferenceDetails(
+                            TimeOfDay(
                               hour: data.reminderMinutes ~/ 60,
                               minute: data.reminderMinutes % 60,
-                            ),
-                          );
-                          if (time != null && mounted) {
-                            await _save(
-                              data.copyWith(
-                                reminderMinutes: time.hour * 60 + time.minute,
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: List.generate(7, (index) {
-                            final day = index + 1;
-                            final labels = _vi
-                                ? ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
-                                : [
-                                    'Mon',
-                                    'Tue',
-                                    'Wed',
-                                    'Thu',
-                                    'Fri',
-                                    'Sat',
-                                    'Sun',
-                                  ];
-                            final selected = data.days.contains(day);
-                            return FilterChip(
-                              label: Text(labels[index]),
-                              selected: selected,
-                              onSelected: selected && data.days.length == 1
-                                  ? null
-                                  : (v) => _save(
-                                      data.copyWith(
-                                        days: v
-                                            ? [...data.days, day]
-                                            : data.days
-                                                  .where((d) => d != day)
-                                                  .toList(),
-                                      ),
-                                    ),
-                            );
-                          }),
+                            ).format(context),
+                            s.settingsReminderDescription,
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _chooseReminder(data),
                         ),
-                      ),
-                    ]),
-                    _section(S.of(context).settingsAudio, [
-                      ListTile(
-                        title: Text(S.of(context).settingsDefaultVolume),
-                        leading: _settingIcon(Icons.volume_up_outlined),
-                        subtitle: Text(
-                          '${((_volumeDraft ?? data.volume) * 100).round()}%',
-                        ),
-                      ),
-                      Slider(
-                        key: const Key('settings_volume'),
-                        value: _volumeDraft ?? data.volume,
-                        divisions: 10,
-                        onChanged: (v) => setState(() => _volumeDraft = v),
-                        onChangeEnd: (v) async {
-                          await _save(data.copyWith(volume: v));
-                          if (mounted) setState(() => _volumeDraft = null);
-                        },
-                      ),
-                      ListTile(
-                        leading: _settingIcon(Icons.graphic_eq_rounded),
-                        title: Text(S.of(context).settingsFadeIn),
-                        subtitle: Text(
-                          '${data.fadeSeconds} ${S.of(context).settingsSeconds}',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _choose(
-                          S.of(context).settingsFadeIn,
-                          data.fadeSeconds,
-                          {
-                            for (final v in [0.0, 1.5, 3.0, 5.0])
-                              v: '$v ${S.of(context).settingsSeconds}',
-                          },
-                          (v) => _save(data.copyWith(fadeSeconds: v)),
-                        ),
-                      ),
-                    ]),
+                      ],
+                      description: s.settingsPreferencesDescription,
+                    ),
+                    const WeeklyUsageCard(),
                     _section(S.of(context).settingsData, [
                       ListTile(
                         leading: _settingIcon(Icons.auto_stories_outlined),
@@ -627,15 +448,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
 
-                      ListTile(
-                        leading: _settingIcon(Icons.phone_iphone_rounded),
-                        title: Text(S.of(context).settingsStoredOnThisDevice),
-                        subtitle: Text(
-                          S
-                              .of(context)
-                              .settingsYourHabitsAndReminderPreferencesAre,
-                        ),
-                      ),
                       ListTile(
                         key: const Key('settings_reset'),
                         leading: _settingIcon(
