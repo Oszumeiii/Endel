@@ -33,7 +33,11 @@ void main() {
   test('all mp3 and m4a assets in each category are registered', () {
     for (final category in SoundscapeCategory.values) {
       final dir = Directory(category.audioDir);
-      expect(dir.existsSync(), isTrue, reason: 'Missing dir: ${category.audioDir}');
+      expect(
+        dir.existsSync(),
+        isTrue,
+        reason: 'Missing dir: ${category.audioDir}',
+      );
 
       final assetPaths = dir
           .listSync()
@@ -45,9 +49,9 @@ void main() {
           })
           .toSet();
 
-      final registeredPaths = SoundscapeRegistry.getByCategory(category)
-          .map((item) => item.audioPath)
-          .toSet();
+      final registeredPaths = SoundscapeRegistry.getByCategory(
+        category,
+      ).map((item) => item.audioPath).toSet();
 
       expect(
         registeredPaths,
@@ -56,6 +60,6 @@ void main() {
       );
     }
 
-    expect(SoundscapeRegistry.allSoundscapes, hasLength(30));
+    expect(SoundscapeRegistry.allSoundscapes, hasLength(36));
   });
 }

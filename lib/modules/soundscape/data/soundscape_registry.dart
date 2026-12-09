@@ -31,14 +31,26 @@ class SoundscapeRegistry {
     ...adhdSoundscapes,
   ];
 
-  static List<SoundscapeItem> get allSoundscapes => List.unmodifiable(_registry);
+  // Reuse bundled focus audio while keeping Pomodoro track preferences separate.
+  static final List<SoundscapeItem> _pomodoroTracks = focusSoundscapes
+      .map(
+        (track) => track.copyWith(
+          id: track.id.replaceFirst('focus_', 'pomodoro_'),
+          category: SoundscapeCategory.pomodoro,
+          audioPath: track.audioPath,
+        ),
+      )
+      .toList(growable: false);
+
+  static List<SoundscapeItem> get allSoundscapes =>
+      List.unmodifiable([..._registry, ..._pomodoroTracks]);
 
   static List<SoundscapeItem> getByCategory(SoundscapeCategory category) =>
-      _registry.where((item) => item.category == category).toList();
+      allSoundscapes.where((item) => item.category == category).toList();
 
   static SoundscapeItem? getById(String id) {
     try {
-      return _registry.firstWhere((item) => item.id == id);
+      return allSoundscapes.firstWhere((item) => item.id == id);
     } catch (_) {
       return null;
     }

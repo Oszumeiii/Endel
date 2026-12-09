@@ -1,3 +1,4 @@
+import '../../domain/entities/pomodoro_session.dart';
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/soundscape_item.dart';
 import '../../domain/entities/tune_sound_config.dart';
@@ -19,7 +20,10 @@ class SoundscapeState extends Equatable {
     this.isControlsVisible = true,
     this.manualWaveStyle,
     this.tunePosition = TunePosition.center,
+    this.pomodoro,
   });
+
+  final PomodoroSession? pomodoro;
 
   /// Bài soundscape đang được chọn
   final SoundscapeItem selectedSoundscape;
@@ -94,8 +98,10 @@ class SoundscapeState extends Equatable {
 
   /// Thời gian còn lại cho phiên nghe.
   String get formattedDisplayTime {
-    if (isEndless) return '∞';
-    final dur = remainingDuration ?? Duration.zero;
+    if (isEndless && pomodoro?.isFlowWork != true) return '∞';
+    final dur = pomodoro?.isFlowWork == true
+        ? elapsedDuration
+        : remainingDuration ?? Duration.zero;
     final hours = dur.inHours;
     final minutes = dur.inMinutes.remainder(60);
     final seconds = dur.inSeconds.remainder(60);
@@ -126,35 +132,41 @@ class SoundscapeState extends Equatable {
     bool? isControlsVisible,
     WaveStyle? Function()? manualWaveStyle,
     TunePosition? tunePosition,
+    PomodoroSession? Function()? pomodoro,
   }) {
     return SoundscapeState(
       selectedSoundscape: selectedSoundscape ?? this.selectedSoundscape,
       availableSoundscapes: availableSoundscapes ?? this.availableSoundscapes,
       selectedCategory: selectedCategory ?? this.selectedCategory,
       audioStatus: audioStatus ?? this.audioStatus,
-      selectedDuration:
-          selectedDuration != null ? selectedDuration() : this.selectedDuration,
-      remainingDuration:
-          remainingDuration != null ? remainingDuration() : this.remainingDuration,
+      selectedDuration: selectedDuration != null
+          ? selectedDuration()
+          : this.selectedDuration,
+      remainingDuration: remainingDuration != null
+          ? remainingDuration()
+          : this.remainingDuration,
       elapsedDuration: elapsedDuration ?? this.elapsedDuration,
       isControlsVisible: isControlsVisible ?? this.isControlsVisible,
-      manualWaveStyle:
-          manualWaveStyle != null ? manualWaveStyle() : this.manualWaveStyle,
+      manualWaveStyle: manualWaveStyle != null
+          ? manualWaveStyle()
+          : this.manualWaveStyle,
       tunePosition: tunePosition ?? this.tunePosition,
+      pomodoro: pomodoro != null ? pomodoro() : this.pomodoro,
     );
   }
 
   @override
   List<Object?> get props => [
-        selectedSoundscape,
-        availableSoundscapes,
-        selectedCategory,
-        audioStatus,
-        selectedDuration,
-        remainingDuration,
-        elapsedDuration,
-        isControlsVisible,
-        manualWaveStyle,
-        tunePosition,
-      ];
+    pomodoro,
+    selectedSoundscape,
+    availableSoundscapes,
+    selectedCategory,
+    audioStatus,
+    selectedDuration,
+    remainingDuration,
+    elapsedDuration,
+    isControlsVisible,
+    manualWaveStyle,
+    tunePosition,
+  ];
 }

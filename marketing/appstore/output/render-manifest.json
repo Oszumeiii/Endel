@@ -1,0 +1,101 @@
+{
+  "app": "RESONA",
+  "platform": "app-store",
+  "locale": "en",
+  "size": [
+    1320,
+    2868
+  ],
+  "files": [
+    {
+      "filename": "01-your-daily-reset.png",
+      "capture": "relax.png",
+      "captureSha256": "009102c2614a045e00d45eb76cf820d9cf36581c3816ae95bd19096cd752cdce",
+      "headline": "Less noise. More you.",
+      "bad": [],
+      "natural": [
+        1206,
+        2622
+      ],
+      "rendered": [
+        290,
+        630
+      ]
+    },
+    {
+      "filename": "02-find-your-focus.png",
+      "capture": "focus.png",
+      "captureSha256": "a553146bbfac45a94dee2fac57d98fbfd3c2283956a0afc5e10a27626cbf2e23",
+      "headline": "Make space. Find your focus.",
+      "bad": [],
+      "natural": [
+        1206,
+        2622
+      ],
+      "rendered": [
+        282,
+        613
+      ]
+    },
+    {
+      "filename": "03-ease-into-sleep.png",
+      "capture": "sleep.png",
+      "captureSha256": "b1e517662ac893c710a4089c9fe0cd924d6e6dad770ae9de139df794be7d9276",
+      "headline": "Let the day fade away.",
+      "bad": [],
+      "natural": [
+        1206,
+        2622
+      ],
+      "rendered": [
+        282,
+        613
+      ]
+    },
+    {
+      "filename": "04-a-gentler-start.png",
+      "capture": "adhd.png",
+      "captureSha256": "b4f2c7fb51bf2eda7d64018bf9caf2b574fcae446b1ed1ee04295058bde7c76d",
+      "headline": "A little calm. A small step.",
+      "bad": [],
+      "natural": [
+        1206,
+        2622
+      ],
+      "rendered": [
+        282,
+        613
+      ]
+    },
+    {
+      "filename": "05-shape-your-sound.png",
+      "capture": "tune.png",
+      "captureSha256": "119c787861ca16415cc50347c7d1eb0d23e8bda7152e2add2fb229aa0589e458",
+      "headline": "Your sound. Your balance.",
+      "bad": [],
+      "natural": [
+        1206,
+        2622
+      ],
+      "rendered": [
+        282,
+        613
+      ]
+    },
+    {
+      "filename": "06-set-the-atmosphere.png",
+      "capture": "visuals.png",
+      "captureSha256": "21de3c625b3ed9bb5dbea2d90eef3bff807eb5f7cfdf30012152283eacca246c",
+      "headline": "Sound you feel. Space you see.",
+      "bad": [],
+      "natural": [
+        1206,
+        2622
+      ],
+      "rendered": [
+        282,
+        613
+      ]
+    }
+  ]
+}

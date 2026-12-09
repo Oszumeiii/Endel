@@ -10,6 +10,7 @@ abstract final class TuneSoundMapper {
   /// Default puck coordinates tailored to the psychological goal of each mode.
   static TunePosition defaultPositionFor(SoundscapeCategory category) {
     switch (category) {
+      case SoundscapeCategory.pomodoro:
       case SoundscapeCategory.focus:
         return const TunePosition(x: 0.38, y: 0.65);
       case SoundscapeCategory.relax:
@@ -40,8 +41,12 @@ abstract final class TuneSoundMapper {
     final pIntensity = _perceptual(intensity, exponent: 1.45);
     final pDensity = _perceptual(density, exponent: 1.35);
 
-    final profile = _audioProfiles[category]!;
-    final drive = (profile.intensityWeight * pIntensity) +
+    final profile =
+        _audioProfiles[category == SoundscapeCategory.pomodoro
+            ? SoundscapeCategory.focus
+            : category]!;
+    final drive =
+        (profile.intensityWeight * pIntensity) +
         ((1.0 - profile.intensityWeight) * pDensity);
 
     // Core ducks slightly as Dense texture rises so the 2nd stem is clearly heard.
@@ -215,6 +220,7 @@ abstract final class TuneSoundMapper {
           brightness: _lerp(0.75, 1.20, intensity),
           strokeScale: strokeScale,
         );
+      case SoundscapeCategory.pomodoro:
       case SoundscapeCategory.focus:
         return TuneVisualParams(
           speedMultiplier: _lerp(0.75, 1.55, intensity),
@@ -243,6 +249,7 @@ abstract final class TuneSoundMapper {
     final isDense = position.density >= 0.5;
 
     switch (category) {
+      case SoundscapeCategory.pomodoro:
       case SoundscapeCategory.focus:
         if (isIntense && isDense) return 'Deep work & deadline drive';
         if (isIntense && !isDense) return 'Sharp focus, light weight';

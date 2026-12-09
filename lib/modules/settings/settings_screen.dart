@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart'
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/language/generated/l10n.dart';
 import '../../core/language/lang_cubit.dart';
+import '../../core/utils/url_launcher_utils.dart';
 import 'usage/weekly_usage_card.dart';
 import 'settings_cubit.dart';
 import 'settings_data.dart';
@@ -445,6 +446,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () => showAboutDialog(
                           context: context,
                           applicationName: 'Resona',
+                          children: [
+                            TextButton.icon(
+                              onPressed: () => UrlLauncherUtils.launchUrlString(
+                                'https://infomation-app-resona.onrender.com',
+                              ),
+                              icon: const Icon(Icons.open_in_new_rounded),
+                              label: const Text(
+                                'https://infomation-app-resona.onrender.com',
+                              ),
+                            ),
+                          ],
                         ),
                       ),
 

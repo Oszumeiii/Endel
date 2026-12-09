@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "files": [
+    {
+      "file": "01-your-daily-reset.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "bytes": 2124227,
+      "passed": true
+    },
+    {
+      "file": "02-find-your-focus.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "bytes": 2035895,
+      "passed": true
+    },
+    {
+      "file": "03-ease-into-sleep.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "bytes": 2179016,
+      "passed": true
+    },
+    {
+      "file": "04-a-gentler-start.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "bytes": 2397556,
+      "passed": true
+    },
+    {
+      "file": "05-shape-your-sound.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "bytes": 1688589,
+      "passed": true
+    },
+    {
+      "file": "06-set-the-atmosphere.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "bytes": 1789212,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "resona-appstore-screenshots",
+  "private": true,
+  "type": "module",
+  "scripts": {"render": "node scripts/render.mjs"},
+  "dependencies": {"playwright": "1.58.2"}
+}

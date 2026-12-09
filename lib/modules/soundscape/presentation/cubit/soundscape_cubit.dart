@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
 
 import '../../data/repositories/soundscape_repository_impl.dart';
+import '../../domain/entities/pomodoro_session.dart';
 import '../../domain/entities/soundscape_item.dart';
 import '../../domain/entities/tune_sound_config.dart';
 import '../../domain/enums/soundscape_category.dart';
@@ -54,6 +55,8 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
   Duration _lastTickerElapsed = Duration.zero;
   String? _loadedSoundscapeId;
   bool _isFadingOutAtEnd = false;
+  Duration? _standardDuration = const Duration(minutes: 45);
+  PomodoroSession? _savedPomodoro;
   bool _isPlaybackTransitionInProgress = false;
 
   static SoundscapeState _createInitialState(SoundscapeRepository repo) {
@@ -86,14 +89,18 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     final duration = Duration(
       minutes: preferences.personalize ? preferences.minutes : 45,
     );
+    final pomodoro = category == SoundscapeCategory.pomodoro
+        ? const PomodoroSession(variant: PomodoroVariant.traditional)
+        : null;
     return SoundscapeState(
+      pomodoro: pomodoro,
       selectedSoundscape: selectedSoundscape,
       availableSoundscapes: items,
       selectedCategory: category,
       manualWaveStyle: manualWaveStyle.isEmpty ? null : manualWaveStyle.first,
       tunePosition: tunePosition,
-      selectedDuration: duration,
-      remainingDuration: duration,
+      selectedDuration: pomodoro?.duration ?? duration,
+      remainingDuration: pomodoro?.remaining ?? duration,
     );
   }
 
@@ -171,6 +178,27 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
 
     await Storage.setSoundscapeCategoryId(soundscape.category.id);
     await Storage.setSoundscapeTrackId(soundscape.category.id, soundscape.id);
+    if (categoryChanged) {
+      _resetTickBaseline();
+      if (soundscape.category == SoundscapeCategory.pomodoro) {
+        _standardDuration = state.selectedDuration;
+        _emitPomodoro(
+          _savedPomodoro ??
+              const PomodoroSession(variant: PomodoroVariant.traditional),
+        );
+      } else if (state.pomodoro != null) {
+        _savedPomodoro = state.pomodoro;
+        emit(
+          state.copyWith(
+            pomodoro: () => null,
+            selectedDuration: () => _standardDuration,
+            remainingDuration: () => _standardDuration,
+            elapsedDuration: Duration.zero,
+          ),
+        );
+      }
+      _isFadingOutAtEnd = false;
+    }
     emit(
       state.copyWith(
         selectedSoundscape: soundscape,
@@ -262,6 +290,7 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
       return;
     }
     _isPlaybackTransitionInProgress = true;
+    if (state.pomodoro != null) _tick();
     _stopTicker();
     if (state.remainingDuration != null &&
         state.remainingDuration! <= _endFadeDuration) {
@@ -282,6 +311,10 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
       () => _audioService.stop(fadeOutDuration: Duration.zero),
     );
     _loadedSoundscapeId = null;
+    if (state.pomodoro != null) {
+      _emitPomodoro(state.pomodoro!.reset());
+      return;
+    }
     emit(
       state.copyWith(
         remainingDuration: () => state.selectedDuration,
@@ -293,6 +326,7 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
   /// Timer changes restart the countdown from the selection time without
   /// interrupting audio playback.
   void selectDuration(Duration? duration) {
+    if (state.selectedCategory == SoundscapeCategory.pomodoro) return;
     if (duration != null &&
         (duration < minimumCustomDuration ||
             duration > maximumCustomDuration)) {
@@ -303,8 +337,10 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
       );
     }
 
+    _resetTickBaseline();
     emit(
       state.copyWith(
+        pomodoro: () => null,
         selectedDuration: () => duration,
         remainingDuration: () => duration,
         elapsedDuration: Duration.zero,
@@ -319,6 +355,61 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
         ),
       );
     }
+  }
+
+  void _resetTickBaseline() {
+    _lastTickerElapsed = _tickerStopwatch.elapsed;
+  }
+
+  void selectPomodoro(PomodoroVariant variant, {int longBreakMinutes = 20}) {
+    if (state.selectedCategory != SoundscapeCategory.pomodoro) {
+      throw StateError('Select Pomodoro mode before choosing a rhythm.');
+    }
+    if (longBreakMinutes < 15 || longBreakMinutes > 30) {
+      throw ArgumentError.value(longBreakMinutes, 'longBreakMinutes');
+    }
+    _resetTickBaseline();
+    _emitPomodoro(
+      PomodoroSession(variant: variant, longBreakMinutes: longBreakMinutes),
+    );
+    _isFadingOutAtEnd = false;
+    if (state.isPlaying) {
+      unawaited(
+        _runAudioAction(
+          () => _audioService.setVolume(SettingsData.load().volume),
+        ),
+      );
+    }
+  }
+
+  void resetTimer() {
+    final session = state.pomodoro;
+    if (session == null) {
+      selectDuration(state.selectedDuration);
+    } else {
+      selectPomodoro(
+        session.variant,
+        longBreakMinutes: session.longBreakMinutes,
+      );
+    }
+  }
+
+  void finishFlowWork() {
+    if (state.pomodoro?.isFlowWork != true || state.isLoading) return;
+    if (state.isPlaying) _tick();
+    _emitPomodoro(state.pomodoro!.finishFlowWork());
+    _resetTickBaseline();
+  }
+
+  void _emitPomodoro(PomodoroSession session) {
+    emit(
+      state.copyWith(
+        pomodoro: () => session,
+        selectedDuration: () => session.duration,
+        remainingDuration: () => session.remaining,
+        elapsedDuration: session.elapsed,
+      ),
+    );
   }
 
   void toggleControlsVisibility() {
@@ -415,6 +506,11 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     final delta = elapsed - _lastTickerElapsed;
     if (delta <= Duration.zero) return;
     _lastTickerElapsed = elapsed;
+
+    if (state.pomodoro != null) {
+      _emitPomodoro(state.pomodoro!.advance(delta));
+      return;
+    }
 
     final newElapsed = state.elapsedDuration + delta;
     if (state.isEndless) {

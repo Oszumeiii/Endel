@@ -70,6 +70,22 @@ class _SoundscapeModeMessageState extends State<SoundscapeModeMessage>
   Widget build(BuildContext context) {
     final s = S.maybeOf(context);
     final messages = switch (widget.category) {
+      SoundscapeCategory.pomodoro =>
+        Localizations.localeOf(context).languageCode == 'vi'
+            ? [
+                'Một phiên làm việc. Một khoảng nghỉ.',
+                'Tập trung từng bước nhỏ.',
+                'Nghỉ ngơi cũng là một phần của tiến trình.',
+                'Tìm nhịp làm việc của bạn.',
+                'Bắt đầu nhẹ nhàng, giữ nhịp đều đặn.',
+              ]
+            : [
+                'One work session. One restoring break.',
+                'Focus on one small step.',
+                'Rest is part of making progress.',
+                'Find your working rhythm.',
+                'Start gently. Keep a steady rhythm.',
+              ],
       SoundscapeCategory.focus => [
         s?.playerMessageFocus ?? "One thing. Your full attention.",
         s?.playerMessageFocus2 ?? "Let the next small step be enough.",
@@ -118,7 +134,7 @@ class _SoundscapeModeMessageState extends State<SoundscapeModeMessage>
       Color(0xFFFFD1E8),
     ];
     final accent = theme.brightness == Brightness.dark
-        ? palette[widget.category.index]
+        ? palette[widget.category.index % palette.length]
         : theme.colorScheme.primary;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return IgnorePointer(

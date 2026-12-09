@@ -1,0 +1,117 @@
+{
+  "app": "RESONA",
+  "locale": "en",
+  "platform": "app-store",
+  "width": 1320,
+  "height": 2868,
+  "sourceCaptureSize": [
+    1206,
+    2622
+  ],
+  "slides": [
+    {
+      "id": "01-your-daily-reset",
+      "capture": "relax.png",
+      "eyebrow": "YOUR DAILY RESET",
+      "headline": [
+        "Less noise.",
+        "More you."
+      ],
+      "description": "Soundscapes for focus, rest & sleep.",
+      "accent": "#c5b0ff",
+      "glow": "#7043ad",
+      "tilt": 0,
+      "layout": "hero",
+      "note": "Find your own rhythm."
+    },
+    {
+      "id": "02-find-your-focus",
+      "capture": "focus.png",
+      "eyebrow": "FOCUS",
+      "headline": [
+        "Make space.",
+        "Find your focus."
+      ],
+      "description": "A soundscape for the task in front of you.",
+      "accent": "#b8c6ff",
+      "glow": "#3754a0",
+      "tilt": -4,
+      "layout": "orbit",
+      "note": "One thing. Your full attention."
+    },
+    {
+      "id": "03-ease-into-sleep",
+      "capture": "sleep.png",
+      "eyebrow": "SLEEP",
+      "headline": [
+        "Let the day",
+        "fade away."
+      ],
+      "description": "Settle into a quieter night.",
+      "accent": "#b7ddf5",
+      "glow": "#215d7b",
+      "tilt": 4,
+      "layout": "night",
+      "note": "Your time to switch off."
+    },
+    {
+      "id": "04-a-gentler-start",
+      "capture": "adhd.png",
+      "eyebrow": "ADHD",
+      "headline": [
+        "A little calm.",
+        "A small step."
+      ],
+      "description": "A listening space at your own pace.",
+      "accent": "#f4c1dd",
+      "glow": "#873768",
+      "tilt": -3,
+      "layout": "orbit",
+      "note": "No pressure. Just your pace."
+    },
+    {
+      "id": "05-shape-your-sound",
+      "capture": "tune.png",
+      "eyebrow": "TUNE SOUND",
+      "headline": [
+        "Your sound.",
+        "Your balance."
+      ],
+      "description": "Explore softer, deeper or brighter textures.",
+      "accent": "#c7b7ff",
+      "glow": "#5a3a9f",
+      "tilt": 3,
+      "layout": "waves",
+      "note": "Fine-tune the way you feel."
+    },
+    {
+      "id": "06-set-the-atmosphere",
+      "capture": "visuals.png",
+      "eyebrow": "VISUAL SPACE",
+      "headline": [
+        "Sound you feel.",
+        "Space you see."
+      ],
+      "description": "Choose a visual world for your soundscape.",
+      "accent": "#b5e9df",
+      "glow": "#236b69",
+      "tilt": 0,
+      "layout": "night",
+      "note": "Make this moment yours."
+    },
+    {
+      "id": "07-find-your-rhythm",
+      "eyebrow": "POMODORO",
+      "headline": [
+        "Focus. Rest.",
+        "Find your rhythm."
+      ],
+      "description": "Make room for deep work and better breaks.",
+      "accent": "#c7b7ff",
+      "glow": "#6349af",
+      "layout": "pomodoro",
+      "note": "A little structure. A steadier rhythm.",
+      "template": "pomodoro.html"
+    }
+  ]
+}

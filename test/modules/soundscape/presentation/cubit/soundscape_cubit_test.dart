@@ -1,3 +1,4 @@
+import 'package:rvc_mobile_application/modules/soundscape/domain/entities/pomodoro_session.dart';
 import 'dart:async';
 
 import 'package:rvc_mobile_application/modules/soundscape/data/soundscape_registry.dart';
@@ -39,6 +40,89 @@ void main() {
 
   tearDown(() async {
     await cubit.close();
+  });
+
+  test(
+    'Pomodoro resets and stops without losing the selected variant',
+    () async {
+      await cubit.selectCategory(SoundscapeCategory.pomodoro);
+      cubit.selectPomodoro(PomodoroVariant.micro10);
+      expect(cubit.state.remainingDuration, const Duration(minutes: 10));
+      await cubit.play();
+      await _flushStatusEvents();
+      cubit.resetTimer();
+      expect(cubit.state.pomodoro!.variant, PomodoroVariant.micro10);
+      expect(cubit.state.isPlaying, isTrue);
+      await cubit.stop();
+      await _flushStatusEvents();
+      expect(cubit.state.pomodoro!.phase, PomodoroPhase.work);
+      expect(cubit.state.pomodoro!.completedWorkSessions, 0);
+      expect(cubit.state.remainingDuration, const Duration(minutes: 10));
+      expect(cubit.state.isPlaying, isFalse);
+    },
+  );
+
+  test(
+    'Flowtime counts up and leaving its mode restores standard timer',
+    () async {
+      await cubit.selectCategory(SoundscapeCategory.pomodoro);
+      cubit.selectPomodoro(PomodoroVariant.flowtime);
+      expect(cubit.state.formattedDisplayTime, '00:00');
+      await cubit.play();
+      await _flushStatusEvents();
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      await cubit.pause();
+      await _flushStatusEvents();
+      expect(cubit.state.elapsedDuration.inSeconds, greaterThanOrEqualTo(1));
+      cubit.finishFlowWork();
+      expect(cubit.state.pomodoro!.phase, PomodoroPhase.shortBreak);
+      expect(cubit.state.remainingDuration, const Duration(minutes: 5));
+      expect(cubit.state.isPaused, isTrue);
+      cubit.resetTimer();
+      expect(cubit.state.formattedDisplayTime, '00:00');
+      expect(cubit.state.pomodoro!.completedWorkSessions, 0);
+      await cubit.selectCategory(SoundscapeCategory.focus);
+      cubit.selectDuration(const Duration(minutes: 15));
+      expect(cubit.state.pomodoro, isNull);
+      expect(cubit.state.formattedDisplayTime, '15:00');
+    },
+  );
+
+  test('Pomodoro is isolated and restores its rhythm when returning', () async {
+    cubit.selectDuration(const Duration(minutes: 30));
+    await cubit.selectCategory(SoundscapeCategory.pomodoro);
+    expect(cubit.state.pomodoro!.variant, PomodoroVariant.traditional);
+    expect(cubit.state.remainingDuration, const Duration(minutes: 25));
+    expect(
+      cubit.state.selectedSoundscape.category,
+      SoundscapeCategory.pomodoro,
+    );
+    cubit.selectPomodoro(PomodoroVariant.micro15);
+    await cubit.play();
+    await _flushStatusEvents();
+    await cubit.selectCategory(SoundscapeCategory.relax);
+    await _flushStatusEvents();
+    expect(cubit.state.pomodoro, isNull);
+    expect(cubit.state.selectedDuration, const Duration(minutes: 30));
+    expect(cubit.state.isPlaying, isTrue);
+    expect(
+      () => cubit.selectPomodoro(PomodoroVariant.flowtime),
+      throwsStateError,
+    );
+    await cubit.selectCategory(SoundscapeCategory.pomodoro);
+    expect(cubit.state.pomodoro!.variant, PomodoroVariant.micro15);
+    expect(cubit.state.selectedDuration, const Duration(minutes: 15));
+    cubit.selectDuration(const Duration(minutes: 60));
+    expect(cubit.state.selectedDuration, const Duration(minutes: 15));
+  });
+
+  test('saved Pomodoro mode opens with a work/rest session', () async {
+    await cubit.selectCategory(SoundscapeCategory.pomodoro);
+    final restored = SoundscapeCubit(audioService: _FakeAudioPlayerService());
+    addTearDown(restored.close);
+    expect(restored.state.selectedCategory, SoundscapeCategory.pomodoro);
+    expect(restored.state.pomodoro!.variant, PomodoroVariant.traditional);
+    expect(restored.state.selectedDuration, const Duration(minutes: 25));
   });
 
   test('onboarding choices initialize the mode and session timer', () async {

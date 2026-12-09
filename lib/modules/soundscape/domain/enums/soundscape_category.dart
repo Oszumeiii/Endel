@@ -63,7 +63,8 @@ enum SoundscapeCategory {
     label: 'Activity',
     bpmLabel: '135 BPM',
     circadianPhase: 'PHYSICAL FLOW',
-    description: 'Powers your movement with sounds to keep you present and grounded',
+    description:
+        'Powers your movement with sounds to keep you present and grounded',
     defaultTheme: VisualThemeConfig(
       waveStyle: WaveStyle.activity,
       primaryColor: Color(0xFFECEFF1),
@@ -84,6 +85,21 @@ enum SoundscapeCategory {
       primaryColor: Color(0xFFE8EAF6),
       accentColor: Color(0xFF7986CB),
       waveSpeed: 1.15,
+      layerCount: 4,
+      deformationIntensity: 1.0,
+    ),
+  ),
+  pomodoro(
+    id: 'pomodoro',
+    label: 'Pomodoro',
+    bpmLabel: '120 BPM',
+    circadianPhase: 'WORK & REST',
+    description: 'Find your rhythm with focused work and restorative breaks',
+    defaultTheme: VisualThemeConfig(
+      waveStyle: WaveStyle.orbit,
+      primaryColor: Color(0xFFB7A5FF),
+      accentColor: Color(0xFF6FE6FF),
+      waveSpeed: 1.1,
       layerCount: 4,
       deformationIntensity: 1.0,
     ),
@@ -109,13 +125,14 @@ enum SoundscapeCategory {
   final VisualThemeConfig defaultTheme;
 
   /// Đường dẫn thư mục audio của category: assets/audio/{id}/
-  String get audioDir => 'assets/audio/$id/';
+  String get audioDir => 'assets/audio/${this == pomodoro ? 'focus' : id}/';
 
   /// Tần số nhịp BPM số học tương ứng
   int get bpm {
     switch (this) {
       case SoundscapeCategory.relax:
         return 60;
+      case SoundscapeCategory.pomodoro:
       case SoundscapeCategory.focus:
         return 120;
       case SoundscapeCategory.sleep:

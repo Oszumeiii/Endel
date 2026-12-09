@@ -1,3 +1,4 @@
+import 'pomodoro_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/language/generated/l10n.dart';
@@ -54,24 +55,38 @@ class ClassicPlaybackControls extends StatelessWidget {
             ),
           ],
         ),
-        BlocSelector<SoundscapeCubit, SoundscapeState, Duration?>(
-          selector: (state) => state.selectedDuration,
-          builder: (context, duration) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: DecoratedBox(
-              key: const Key('session_timer_card'),
-              decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: .05),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: EndelTimerSelector(
-                key: const Key('session_timer_panel'),
-                scrollable: true,
-                selectedDuration: duration,
-                onDurationSelected: cubit.selectDuration,
-              ),
-            ),
+        BlocSelector<SoundscapeCubit, SoundscapeState, bool>(
+          selector: (state) => state.pomodoro != null,
+          builder: (context, enabled) =>
+              enabled ? const PomodoroControls() : const SizedBox.shrink(),
+        ),
+        BlocSelector<
+          SoundscapeCubit,
+          SoundscapeState,
+          ({Duration? duration, bool pomodoro})
+        >(
+          selector: (state) => (
+            duration: state.selectedDuration,
+            pomodoro: state.pomodoro != null,
           ),
+          builder: (context, timer) => timer.pomodoro
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: DecoratedBox(
+                    key: const Key('session_timer_card'),
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: .05),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: EndelTimerSelector(
+                      key: const Key('session_timer_panel'),
+                      scrollable: true,
+                      selectedDuration: timer.duration,
+                      onDurationSelected: cubit.selectDuration,
+                    ),
+                  ),
+                ),
         ),
         const SizedBox(height: 8),
         BlocSelector<
@@ -96,8 +111,7 @@ class ClassicPlaybackControls extends StatelessWidget {
                   context,
                   Theme.of(context).colorScheme.primary,
                 ),
-                onPressed: () =>
-                    cubit.selectDuration(cubit.state.selectedDuration),
+                onPressed: cubit.resetTimer,
                 icon: const Icon(Icons.restart_alt_rounded, size: 25),
               ),
               const SizedBox(width: 12),

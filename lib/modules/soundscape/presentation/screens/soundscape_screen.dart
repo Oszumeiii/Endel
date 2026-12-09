@@ -335,7 +335,9 @@ class _PlayerVisualizer extends StatelessWidget {
           final palette =
               Theme.of(context).extension<LumaPalette>() ??
               LumaPalette.standard;
-          final primary = palette.covers[state.selectedCategory.index];
+          final primary = palette.covers[
+            state.selectedCategory.index % palette.covers.length
+          ];
           final config = state.tuneVisualParams.applyToTheme(
             VisualThemeConfig(
               waveStyle: source.waveStyle,
