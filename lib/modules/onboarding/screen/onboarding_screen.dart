@@ -246,29 +246,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          if (_step > 0)
-                            IconButton(
-                              key: const Key('onboarding_back_button'),
-                              tooltip: s.onboardingBack,
-                              onPressed: _saving ? null : () => _go(_step - 1),
-                              icon: Icon(
-                                Icons.arrow_back_rounded,
-                                color: _text,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_step > 0)
+                                IconButton(
+                                  key: const Key('onboarding_back_button'),
+                                  tooltip: s.onboardingBack,
+                                  onPressed: _saving
+                                      ? null
+                                      : () => _go(_step - 1),
+                                  icon: Icon(
+                                    Icons.arrow_back_rounded,
+                                    color: _text,
+                                  ),
+                                )
+                              else
+                                const SizedBox(width: 12),
+                              Text(
+                                'RESONA',
+                                style: TextStyle(
+                                  color: _text,
+                                  fontSize: 13,
+                                  letterSpacing: 4,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
-                            )
-                          else
-                            const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              'RESONA',
-                              style: TextStyle(
-                                color: _text,
-                                fontSize: 13,
-                                letterSpacing: 4,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                            ],
                           ),
                           if (_step < 6)
                             Flexible(

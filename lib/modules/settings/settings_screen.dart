@@ -527,20 +527,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         leading: _settingIcon(Icons.info_outline_rounded),
                         title: const Text('Resona'),
                         subtitle: Text(S.of(context).settingsAbout),
-                        onTap: () => showAboutDialog(
-                          context: context,
-                          applicationName: 'Resona',
-                          children: [
-                            TextButton.icon(
-                              onPressed: () => UrlLauncherUtils.launchUrlString(
-                                'https://infomation-app-resona.onrender.com',
-                              ),
-                              icon: const Icon(Icons.open_in_new_rounded),
-                              label: const Text(
-                                'https://infomation-app-resona.onrender.com',
-                              ),
-                            ),
-                          ],
+                        onTap: () => UrlLauncherUtils.launchUrlString(
+                          'https://infomation-app-resona.onrender.com',
                         ),
                       ),
 
