@@ -7,6 +7,7 @@ import '../../core/language/lang_cubit.dart';
 import '../../core/utils/url_launcher_utils.dart';
 import 'usage/weekly_usage_card.dart';
 import 'settings_cubit.dart';
+import 'settings_style.dart';
 import 'settings_data.dart';
 import 'reminder_service.dart';
 import '../onboarding/screen/onboarding_screen.dart';
@@ -47,25 +48,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _settingIcon(IconData icon, {bool destructive = false}) {
-    final colors = Theme.of(context).colorScheme;
-    final color = destructive ? colors.error : colors.primary;
-    return Container(
-      width: 38,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .09),
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Icon(icon, color: color, size: 20),
+    final colors = settingsColors(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final color = destructive
+        ? colors.error
+        : dark
+        ? settingsAccent(context)
+        : const Color(0xFF24405C);
+    return SizedBox(
+      width: 30,
+      height: 40,
+      child: Icon(icon, color: color, size: 24),
     );
   }
 
   Widget _section(String title, List<Widget> children, {String? description}) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = settingsColors(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -73,8 +74,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
             child: Text(
               title,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: colors.primary,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: settingsAccent(context),
                 fontWeight: FontWeight.w700,
                 letterSpacing: .3,
               ),
@@ -85,7 +86,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
               child: Text(
                 description,
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                   height: 1.5,
                 ),
@@ -93,15 +94,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           Container(
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: colors.outlineVariant.withValues(alpha: .6),
-              ),
-            ),
+            decoration: settingsCardDecoration(context),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(14),
               child: Material(
                 color: Colors.transparent,
                 child: ListTileTheme(
@@ -122,7 +117,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       height: 1.5,
                     ),
                   ),
-                  child: Column(children: children),
+                  child: DividerTheme(
+                    data: DividerThemeData(
+                      color: colors.outlineVariant.withValues(alpha: .65),
+                    ),
+                    child: Column(children: children),
+                  ),
                 ),
               ),
             ),
@@ -132,30 +132,103 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _preferenceDetails(String value, String description) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w600,
+  Widget _preferenceRow({
+    required Key key,
+    required IconData icon,
+    required String title,
+    required String description,
+    required String value,
+    required VoidCallback onTap,
+  }) {
+    final colors = settingsColors(context);
+    final accent = settingsAccent(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked =
+            constraints.maxWidth < 300 ||
+            MediaQuery.textScalerOf(context).scale(14) > 18;
+        final valueChip = Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xFF23263A) : const Color(0xFFF3F4F9),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    color: dark ? const Color(0xFFDCE0ED) : accent,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+        return InkWell(
+          key: key,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            child: Row(
+              children: [
+                _settingIcon(icon),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        description,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      if (stacked) ...[const SizedBox(height: 10), valueChip],
+                    ],
+                  ),
+                ),
+                if (!stacked) ...[
+                  const SizedBox(width: 12),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 120),
+                    child: valueChip,
+                  ),
+                ],
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: dark
+                      ? const Color(0xFF646D87)
+                      : const Color(0xFFB4BAC6),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text(description),
-        ],
-      ),
+        );
+      },
     );
   }
 
   Future<T?> _showSheet<T>(String title, IconData icon, Widget content) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = settingsColors(context);
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
@@ -216,7 +289,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     void Function(T) onSelect, {
     IconData icon = Icons.timer_outlined,
   }) async {
-    final colors = Theme.of(context).colorScheme;
+    final colors = settingsColors(context);
     final result = await _showSheet<T>(
       title,
       icon,
@@ -346,14 +419,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     return Scaffold(
+      backgroundColor: settingsBackground(context),
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.chevron_left_rounded, size: 30),
+        ),
         title: Text(
           s.settings,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: settingsColors(context).onSurface,
+          ),
         ),
         centerTitle: true,
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: settingsColors(context).onSurface,
+        backgroundColor: settingsBackground(context),
         scrolledUnderElevation: 0,
+        shape: Theme.of(context).brightness == Brightness.dark
+            ? Border(
+                bottom: BorderSide(
+                  color: settingsColors(
+                    context,
+                  ).outlineVariant.withValues(alpha: .7),
+                ),
+              )
+            : null,
       ),
       body: BlocBuilder<SettingsCubit, SettingsData>(
         builder: (context, data) {
@@ -364,21 +457,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 constraints: const BoxConstraints(maxWidth: 680),
                 child: ListView(
                   key: const Key('settings_list'),
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
                   children: [
                     if (_busy) const LinearProgressIndicator(),
                     _section(
                       s.settingsPreferencesTitle,
                       [
-                        ListTile(
+                        _preferenceRow(
                           key: const Key('settings_language'),
-                          leading: _settingIcon(Icons.language_rounded),
-                          title: Text(S.of(context).settingsLanguage),
-                          subtitle: _preferenceDetails(
-                            _vi ? 'Tiếng Việt' : 'English',
-                            s.settingsLanguageDescription,
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
+                          icon: Icons.language_rounded,
+                          title: s.settingsLanguage,
+                          value: _vi ? 'Tiếng Việt' : 'English',
+                          description: s.settingsLanguageDescription,
                           onTap: () => _choose(
                             'Ngôn ngữ / Language',
                             _vi ? 'vi' : 'en',
@@ -389,16 +479,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             icon: Icons.language_rounded,
                           ),
                         ),
-                        const Divider(height: 1, indent: 68, endIndent: 18),
-                        ListTile(
+                        const Divider(height: 1, indent: 16, endIndent: 16),
+                        _preferenceRow(
                           key: const Key('settings_duration'),
-                          leading: _settingIcon(Icons.timer_outlined),
-                          title: Text(S.of(context).settingsDefaultDuration),
-                          subtitle: _preferenceDetails(
-                            '${data.minutes} ${s.settingsMinutes}',
-                            s.settingsDurationDescription,
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
+                          icon: Icons.timer_outlined,
+                          title: s.settingsDefaultDuration,
+                          value: '${data.minutes} ${s.settingsMinutes}',
+                          description: s.settingsDurationDescription,
                           onTap: () => _choose(
                             S.of(context).settingsDefaultDuration,
                             data.minutes,
@@ -409,19 +496,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             (m) => _save(data.copyWith(minutes: m)),
                           ),
                         ),
-                        const Divider(height: 1, indent: 68, endIndent: 18),
-                        ListTile(
+                        const Divider(height: 1, indent: 16, endIndent: 16),
+                        _preferenceRow(
                           key: const Key('settings_reminder_time'),
-                          leading: _settingIcon(Icons.schedule),
-                          title: Text(S.of(context).settingsReminderTime),
-                          subtitle: _preferenceDetails(
-                            TimeOfDay(
-                              hour: data.reminderMinutes ~/ 60,
-                              minute: data.reminderMinutes % 60,
-                            ).format(context),
-                            s.settingsReminderDescription,
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
+                          icon: Icons.schedule_outlined,
+                          title: s.settingsReminderTime,
+                          value: TimeOfDay(
+                            hour: data.reminderMinutes ~/ 60,
+                            minute: data.reminderMinutes % 60,
+                          ).format(context),
+                          description: s.settingsReminderDescription,
                           onTap: () => _chooseReminder(data),
                         ),
                       ],

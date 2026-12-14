@@ -11,106 +11,61 @@
   "slides": [
     {
       "id": "01-your-daily-reset",
-      "capture": "relax.png",
       "eyebrow": "YOUR DAILY RESET",
       "headline": [
         "Less noise.",
         "More you."
       ],
-      "description": "Soundscapes for focus, rest & sleep.",
+      "description": "Find your space in sound.",
       "accent": "#c5b0ff",
       "glow": "#7043ad",
       "tilt": 0,
       "layout": "hero",
-      "note": "Find your own rhythm."
+      "note": "FOCUS \u00b7 RELAX \u00b7 SLEEP",
+      "template": "concept-hero.html"
     },
     {
       "id": "02-find-your-focus",
-      "capture": "focus.png",
       "eyebrow": "FOCUS",
       "headline": [
-        "Make space.",
-        "Find your focus."
+        "One task.",
+        "A clearer mind."
       ],
-      "description": "A soundscape for the task in front of you.",
+      "description": "Set the tone for your focus.",
       "accent": "#b8c6ff",
       "glow": "#3754a0",
       "tilt": -4,
       "layout": "orbit",
-      "note": "One thing. Your full attention."
+      "note": "MAKE SPACE FOR WHAT MATTERS.",
+      "template": "concept-orbit.html"
     },
     {
       "id": "03-ease-into-sleep",
-      "capture": "sleep.png",
       "eyebrow": "SLEEP",
       "headline": [
         "Let the day",
-        "fade away."
+        "drift away."
       ],
-      "description": "Settle into a quieter night.",
+      "description": "Unwind into a world of softer sound.",
       "accent": "#b7ddf5",
       "glow": "#215d7b",
       "tilt": 4,
       "layout": "night",
-      "note": "Your time to switch off."
+      "note": "YOUR NIGHT. A LITTLE QUIETER.",
+      "template": "concept-night.html"
     },
     {
-      "id": "04-a-gentler-start",
-      "capture": "adhd.png",
-      "eyebrow": "ADHD",
-      "headline": [
-        "A little calm.",
-        "A small step."
-      ],
-      "description": "A listening space at your own pace.",
-      "accent": "#f4c1dd",
-      "glow": "#873768",
-      "tilt": -3,
-      "layout": "orbit",
-      "note": "No pressure. Just your pace."
-    },
-    {
-      "id": "05-shape-your-sound",
-      "capture": "tune.png",
-      "eyebrow": "TUNE SOUND",
-      "headline": [
-        "Your sound.",
-        "Your balance."
-      ],
-      "description": "Explore softer, deeper or brighter textures.",
-      "accent": "#c7b7ff",
-      "glow": "#5a3a9f",
-      "tilt": 3,
-      "layout": "waves",
-      "note": "Fine-tune the way you feel."
-    },
-    {
-      "id": "06-set-the-atmosphere",
-      "capture": "visuals.png",
-      "eyebrow": "VISUAL SPACE",
-      "headline": [
-        "Sound you feel.",
-        "Space you see."
-      ],
-      "description": "Choose a visual world for your soundscape.",
-      "accent": "#b5e9df",
-      "glow": "#236b69",
-      "tilt": 0,
-      "layout": "night",
-      "note": "Make this moment yours."
-    },
-    {
-      "id": "07-find-your-rhythm",
+      "id": "04-find-your-rhythm",
       "eyebrow": "POMODORO",
       "headline": [
-        "Focus. Rest.",
-        "Find your rhythm."
+        "Deep focus.",
+        "Gentle breaks."
       ],
-      "description": "Make room for deep work and better breaks.",
+      "description": "Find your flow, one session at a time.",
       "accent": "#c7b7ff",
       "glow": "#6349af",
       "layout": "pomodoro",
-      "note": "A little structure. A steadier rhythm.",
+      "note": "YOUR TIME. YOUR RHYTHM.",
       "template": "pomodoro.html"
     }
   ]

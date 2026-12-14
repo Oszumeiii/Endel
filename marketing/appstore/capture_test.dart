@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:async';
 import 'dart:ui' as ui;
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +15,8 @@ import '../../test/modules/soundscape/presentation/widgets/soundscape_player_tes
 
 void main() {
   testWidgets('capture original RESONA Flutter screens', (tester) async {
+    // This executable is a Flutter test harness outside the test directory.
+    // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues({});
     await Storage.setup();
     final fonts = FontLoader('Roboto')

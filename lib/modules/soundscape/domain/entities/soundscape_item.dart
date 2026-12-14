@@ -1,4 +1,4 @@
-﻿import '../enums/soundscape_category.dart';
+import '../enums/soundscape_category.dart';
 import '../enums/wave_style.dart';
 import 'visual_theme_config.dart';
 
@@ -18,8 +18,8 @@ class SoundscapeItem {
     VisualThemeConfig? themeConfig,
     this.isRemote = false,
     this.tags = const [],
-  })  : _audioPath = audioPath,
-        _themeConfig = themeConfig ?? themeOverride;
+  }) : _audioPath = audioPath,
+       _themeConfig = themeConfig ?? themeOverride;
 
   final String id;
   final String title;
@@ -69,8 +69,7 @@ class SoundscapeItem {
       category: category ?? this.category,
       audioFile: audioFile ?? this.audioFile,
       audioPath: audioPath ?? _audioPath,
-      themeOverride:
-          themeOverride != null ? themeOverride() : this.themeOverride,
+      themeConfig: themeOverride != null ? themeOverride() : _themeConfig,
       isRemote: isRemote ?? this.isRemote,
       tags: tags ?? this.tags,
     );

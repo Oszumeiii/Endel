@@ -9,64 +9,46 @@ import 'package:rvc_mobile_application/modules/soundscape/presentation/widgets/e
 import 'package:rvc_mobile_application/modules/soundscape/presentation/widgets/soundscape_category_bar.dart';
 
 void main() {
-  testWidgets(
-    'overflow arrows reveal hidden modes and disappear on wide screens',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(320, 640));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      var selected = SoundscapeCategory.relax;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.topCenter,
-              child: StatefulBuilder(
-                builder: (context, update) => SoundscapeCategoryBar(
-                  selectedCategory: selected,
-                  onCategorySelected: (mode) => update(() => selected = mode),
-                ),
+  testWidgets('swiping reveals modes and all pills fit on wide screens', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var selected = SoundscapeCategory.relax;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: StatefulBuilder(
+              builder: (context, update) => SoundscapeCategoryBar(
+                selectedCategory: selected,
+                onCategorySelected: (mode) => update(() => selected = mode),
               ),
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byKey(const Key('modes_scroll')),
+      const Offset(-1200, 0),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('category_pomodoro')));
+    await tester.pumpAndSettle();
+    expect(selected, SoundscapeCategory.pomodoro);
+    await tester.binding.setSurfaceSize(const Size(1000, 640));
+    await tester.pumpAndSettle();
+    for (final mode in SoundscapeCategory.values) {
       expect(
-        tester
-            .widget<IconButton>(find.byKey(const Key('modes_previous')))
-            .onPressed,
-        isNull,
+        find.byKey(Key('category_${mode.id}')).hitTestable(),
+        findsOneWidget,
       );
-      for (var i = 0; i < 4; i++) {
-        final button = tester.widget<IconButton>(
-          find.byKey(const Key('modes_next')),
-        );
-        if (button.onPressed == null) break;
-        await tester.tap(find.byKey(const Key('modes_next')));
-        await tester.pumpAndSettle();
-      }
-      expect(
-        tester
-            .widget<IconButton>(find.byKey(const Key('modes_next')))
-            .onPressed,
-        isNull,
-      );
-      await tester.tap(find.byKey(const Key('category_adhd')));
-      await tester.pumpAndSettle();
-      expect(selected, SoundscapeCategory.adhd);
-      expect(
-        tester
-            .widget<IconButton>(find.byKey(const Key('modes_previous')))
-            .onPressed,
-        isNotNull,
-      );
-      await tester.binding.setSurfaceSize(const Size(1000, 640));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('modes_next')), findsNothing);
-      expect(find.byKey(const Key('modes_previous')), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    }
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('play control invokes the playback callback', (tester) async {
     var tapped = false;
@@ -89,22 +71,32 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  testWidgets('timer preset returns its selected duration', (tester) async {
-    Duration? selectedDuration;
+  testWidgets('timer presets only apply after confirmation', (tester) async {
+    Duration? selected;
+    await tester.pumpWidget(_timerHost((value) => selected = value));
+    await tester.tap(find.text('Open timer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15 min'));
+    await tester.pumpAndSettle();
+    expect(selected, isNull);
+    await tester.tap(find.byKey(const Key('apply_session_duration')));
+    await tester.pumpAndSettle();
+    expect(selected, const Duration(minutes: 15));
+  });
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: EndelTimerSelector(
-            selectedDuration: const Duration(minutes: 45),
-            onDurationSelected: (duration) => selectedDuration = duration,
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('15M'));
-    expect(selectedDuration, const Duration(minutes: 15));
+  testWidgets('applying no time limit returns an unlimited duration', (
+    tester,
+  ) async {
+    Duration? selected = const Duration(minutes: 45);
+    await tester.pumpWidget(_timerHost((value) => selected = value));
+    await tester.tap(find.text('Open timer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('unlimited_session_timer')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CupertinoTimerPicker), findsNothing);
+    await tester.tap(find.byKey(const Key('apply_session_duration')));
+    await tester.pumpAndSettle();
+    expect(selected, isNull);
   });
 
   testWidgets('category bar exposes all soundscape modes', (tester) async {
@@ -140,18 +132,8 @@ void main() {
   testWidgets('custom timer accepts its upper bound', (tester) async {
     Duration? selectedDuration;
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: EndelTimerSelector(
-            selectedDuration: const Duration(minutes: 45),
-            onDurationSelected: (duration) => selectedDuration = duration,
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('CUSTOM'));
+    await tester.pumpWidget(_timerHost((value) => selectedDuration = value));
+    await tester.tap(find.text('Open timer'));
     await tester.pumpAndSettle();
     tester
         .widget<CupertinoTimerPicker>(
@@ -169,17 +151,8 @@ void main() {
     tester,
   ) async {
     Duration? selected;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: EndelTimerSelector(
-            selectedDuration: const Duration(minutes: 30),
-            onDurationSelected: (value) => selected = value,
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('CUSTOM'));
+    await tester.pumpWidget(_timerHost((value) => selected = value));
+    await tester.tap(find.text('Open timer'));
     await tester.pumpAndSettle();
     final picker = tester.widget<CupertinoTimerPicker>(
       find.byKey(const Key('session_duration_picker')),
@@ -188,9 +161,7 @@ void main() {
     await tester.pump();
     expect(
       tester
-          .widget<OutlinedButton>(
-            find.byKey(const Key('apply_session_duration')),
-          )
+          .widget<FilledButton>(find.byKey(const Key('apply_session_duration')))
           .onPressed,
       isNull,
     );
@@ -198,9 +169,7 @@ void main() {
     await tester.pump();
     expect(
       tester
-          .widget<OutlinedButton>(
-            find.byKey(const Key('apply_session_duration')),
-          )
+          .widget<FilledButton>(find.byKey(const Key('apply_session_duration')))
           .onPressed,
       isNull,
     );
@@ -209,7 +178,7 @@ void main() {
     await tester.tap(find.byKey(const Key('apply_session_duration')));
     await tester.pumpAndSettle();
     expect(selected, const Duration(minutes: 5, seconds: 15));
-    await tester.tap(find.text('CUSTOM'));
+    await tester.tap(find.text('Open timer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -237,16 +206,39 @@ void main() {
       ),
     );
 
-    expect(find.text('AUTO'), findsOneWidget);
-    expect(find.text('AURORA'), findsOneWidget);
-    expect(find.text('CONSTELLATION'), findsOneWidget);
+    Finder button(String id) => find.byKey(ValueKey('quick_visual_$id'));
+    bool selected(String id) =>
+        tester.widget<Semantics>(button(id)).properties.selected!;
+    expect(find.text('Auto'), findsOneWidget);
+    expect(find.text('Aurora'), findsOneWidget);
+    expect(find.byTooltip('Constellation'), findsOneWidget);
 
-    await tester.tap(find.text('AURORA'));
+    await tester.tap(button('aurora'));
     await tester.pumpAndSettle();
     expect(selectedStyle, WaveStyle.aurora);
+    expect(selected('aurora'), isTrue);
+    expect(selected('constellation'), isFalse);
 
-    await tester.tap(find.text('AUTO'));
+    await tester.tap(button('auto'));
     await tester.pumpAndSettle();
     expect(selectedStyle, isNull);
+    expect(selected('auto'), isTrue);
   });
 }
+
+Widget _timerHost(ValueChanged<Duration?> onApply) => MaterialApp(
+  home: Scaffold(
+    body: Builder(
+      builder: (context) => TextButton(
+        onPressed: () async {
+          final result = await SessionTimerSheet.show(
+            context,
+            initial: const Duration(minutes: 45),
+          );
+          if (result != null) onApply(result.duration);
+        },
+        child: const Text('Open timer'),
+      ),
+    ),
+  ),
+);

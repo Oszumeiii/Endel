@@ -179,6 +179,9 @@ class SoundscapeCubit extends Cubit<SoundscapeState> {
     await Storage.setSoundscapeCategoryId(soundscape.category.id);
     await Storage.setSoundscapeTrackId(soundscape.category.id, soundscape.id);
     if (categoryChanged) {
+      _tuneAudioThrottleTimer?.cancel();
+      _tuneAudioThrottleTimer = null;
+      _pendingTuneAudioParams = null;
       _resetTickBaseline();
       if (soundscape.category == SoundscapeCategory.pomodoro) {
         _standardDuration = state.selectedDuration;

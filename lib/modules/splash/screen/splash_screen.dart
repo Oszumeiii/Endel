@@ -135,99 +135,191 @@ class _SplashScreenState extends State<SplashScreen>
                 opacity: _fadeAnimation,
                 child: ScaleTransition(
                   scale: _scaleAnimation,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AnimatedBuilder(
-                        animation: _ambientController,
-                        child: Image.asset(
-                          'assets/images/Headphones with Sand-Timed Hourglass.png',
-                          width: 180,
-                          height: 180,
-                          fit: BoxFit.contain,
-                          excludeFromSemantics: true,
-                        ),
-                        builder: (context, child) {
-                          final breath = Curves.easeInOut.transform(
-                            _ambientController.value,
-                          );
-                          final reducedMotion = MediaQuery.disableAnimationsOf(
-                            context,
-                          );
-                          return Transform.translate(
-                            offset: Offset(0, reducedMotion ? 0 : -8 * breath),
-                            child: Transform.scale(
-                              scale: reducedMotion ? 1 : 1 + .035 * breath,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppTheme.gradientStart.withValues(
-                                        alpha: .10 + .08 * breath,
-                                      ),
-                                      blurRadius: 60,
-                                      spreadRadius: 4 + 8 * breath,
-                                    ),
-                                  ],
-                                ),
-                                child: child,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedBuilder(
+                          animation: _ambientController,
+                          child: Image.asset(
+                            'assets/images/Headphones with Sand-Timed Hourglass.png',
+                            width: 180,
+                            height: 180,
+                            fit: BoxFit.contain,
+                            excludeFromSemantics: true,
+                          ),
+                          builder: (context, child) {
+                            final breath = Curves.easeInOut.transform(
+                              _ambientController.value,
+                            );
+                            final reducedMotion =
+                                MediaQuery.disableAnimationsOf(context);
+                            return Transform.translate(
+                              offset: Offset(
+                                0,
+                                reducedMotion ? 0 : -8 * breath,
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        AppConstants.nameApp.toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 7,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32),
-                        child: ScaleTransition(
-                          key: const Key('splash_tagline_zoom'),
-                          scale: _taglineScaleAnimation,
-                          child: AnimatedBuilder(
-                            animation: _taglineGlowAnimation,
-                            builder: (context, child) {
-                              final glow = _taglineGlowAnimation.value;
-                              return ShaderMask(
-                                blendMode: BlendMode.srcIn,
-                                shaderCallback: (bounds) =>
-                                    const LinearGradient(
-                                      colors: [
-                                        AppTheme.gradientStart,
-                                        AppTheme.gradientEnd,
-                                      ],
-                                    ).createShader(bounds),
-                                child: Text(
-                                  tagline,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.96),
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.5,
-                                    height: 1.4,
-                                    shadows: [
-                                      Shadow(
+                              child: Transform.scale(
+                                scale: reducedMotion ? 1 : 1 + .035 * breath,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
                                         color: AppTheme.gradientStart
                                             .withValues(
-                                              alpha: 0.16 + glow * 0.34,
+                                              alpha: .10 + .08 * breath,
                                             ),
-                                        blurRadius: 14 + glow * 14,
+                                        blurRadius: 60,
+                                        spreadRadius: 4 + 8 * breath,
                                       ),
-                                      Shadow(
-                                        color: AppTheme.gradientEnd.withValues(
-                                          alpha: 0.1 + glow * 0.25,
+                                    ],
+                                  ),
+                                  child: child,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          AppConstants.nameApp.toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 7,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 32),
+                          child: ScaleTransition(
+                            key: const Key('splash_tagline_zoom'),
+                            scale: _taglineScaleAnimation,
+                            child: AnimatedBuilder(
+                              animation: _taglineGlowAnimation,
+                              builder: (context, child) {
+                                final glow = _taglineGlowAnimation.value;
+                                return ShaderMask(
+                                  blendMode: BlendMode.srcIn,
+                                  shaderCallback: (bounds) =>
+                                      const LinearGradient(
+                                        colors: [
+                                          AppTheme.gradientStart,
+                                          AppTheme.gradientEnd,
+                                        ],
+                                      ).createShader(bounds),
+                                  child: Text(
+                                    tagline,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.96,
+                                      ),
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.5,
+                                      height: 1.4,
+                                      shadows: [
+                                        Shadow(
+                                          color: AppTheme.gradientStart
+                                              .withValues(
+                                                alpha: 0.16 + glow * 0.34,
+                                              ),
+                                          blurRadius: 14 + glow * 14,
                                         ),
-                                        blurRadius: 24 + glow * 14,
+                                        Shadow(
+                                          color: AppTheme.gradientEnd
+                                              .withValues(
+                                                alpha: 0.1 + glow * 0.25,
+                                              ),
+                                          blurRadius: 24 + glow * 14,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 32),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: AnimatedBuilder(
+                            animation: _messageController,
+                            builder: (context, child) {
+                              final progress = _messageController.value * 3;
+                              final index = progress.floor().clamp(0, 2);
+                              final phase = (progress - index).clamp(0.0, 1.0);
+                              final reducedMotion =
+                                  MediaQuery.disableAnimationsOf(context);
+                              final opacity = reducedMotion
+                                  ? 1.0
+                                  : math.min(phase / .18, 1.0) *
+                                        (index == 2
+                                            ? 1.0
+                                            : ((1 - phase) / .18).clamp(
+                                                0.0,
+                                                1.0,
+                                              ));
+                              final accent = const [
+                                Color(0xFFBBAAFF),
+                                Color(0xFFF2BFFF),
+                                Color(0xFFAEE9EF),
+                              ][index];
+                              return Opacity(
+                                opacity: opacity,
+                                child: Transform.translate(
+                                  offset: Offset(
+                                    0,
+                                    reducedMotion ? 0 : 8 * (1 - opacity),
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _messages[index],
+                                        key: ValueKey(_messages[index]),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: accent,
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: -.5,
+                                          height: 1.25,
+                                          shadows: [
+                                            Shadow(
+                                              color: accent.withValues(
+                                                alpha: .45,
+                                              ),
+                                              blurRadius: 24,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 18),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: List.generate(3, (dot) {
+                                          return Container(
+                                            width: dot == index ? 26 : 5,
+                                            height: 4,
+                                            margin: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: dot == index
+                                                  ? accent
+                                                  : Colors.white.withValues(
+                                                      alpha: .18,
+                                                    ),
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
+                                          );
+                                        }),
                                       ),
                                     ],
                                   ),
@@ -236,93 +328,8 @@ class _SplashScreenState extends State<SplashScreen>
                             },
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 32),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: AnimatedBuilder(
-                          animation: _messageController,
-                          builder: (context, child) {
-                            final progress = _messageController.value * 3;
-                            final index = progress.floor().clamp(0, 2);
-                            final phase = (progress - index).clamp(0.0, 1.0);
-                            final reducedMotion =
-                                MediaQuery.disableAnimationsOf(context);
-                            final opacity = reducedMotion
-                                ? 1.0
-                                : math.min(phase / .18, 1.0) *
-                                      (index == 2
-                                          ? 1.0
-                                          : ((1 - phase) / .18).clamp(
-                                              0.0,
-                                              1.0,
-                                            ));
-                            final accent = const [
-                              Color(0xFFBBAAFF),
-                              Color(0xFFF2BFFF),
-                              Color(0xFFAEE9EF),
-                            ][index];
-                            return Opacity(
-                              opacity: opacity,
-                              child: Transform.translate(
-                                offset: Offset(
-                                  0,
-                                  reducedMotion ? 0 : 8 * (1 - opacity),
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _messages[index],
-                                      key: ValueKey(_messages[index]),
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: accent,
-                                        fontSize: 28,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -.5,
-                                        height: 1.25,
-                                        shadows: [
-                                          Shadow(
-                                            color: accent.withValues(
-                                              alpha: .45,
-                                            ),
-                                            blurRadius: 24,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: 18),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: List.generate(3, (dot) {
-                                        return Container(
-                                          width: dot == index ? 26 : 5,
-                                          height: 4,
-                                          margin: const EdgeInsets.symmetric(
-                                            horizontal: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: dot == index
-                                                ? accent
-                                                : Colors.white.withValues(
-                                                    alpha: .18,
-                                                  ),
-                                            borderRadius: BorderRadius.circular(
-                                              4,
-                                            ),
-                                          ),
-                                        );
-                                      }),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

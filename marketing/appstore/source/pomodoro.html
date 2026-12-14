@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="{{locale}}"><head><meta charset="UTF-8"><meta name="viewport" content="width=440,initial-scale=1"><title>{{app}} · {{eyebrow}}</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pomodoro.css"></head>
+<body><main class="poster pomodoro" style="--accent:{{accent}};--glow:{{glow}}">
+<div class="stars"></div>
+<header class="header"><div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13V11a9 9 0 0118 0v2M3 12h4v8H4a1 1 0 01-1-1zm18 0h-4v8h3a1 1 0 001-1zM10 7h4m-4 10h4m-4-10c0 3 4 7 4 10m0-10c0 3-4 7-4 10"/></svg>{{app}}</div></header>
+<section class="copy" data-check><div class="eyebrow">{{eyebrow}}</div><h1>{{headline}}</h1><p class="description">{{description}}</p></section>
+<section class="rhythm-art" aria-label="Pomodoro: 25 minutes of focus followed by a 5 minute break" data-check>
+<div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-point"></div>
+<div class="timer"><div class="metal-rim"></div><div class="dial-ticks"></div><div class="progress-ring"></div><div class="inner-dial"></div>
+<div class="timer-copy"><span class="timer-label"><i></i> FOCUS SESSION</span><strong>25<span>:00</span></strong><span class="timer-caption">A little space to do your best work.</span><div class="session-dots"><i></i><i></i><i></i><i></i></div></div>
+<svg class="wave" viewBox="0 0 300 65" fill="none" aria-hidden="true"><defs><linearGradient id="wave"><stop stop-color="#ae8cff" stop-opacity="0"/><stop offset=".5" stop-color="#d9c5ff"/><stop offset="1" stop-color="#ae8cff" stop-opacity="0"/></linearGradient></defs><path d="M0 36C30 36 34 16 60 22S94 61 124 34S164 9 184 31S220 51 240 32S276 23 300 30" stroke="url(#wave)" stroke-width="1.4"/><path d="M0 31C34 31 44 49 70 34S108 14 136 33S169 47 197 29S236 19 257 34S283 36 300 32" stroke="url(#wave)" stroke-opacity=".35"/></svg></div>
+<div class="break-ritual" data-check>
+<div class="ritual-heading"><span class="ritual-line"></span><span>UP NEXT</span><span class="break-pill">5 MIN BREAK</span><span class="ritual-line"></span></div>
+<div class="ritual-steps">
+<div class="ritual-step pause" data-check><span class="step-number">01</span><div class="step-art pause-art"><i></i><i></i></div><strong>Pause.</strong><span class="step-caption">Let the task wait.</span></div>
+<div class="ritual-step breathe" data-check><span class="step-number">02</span><div class="step-art breathe-art"><i></i><i></i><i></i><i></i><b></b></div><strong>Breathe.</strong><span class="step-caption">Make a little space.</span></div>
+<div class="ritual-step reset" data-check><span class="step-number">03</span><div class="step-art reset-art"><svg viewBox="0 0 48 48" fill="none"><path d="M35 17a15 15 0 1 0 3 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M35 9v9h-9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m24 17 1.7 5.3L31 24l-5.3 1.7L24 31l-1.7-5.3L17 24l5.3-1.7z" fill="currentColor" opacity=".85"/></svg></div><strong>Reset.</strong><span class="step-caption">Begin fresh again.</span></div>
+</div></div></section>
+<section class="rhythm-details" data-check><div class="details-title"><span>FIND YOUR OWN PACE</span><i></i><span>6 MODES</span></div><div class="modes"><div><span>CLASSIC</span><strong>25 <small>/ 5</small></strong></div><div><span>DEEP FOCUS</span><strong>52 <small>/ 17</small></strong></div><div><span>FLOWTIME</span><strong class="flow">∞</strong></div></div></section>
+<footer class="footer" data-check>{{note}}</footer>
+</main></body></html>

@@ -32,12 +32,12 @@ for item in manifest['files']:
 # Contact sheet is a preview, not an upload asset.
 thumb = (396, 860)
 gap, label = 24, 34
-sheet = Image.new('RGB', (3 * thumb[0] + 4 * gap, ((len(manifest['files']) + 2) // 3) * (thumb[1] + label + gap) + gap), '#eae8f0')
+sheet = Image.new('RGB', (2 * thumb[0] + 3 * gap, ((len(manifest['files']) + 1) // 2) * (thumb[1] + label + gap) + gap), '#eae8f0')
 draw = ImageDraw.Draw(sheet)
 font = ImageFont.truetype(str(ROOT / 'source/fonts/Roboto-Medium.ttf'), 17)
 for index, item in enumerate(manifest['files']):
-    x = gap + (index % 3) * (thumb[0] + gap)
-    y = gap + (index // 3) * (thumb[1] + label + gap)
+    x = gap + (index % 2) * (thumb[0] + gap)
+    y = gap + (index // 2) * (thumb[1] + label + gap)
     with Image.open(ROOT / 'output' / item['filename']) as image:
         image.thumbnail(thumb, Image.Resampling.LANCZOS)
         sheet.paste(image, (x, y))

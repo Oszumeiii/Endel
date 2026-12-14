@@ -13,33 +13,38 @@ import '../domain/services/audio_player_service.dart';
 /// multi-layer real-time Tune Sound stem mixer with exponential parameter smoothing,
 /// headroom-safe gain staging, and cancellable fades supporting MP3 and M4A.
 class JustAudioPlayerService implements AudioPlayerService {
-  JustAudioPlayerService({
+  factory JustAudioPlayerService({
     AudioPlayer? player,
     AudioPlayer? texturePlayer,
     AudioPlayer? energyPlayer,
     AndroidLoudnessEnhancer? loudnessEnhancer,
     AndroidEqualizer? equalizer,
     double targetGainDb = defaultTargetGainDb,
-  }) : _targetGainDb = targetGainDb
-           .clamp(0.0, maxSafeTargetGainDb)
-           .toDouble(),
-       _usesAndroidAudioEffects = _supportsAndroidAudioEffects(
-         defaultTargetPlatform,
-         isWeb: kIsWeb,
-       ),
-       _loudnessEnhancer = loudnessEnhancer ?? AndroidLoudnessEnhancer(),
-       _equalizer = equalizer ?? AndroidEqualizer(),
-       _texturePlayer =
-           texturePlayer ?? AudioPlayer(handleAudioSessionActivation: false),
-       _energyPlayer =
-           energyPlayer ?? AudioPlayer(handleAudioSessionActivation: false),
-       _player =
-           player ??
-           _createPlayerWithEffects(
-             loudnessEnhancer ?? AndroidLoudnessEnhancer(),
-             equalizer ?? AndroidEqualizer(),
-             targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble(),
-           ) {
+  }) {
+    final boost = loudnessEnhancer ?? AndroidLoudnessEnhancer();
+    final eq = equalizer ?? AndroidEqualizer();
+    final gain = targetGainDb.clamp(0.0, maxSafeTargetGainDb).toDouble();
+    return JustAudioPlayerService._(
+      player ?? _createPlayerWithEffects(boost, eq, gain),
+      texturePlayer,
+      energyPlayer,
+      boost,
+      eq,
+      gain,
+    );
+  }
+
+  JustAudioPlayerService._(
+    this._player,
+    this._texturePlayer,
+    this._energyPlayer,
+    this._loudnessEnhancer,
+    this._equalizer,
+    this._targetGainDb,
+  ) : _usesAndroidAudioEffects = _supportsAndroidAudioEffects(
+        defaultTargetPlatform,
+        isWeb: kIsWeb,
+      ) {
     _initStreams();
     _initEffects();
   }
@@ -74,8 +79,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   static bool _supportsAndroidAudioEffects(
     TargetPlatform platform, {
     required bool isWeb,
-  }) =>
-      !isWeb && platform == TargetPlatform.android;
+  }) => !isWeb && platform == TargetPlatform.android;
 
   @visibleForTesting
   static AudioPipeline audioPipelineForPlatform({
@@ -84,10 +88,7 @@ class JustAudioPlayerService implements AudioPlayerService {
     required AndroidLoudnessEnhancer loudnessEnhancer,
     required AndroidEqualizer equalizer,
   }) => AudioPipeline(
-    androidAudioEffects: _supportsAndroidAudioEffects(
-      platform,
-      isWeb: isWeb,
-    )
+    androidAudioEffects: _supportsAndroidAudioEffects(platform, isWeb: isWeb)
         ? [loudnessEnhancer, equalizer]
         : const [],
   );
@@ -128,8 +129,10 @@ class JustAudioPlayerService implements AudioPlayerService {
   final AndroidLoudnessEnhancer _loudnessEnhancer;
   final AndroidEqualizer _equalizer;
   final AudioPlayer _player;
-  final AudioPlayer _texturePlayer;
-  final AudioPlayer _energyPlayer;
+  // just_audio_background supports one player. Auxiliary players may only be
+  // injected by hosts using a background backend that supports mixing.
+  final AudioPlayer? _texturePlayer;
+  final AudioPlayer? _energyPlayer;
   final StreamController<AudioEngineStatus> _statusController =
       StreamController<AudioEngineStatus>.broadcast();
 
@@ -160,6 +163,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   bool _isFading = false;
   int _fadeGeneration = 0;
   bool _errorLatched = false;
+  int _stemGeneration = 0;
 
   /// Current real-time mixer parameters targeted by the audio engine.
   TuneAudioParams get currentTuneParams => _currentTuneParams;
@@ -230,12 +234,18 @@ class JustAudioPlayerService implements AudioPlayerService {
         if (!_eqParamsRequested) {
           _eqParamsRequested = true;
           unawaited(
-            _equalizer.parameters.then((eqParams) {
-              _eqParams = eqParams;
-              unawaited(_applyEqualizerBands(eqParams, _smoothedTuneParams));
-            }).catchError((Object e) {
-              debugPrint('[JustAudioPlayerService] Equalizer params error: $e');
-            }),
+            _equalizer.parameters
+                .then((eqParams) {
+                  _eqParams = eqParams;
+                  unawaited(
+                    _applyEqualizerBands(eqParams, _smoothedTuneParams),
+                  );
+                })
+                .catchError((Object e) {
+                  debugPrint(
+                    '[JustAudioPlayerService] Equalizer params error: $e',
+                  );
+                }),
           );
         }
         return;
@@ -288,9 +298,9 @@ class JustAudioPlayerService implements AudioPlayerService {
     final futures = <Future<void>>[
       _player.setSpeed(speed).catchError((_) {}),
       if (_hasTextureStemLoaded)
-        _texturePlayer.setSpeed(speed).catchError((_) {}),
+        _texturePlayer!.setSpeed(speed).catchError((_) {}),
       if (_hasEnergyStemLoaded)
-        _energyPlayer.setSpeed(speed).catchError((_) {}),
+        _energyPlayer!.setSpeed(speed).catchError((_) {}),
     ];
     await Future.wait(futures);
   }
@@ -348,6 +358,7 @@ class JustAudioPlayerService implements AudioPlayerService {
     Duration fadeInDuration = const Duration(milliseconds: 1500),
   }) async {
     _cancelFade();
+    _stemGeneration++;
     _errorLatched = false;
     _updateStatus(AudioEngineStatus.loading);
 
@@ -376,10 +387,15 @@ class JustAudioPlayerService implements AudioPlayerService {
 
       final AudioSource audioSource;
       if (soundscape.isRemote) {
-        audioSource = AudioSource.uri(Uri.parse(soundscape.audioPath), tag: mediaItem);
+        audioSource = AudioSource.uri(
+          Uri.parse(soundscape.audioPath),
+          tag: mediaItem,
+        );
       } else {
         // Hỗ trợ mượt mà cả mp3 lẫn m4a, tự động encode ký tự đặc biệt nếu có
-        final safeUri = Uri.parse(Uri.encodeFull('asset:///${soundscape.audioPath}'));
+        final safeUri = Uri.parse(
+          Uri.encodeFull('asset:///${soundscape.audioPath}'),
+        );
         audioSource = AudioSource.uri(safeUri, tag: mediaItem);
       }
 
@@ -387,7 +403,6 @@ class JustAudioPlayerService implements AudioPlayerService {
       _loadedSoundscapeId = soundscape.id;
       await _player.setLoopMode(LoopMode.one);
       await _player.setVolume(0);
-      _masterVolumeScale = 1.0;
       _startPlayer();
       _updateStatus(AudioEngineStatus.playing);
       _fadeVolumeInBackground(fadeInDuration);
@@ -422,10 +437,7 @@ class JustAudioPlayerService implements AudioPlayerService {
         from: _player.volume,
         to: _targetCoreVolume,
         duration: duration,
-      ).catchError((
-        Object error,
-        StackTrace stackTrace,
-      ) {
+      ).catchError((Object error, StackTrace stackTrace) {
         debugPrint(
           '[JustAudioPlayerService] Fade-in failed: $error\n$stackTrace',
         );
@@ -435,6 +447,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   }
 
   Future<void> _prepareAndStartStems(SoundscapeItem primary) async {
+    final generation = _stemGeneration;
     final auxiliary = _stemCandidates
         .where((item) => item.id != primary.id && item.audioPath.isNotEmpty)
         .toList();
@@ -442,31 +455,36 @@ class JustAudioPlayerService implements AudioPlayerService {
     _hasTextureStemLoaded = false;
     _hasEnergyStemLoaded = false;
 
-    if (auxiliary.isNotEmpty) {
+    if (auxiliary.isNotEmpty && _texturePlayer != null) {
       _hasTextureStemLoaded = await _loadAndPlayStem(
         _texturePlayer,
         auxiliary.first,
-        _targetTextureVolume,
+        generation,
       );
     } else {
       await _safeStopStem(_texturePlayer);
     }
 
-    if (auxiliary.length > 1) {
+    if (generation != _stemGeneration) return;
+    if (auxiliary.length > 1 && _energyPlayer != null) {
       _hasEnergyStemLoaded = await _loadAndPlayStem(
         _energyPlayer,
         auxiliary[1],
-        _targetEnergyVolume,
+        generation,
       );
     } else {
       await _safeStopStem(_energyPlayer);
     }
+    if (generation != _stemGeneration) return;
+    _lastAppliedTextureVol = -1;
+    _lastAppliedEnergyVol = -1;
+    await _applySmoothedParamsStep(_smoothedTuneParams);
   }
 
   Future<bool> _loadAndPlayStem(
     AudioPlayer stemPlayer,
     SoundscapeItem stem,
-    double initialVolume,
+    int generation,
   ) async {
     try {
       await stemPlayer.stop();
@@ -476,11 +494,14 @@ class JustAudioPlayerService implements AudioPlayerService {
               Uri.parse(Uri.encodeFull('asset:///${stem.audioPath}')),
             );
       await stemPlayer.setAudioSource(source);
+      if (generation != _stemGeneration) return false;
       await stemPlayer.setLoopMode(LoopMode.one);
-      await stemPlayer.setVolume(initialVolume);
-      final settledSpeed =
-          _smoothedTuneParams.playbackSpeed.clamp(0.94, 1.06).toDouble();
+      await stemPlayer.setVolume(0);
+      final settledSpeed = _smoothedTuneParams.playbackSpeed
+          .clamp(0.94, 1.06)
+          .toDouble();
       unawaited(stemPlayer.setSpeed(settledSpeed).catchError((_) {}));
+      if (generation != _stemGeneration) return false;
       unawaited(stemPlayer.play().catchError((Object _) {}));
       return true;
     } catch (e) {
@@ -489,7 +510,8 @@ class JustAudioPlayerService implements AudioPlayerService {
     }
   }
 
-  Future<void> _safeStopStem(AudioPlayer stemPlayer) async {
+  Future<void> _safeStopStem(AudioPlayer? stemPlayer) async {
+    if (stemPlayer == null) return;
     try {
       await stemPlayer.stop();
     } catch (_) {}
@@ -497,6 +519,7 @@ class JustAudioPlayerService implements AudioPlayerService {
 
   @override
   Future<void> pause() async {
+    _stemGeneration++;
     _cancelFade();
     _errorLatched = false;
     try {
@@ -508,8 +531,12 @@ class JustAudioPlayerService implements AudioPlayerService {
         );
       }
       await _player.pause();
-      if (_hasTextureStemLoaded) unawaited(_texturePlayer.pause().catchError((_) {}));
-      if (_hasEnergyStemLoaded) unawaited(_energyPlayer.pause().catchError((_) {}));
+      if (_hasTextureStemLoaded) {
+        unawaited(_texturePlayer!.pause().catchError((_) {}));
+      }
+      if (_hasEnergyStemLoaded) {
+        unawaited(_energyPlayer!.pause().catchError((_) {}));
+      }
       await _player.setVolume(_targetCoreVolume);
       _updateStatus(AudioEngineStatus.paused);
     } catch (error, stackTrace) {
@@ -531,11 +558,11 @@ class JustAudioPlayerService implements AudioPlayerService {
       await _player.setVolume(0);
       _startPlayer();
       if (_hasTextureStemLoaded) {
-        await _texturePlayer.setVolume(_targetTextureVolume);
+        await _texturePlayer!.setVolume(_targetTextureVolume);
         unawaited(_texturePlayer.play().catchError((_) {}));
       }
       if (_hasEnergyStemLoaded) {
-        await _energyPlayer.setVolume(_targetEnergyVolume);
+        await _energyPlayer!.setVolume(_targetEnergyVolume);
         unawaited(_energyPlayer.play().catchError((_) {}));
       }
       _updateStatus(AudioEngineStatus.playing);
@@ -554,10 +581,10 @@ class JustAudioPlayerService implements AudioPlayerService {
   Future<void> fadeOut({required Duration duration}) async {
     if (!_player.playing) return;
     if (_hasTextureStemLoaded) {
-      unawaited(_texturePlayer.setVolume(0).catchError((_) {}));
+      unawaited(_texturePlayer!.setVolume(0).catchError((_) {}));
     }
     if (_hasEnergyStemLoaded) {
-      unawaited(_energyPlayer.setVolume(0).catchError((_) {}));
+      unawaited(_energyPlayer!.setVolume(0).catchError((_) {}));
     }
     await _fadeVolume(from: _player.volume, to: 0, duration: duration);
   }
@@ -566,6 +593,7 @@ class JustAudioPlayerService implements AudioPlayerService {
   Future<void> stop({
     Duration fadeOutDuration = const Duration(milliseconds: 1000),
   }) async {
+    _stemGeneration++;
     _cancelFade();
     _errorLatched = false;
     try {
@@ -597,10 +625,14 @@ class JustAudioPlayerService implements AudioPlayerService {
     _masterVolumeScale = volume.clamp(0.0, _maxPlayerVolume).toDouble();
     await _player.setVolume(_targetCoreVolume);
     if (_hasTextureStemLoaded) {
-      unawaited(_texturePlayer.setVolume(_targetTextureVolume).catchError((_) {}));
+      unawaited(
+        _texturePlayer!.setVolume(_targetTextureVolume).catchError((_) {}),
+      );
     }
     if (_hasEnergyStemLoaded) {
-      unawaited(_energyPlayer.setVolume(_targetEnergyVolume).catchError((_) {}));
+      unawaited(
+        _energyPlayer!.setVolume(_targetEnergyVolume).catchError((_) {}),
+      );
     }
   }
 
@@ -705,13 +737,13 @@ class JustAudioPlayerService implements AudioPlayerService {
       if (_hasTextureStemLoaded &&
           (vols.texture - _lastAppliedTextureVol).abs() >= 0.003) {
         _lastAppliedTextureVol = vols.texture;
-        futures.add(_texturePlayer.setVolume(vols.texture).catchError((_) {}));
+        futures.add(_texturePlayer!.setVolume(vols.texture).catchError((_) {}));
       }
 
       if (_hasEnergyStemLoaded &&
           (vols.energy - _lastAppliedEnergyVol).abs() >= 0.003) {
         _lastAppliedEnergyVol = vols.energy;
-        futures.add(_energyPlayer.setVolume(vols.energy).catchError((_) {}));
+        futures.add(_energyPlayer!.setVolume(vols.energy).catchError((_) {}));
       }
     }
 
@@ -720,7 +752,8 @@ class JustAudioPlayerService implements AudioPlayerService {
       futures.add(_applyAudioBoost(params.loudnessBoostDb));
     }
 
-    final eqChanged = _lastAppliedEqLow.isNaN ||
+    final eqChanged =
+        _lastAppliedEqLow.isNaN ||
         (params.eqLowDb - _lastAppliedEqLow).abs() >= 0.20 ||
         (params.eqMidDb - _lastAppliedEqMid).abs() >= 0.20 ||
         (params.eqHighDb - _lastAppliedEqHigh).abs() >= 0.20;
@@ -776,6 +809,7 @@ class JustAudioPlayerService implements AudioPlayerService {
 
   @override
   Future<void> dispose() async {
+    _stemGeneration++;
     _cancelFade();
     _tuneRampTimer?.cancel();
     _tuneRampTimer = null;
@@ -783,8 +817,8 @@ class JustAudioPlayerService implements AudioPlayerService {
     _speedSettleTimer = null;
     await _playerStateSubscription?.cancel();
     await _player.dispose();
-    await _texturePlayer.dispose();
-    await _energyPlayer.dispose();
+    await _texturePlayer?.dispose();
+    await _energyPlayer?.dispose();
     await _statusController.close();
   }
 }

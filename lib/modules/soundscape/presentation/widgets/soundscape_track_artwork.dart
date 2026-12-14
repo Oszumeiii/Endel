@@ -7,10 +7,12 @@ class SoundscapeTrackArtwork extends StatelessWidget {
     super.key,
     required this.track,
     this.selected = false,
+    this.size = 46,
   });
 
   final SoundscapeItem track;
   final bool selected;
+  final double size;
 
   static const _icons = <String, IconData>{
     'relax_calm_ambient_synthwave': Icons.surround_sound_outlined,
@@ -59,8 +61,8 @@ class SoundscapeTrackArtwork extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return ExcludeSemantics(
       child: Container(
-        width: 46,
-        height: 46,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(15),
           gradient: LinearGradient(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/language/generated/l10n.dart';
+import '../widgets/player_speed_dial.dart';
 import '../../../../core/services/switch_theme/switch_theme_cubit.dart';
 import '../../../../shared/themes/app_theme.dart';
 import '../../../settings/settings_screen.dart';
@@ -12,8 +13,8 @@ import '../../domain/entities/visual_theme_config.dart';
 import '../cubit/soundscape_cubit.dart';
 import '../cubit/soundscape_state.dart';
 import '../widgets/endel_visualizer.dart';
+import '../widgets/session_ring_clock.dart';
 import '../widgets/soundscape_category_bar.dart';
-import '../widgets/soundscape_mode_message.dart';
 import '../widgets/soundscape_player_panels.dart';
 import '../widgets/soundscape_hud_header.dart';
 import '../widgets/soundscape_track_sheet.dart';
@@ -33,9 +34,16 @@ class SoundscapeScreen extends StatelessWidget {
 }
 
 /// Timer updates rebuild only the clock; audio and visual controls keep their state.
-class SoundscapePlayerView extends StatelessWidget {
+class SoundscapePlayerView extends StatefulWidget {
   const SoundscapePlayerView({super.key, this.onToggleTheme});
   final VoidCallback? onToggleTheme;
+
+  @override
+  State<SoundscapePlayerView> createState() => _SoundscapePlayerViewState();
+}
+
+class _SoundscapePlayerViewState extends State<SoundscapePlayerView> {
+  bool _circularClock = false;
 
   Future<void> _showSettings(BuildContext context) async {
     final player = context.read<SoundscapeCubit>();
@@ -62,6 +70,13 @@ class SoundscapePlayerView extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: false,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      clipBehavior: Clip.antiAlias,
       builder: (_) => SoundscapeTrackSheet(cubit: cubit),
     );
   }
@@ -72,7 +87,11 @@ class SoundscapePlayerView extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => VisualSelectorSheet(cubit: cubit, state: cubit.state),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      builder: (_) => VisualSelectorSheet(cubit: cubit),
     );
   }
 
@@ -150,9 +169,9 @@ class SoundscapePlayerView extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            theme.colorScheme.surface.withValues(alpha: .85),
+                            const Color(0xFF080713).withValues(alpha: .85),
                             Colors.transparent,
-                            theme.colorScheme.surface.withValues(alpha: .95),
+                            const Color(0xFF080713).withValues(alpha: .95),
                           ],
                           stops: const [0, .35, 1],
                         ),
@@ -179,39 +198,32 @@ class SoundscapePlayerView extends StatelessWidget {
                                         c.selectedSoundscape ||
                                     p.audioStatus != c.audioStatus ||
                                     p.activeWaveStyle != c.activeWaveStyle,
-                                builder: (context, state) => Row(
-                                  children: [
-                                    Expanded(
-                                      child: SoundscapeHudHeader(
-                                        soundscape: state.selectedSoundscape,
-                                        audioStatus: state.audioStatus,
-                                        activeWaveStyle: state.activeWaveStyle,
-                                        isAutoVisual: state.isAutoVisual,
-                                        onTapSoundscape: () =>
-                                            _showTracks(context),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      key: const Key('settings_button'),
-                                      tooltip: s?.settings ?? 'Settings',
-                                      onPressed: () => _showSettings(context),
-                                      icon: const Icon(Icons.settings_outlined),
-                                    ),
-                                    if (onToggleTheme != null)
-                                      IconButton(
-                                        key: const Key('toggle_theme_button'),
-                                        tooltip:
-                                            theme.brightness == Brightness.dark
-                                            ? s?.lightMode ?? 'Light mode'
-                                            : s?.darkMode ?? 'Dark mode',
-                                        onPressed: onToggleTheme,
-                                        icon: Icon(
-                                          theme.brightness == Brightness.dark
-                                              ? Icons.light_mode_outlined
-                                              : Icons.dark_mode_outlined,
+                                builder: (context, state) => Padding(
+                                  padding: const EdgeInsets.only(right: 16),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: SoundscapeHudHeader(
+                                          soundscape: state.selectedSoundscape,
+                                          audioStatus: state.audioStatus,
+                                          activeWaveStyle:
+                                              state.activeWaveStyle,
+                                          isAutoVisual: state.isAutoVisual,
+                                          onTapSoundscape: () =>
+                                              _showTracks(context),
                                         ),
                                       ),
-                                  ],
+                                      PlayerSpeedDial(
+                                        onSettings: () =>
+                                            _showSettings(context),
+                                        availableHeight: constraints.maxHeight,
+                                        onTheme: widget.onToggleTheme,
+                                        onClock: () => setState(() {
+                                          _circularClock = !_circularClock;
+                                        }),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                               Padding(
@@ -236,44 +248,30 @@ class SoundscapePlayerView extends StatelessWidget {
                                     ),
                               ),
                               Expanded(
-                                child: ClipRect(
-                                  child: Center(
-                                    child: SingleChildScrollView(
-                                      child:
-                                          BlocSelector<
-                                            SoundscapeCubit,
-                                            SoundscapeState,
-                                            SoundscapeCategory
-                                          >(
-                                            selector: (state) =>
-                                                state.selectedCategory,
-                                            builder: (context, category) =>
-                                                SoundscapeModeMessage(
-                                                  category: category,
-                                                ),
-                                          ),
-                                    ),
-                                  ),
-                                ),
+                                child: _circularClock
+                                    ? const SessionRingClock()
+                                    : const SizedBox.expand(),
                               ),
                               ConstrainedBox(
                                 constraints: BoxConstraints(
                                   maxHeight: compact
-                                      ? constraints.maxHeight * .63
+                                      ? constraints.maxHeight * .35
                                       : largeText
-                                      ? 350
-                                      : 310,
+                                      ? 300
+                                      : 260,
                                 ),
                                 child: SingleChildScrollView(
                                   child: ClassicPlaybackControls(
+                                    circularClock: _circularClock,
+                                    onToggleClock: () => setState(() {
+                                      _circularClock = !_circularClock;
+                                    }),
                                     onTune: () => _showTune(context),
                                     onChooseVisual: () => _showVisuals(context),
                                   ),
                                 ),
                               ),
-                              SizedBox(
-                                height: constraints.maxHeight < 680 ? 8 : 20,
-                              ),
+                              SizedBox(height: 8),
                             ],
                           ),
                         ),
@@ -323,50 +321,49 @@ class SoundscapePlayerView extends StatelessWidget {
 class _PlayerVisualizer extends StatelessWidget {
   const _PlayerVisualizer();
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<SoundscapeCubit, SoundscapeState>(
-        buildWhen: (p, c) =>
-            p.isPlaying != c.isPlaying ||
-            p.activeWaveStyle != c.activeWaveStyle ||
-            p.tunePosition != c.tunePosition ||
-            p.selectedSoundscape != c.selectedSoundscape,
-        builder: (context, state) {
-          final source = state.selectedSoundscape.themeConfig;
-          final palette =
-              Theme.of(context).extension<LumaPalette>() ??
-              LumaPalette.standard;
-          final primary = palette.covers[
-            state.selectedCategory.index % palette.covers.length
-          ];
-          final config = state.tuneVisualParams.applyToTheme(
-            VisualThemeConfig(
-              waveStyle: source.waveStyle,
-              drawBackdrop: Theme.of(context).brightness == Brightness.dark,
-              primaryColor: primary,
-              accentColor:
-                  palette.covers[(state.selectedCategory.index + 1) %
-                      palette.covers.length],
-              waveSpeed: source.waveSpeed,
-              layerCount: source.layerCount,
-              baseRadiusFactor: source.baseRadiusFactor,
-              deformationIntensity: source.deformationIntensity,
-            ),
-          );
-          final cubit = context.read<SoundscapeCubit>();
-          return ColoredBox(
-            key: const Key('player_visual_background'),
-            color: Theme.of(context).colorScheme.surface,
-            child: SoundscapeVisualSurface(
-              child: EndelVisualizer(
-                isPlaying: state.isPlaying,
-                themeConfig: config,
-                activeWaveStyle: state.activeWaveStyle,
-                bpm: state.selectedCategory.bpm,
-                audioPositionStream: cubit.audioPositionStream,
-                audioVolumeStream: cubit.audioVolumeStream,
-              ),
-            ),
-          );
-        },
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<SoundscapeCubit, SoundscapeState>(
+    buildWhen: (p, c) =>
+        p.isPlaying != c.isPlaying ||
+        p.activeWaveStyle != c.activeWaveStyle ||
+        p.tunePosition != c.tunePosition ||
+        p.selectedSoundscape != c.selectedSoundscape,
+    builder: (context, state) {
+      final source = state.selectedSoundscape.themeConfig;
+      final palette =
+          Theme.of(context).extension<LumaPalette>() ?? LumaPalette.standard;
+      final primary =
+          palette.covers[state.selectedCategory.index % palette.covers.length];
+      final config = state.tuneVisualParams.applyToTheme(
+        VisualThemeConfig(
+          waveStyle: source.waveStyle,
+          drawBackdrop: Theme.of(context).brightness == Brightness.dark,
+          primaryColor: primary,
+          accentColor:
+              palette.covers[(state.selectedCategory.index + 1) %
+                  palette.covers.length],
+          waveSpeed: source.waveSpeed,
+          layerCount: source.layerCount,
+          baseRadiusFactor: source.baseRadiusFactor,
+          deformationIntensity: source.deformationIntensity,
+        ),
       );
+      final cubit = context.read<SoundscapeCubit>();
+      return ColoredBox(
+        key: const Key('player_visual_background'),
+        color: Theme.of(context).colorScheme.surface,
+        child: SoundscapeVisualSurface(
+          child: EndelVisualizer(
+            isPlaying: state.isPlaying,
+            themeConfig: config,
+            activeWaveStyle: state.activeWaveStyle,
+            bpm: state.selectedCategory.bpm,
+            audioPositionStream: cubit.audioPositionStream,
+            audioVolumeStream: cubit.audioVolumeStream,
+          ),
+        ),
+      );
+    },
+  );
 }

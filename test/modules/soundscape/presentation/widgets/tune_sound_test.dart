@@ -168,138 +168,147 @@ void main() {
     );
   });
 
-  group('TuneSoundSheet UI, fixed labels, responsive sizing & tap-outside dismiss', () {
-    testWidgets(
-      'displays identical 4 edge labels across all 5 modes without overflow on narrow screens',
-      (tester) async {
-        final audioService = _SpyAudioPlayerService();
-        final cubit = SoundscapeCubit(audioService: audioService);
-        addTearDown(cubit.close);
+  group(
+    'TuneSoundSheet UI, fixed labels, responsive sizing & tap-outside dismiss',
+    () {
+      testWidgets(
+        'displays identical 4 edge labels across all 5 modes without overflow on narrow screens',
+        (tester) async {
+          final audioService = _SpyAudioPlayerService();
+          final cubit = SoundscapeCubit(audioService: audioService);
+          addTearDown(() {
+            // Stream shutdown may still be queued in the widget test zone.
+            unawaited(cubit.close());
+          });
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: SizedBox(
-                  width: 280,
-                  height: 480,
-                  child: TuneSoundSheet(
-                    cubit: cubit,
-                    hapticEnabled: false,
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 280,
+                    height: 480,
+                    child: TuneSoundSheet(cubit: cubit, hapticEnabled: false),
                   ),
                 ),
               ),
             ),
-          ),
-        );
+          );
 
-        for (final category in SoundscapeCategory.values) {
-          await cubit.selectCategory(category);
-          await tester.pump();
+          for (final category in SoundscapeCategory.values) {
+            await tester.runAsync(() => cubit.selectCategory(category));
+            await tester.pump();
 
-          expect(find.text('INTENSE'), findsOneWidget);
-          expect(find.text('SOFT'), findsOneWidget);
-          expect(find.text('DENSE'), findsOneWidget);
-          expect(find.text('SPARSE'), findsOneWidget);
-          expect(tester.takeException(), isNull);
-        }
-      },
-    );
+            expect(find.text('INTENSE'), findsOneWidget);
+            expect(find.text('SOFT'), findsOneWidget);
+            expect(find.text('DENSE'), findsOneWidget);
+            expect(find.text('SPARSE'), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          }
+        },
+      );
 
-    testWidgets(
-      'dragging puck updates coordinates, visual theme, mixer params, stays open on release, and persists on tap-outside dismiss',
-      (tester) async {
-        final audioService = _SpyAudioPlayerService();
-        final cubit = SoundscapeCubit(audioService: audioService);
-        addTearDown(cubit.close);
-        await cubit.selectCategory(SoundscapeCategory.focus);
+      testWidgets(
+        'dragging puck updates coordinates, visual theme, mixer params, stays open on release, and persists on tap-outside dismiss',
+        (tester) async {
+          final audioService = _SpyAudioPlayerService();
+          final cubit = SoundscapeCubit(audioService: audioService);
+          addTearDown(() {
+            // Stream shutdown may still be queued in the widget test zone.
+            unawaited(cubit.close());
+          });
+          await tester.runAsync(
+            () => cubit.selectCategory(SoundscapeCategory.focus),
+          );
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => ElevatedButton(
-                  onPressed: () {
-                    showGeneralDialog<void>(
-                      context: context,
-                      barrierDismissible: true,
-                      barrierLabel: 'Dismiss',
-                      pageBuilder: (dialogContext, _, _) => Material(
-                        type: MaterialType.transparency,
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: GestureDetector(
-                                key: const Key('outside_barrier'),
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => Navigator.of(dialogContext).pop(),
-                                child: const SizedBox.expand(),
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => ElevatedButton(
+                    onPressed: () {
+                      showGeneralDialog<void>(
+                        context: context,
+                        barrierDismissible: true,
+                        barrierLabel: 'Dismiss',
+                        pageBuilder: (dialogContext, _, _) => Material(
+                          type: MaterialType.transparency,
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: GestureDetector(
+                                  key: const Key('outside_barrier'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () =>
+                                      Navigator.of(dialogContext).pop(),
+                                  child: const SizedBox.expand(),
+                                ),
                               ),
-                            ),
-                            Center(
-                              child: TuneSoundSheet(
-                                cubit: cubit,
-                                hapticEnabled: false,
+                              Center(
+                                child: TuneSoundSheet(
+                                  cubit: cubit,
+                                  hapticEnabled: false,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                  child: const Text('Open Tune'),
+                      );
+                    },
+                    child: const Text('Open Tune'),
+                  ),
                 ),
               ),
             ),
-          ),
-        );
+          );
 
-        await tester.tap(find.text('Open Tune'));
-        await tester.pumpAndSettle();
+          await tester.tap(find.text('Open Tune'));
+          await tester.pumpAndSettle();
 
-        final padFinder = find.byKey(const Key('tune_sound_pad'));
-        expect(padFinder, findsOneWidget);
+          final padFinder = find.byKey(const Key('tune_sound_pad'));
+          expect(padFinder, findsOneWidget);
 
-        final topLeft = tester.getTopLeft(padFinder);
-        final padRect = tester.getRect(padFinder);
+          final topLeft = tester.getTopLeft(padFinder);
+          final padRect = tester.getRect(padFinder);
 
-        // Drag to top-left corner (Dense + Intense => x ~ 0, y ~ 1)
-        final gesture = await tester.startGesture(padRect.center);
-        await gesture.moveTo(topLeft + const Offset(4, 4));
-        await tester.pump();
+          // Drag to top-left corner (Dense + Intense => x ~ 0, y ~ 1)
+          final gesture = await tester.startGesture(padRect.center);
+          await gesture.moveTo(topLeft + const Offset(4, 4));
+          await tester.pump();
 
-        expect(cubit.state.tunePosition.x, lessThan(0.1));
-        expect(cubit.state.tunePosition.y, greaterThan(0.9));
+          expect(cubit.state.tunePosition.x, lessThan(0.1));
+          expect(cubit.state.tunePosition.y, greaterThan(0.9));
 
-        // Modulated visual theme reflects Intense + Dense
-        final baseTheme = cubit.state.selectedSoundscape.themeConfig;
-        final modulated = cubit.state.modulatedThemeConfig;
-        expect(modulated.waveSpeed, greaterThan(baseTheme.waveSpeed));
-        expect(
-          modulated.layerCount,
-          greaterThanOrEqualTo(baseTheme.layerCount),
-        );
+          // Modulated visual theme reflects Intense + Dense
+          final baseTheme = cubit.state.selectedSoundscape.themeConfig;
+          final modulated = cubit.state.modulatedThemeConfig;
+          expect(modulated.waveSpeed, greaterThan(baseTheme.waveSpeed));
+          expect(
+            modulated.layerCount,
+            greaterThanOrEqualTo(baseTheme.layerCount),
+          );
 
-        // Release puck -> stays open so user can keep adjusting freely
-        await gesture.up();
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(find.byKey(const Key('tune_sound_pad')), findsOneWidget);
+          // Release puck -> stays open so user can keep adjusting freely
+          await gesture.up();
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(find.byKey(const Key('tune_sound_pad')), findsOneWidget);
 
-        // Tap outside -> dismisses and persists position in Storage
-        await tester.tapAt(const Offset(20, 20));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('tune_sound_pad')), findsNothing);
-        expect(
-          Storage.soundscapeTuneX(SoundscapeCategory.focus.id),
-          lessThan(0.1),
-        );
-        expect(
-          Storage.soundscapeTuneY(SoundscapeCategory.focus.id),
-          greaterThan(0.9),
-        );
-      },
-    );
-  });
+          // Tap outside -> dismisses and persists position in Storage
+          await tester.tapAt(const Offset(20, 20));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('tune_sound_pad')), findsNothing);
+          expect(
+            Storage.soundscapeTuneX(SoundscapeCategory.focus.id),
+            lessThan(0.1),
+          );
+          expect(
+            Storage.soundscapeTuneY(SoundscapeCategory.focus.id),
+            greaterThan(0.9),
+          );
+        },
+      );
+    },
+  );
 }
 
 class _SpyAudioPlayerService implements AudioPlayerService {

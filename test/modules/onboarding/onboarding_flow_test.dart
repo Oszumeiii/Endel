@@ -135,8 +135,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('splash and route default to a two-second duration', () {
-    const expectedDuration = Duration(seconds: 2);
+  test('splash and route allow the three-second intro animation', () {
+    const expectedDuration = Duration(seconds: 3);
 
     expect(const SplashScreen().splashDuration, expectedDuration);
     expect(

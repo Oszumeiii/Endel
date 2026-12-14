@@ -9,9 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rvc_mobile_application/core/language/generated/l10n.dart';
 import 'package:rvc_mobile_application/data/local/shared_prefs/storage.dart';
+import 'package:rvc_mobile_application/modules/settings/usage/listening_history.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/entities/soundscape_item.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/entities/tune_sound_config.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/enums/wave_style.dart';
+import 'package:rvc_mobile_application/modules/soundscape/domain/enums/soundscape_category.dart';
 import 'package:rvc_mobile_application/modules/soundscape/domain/services/audio_player_service.dart';
 import 'package:rvc_mobile_application/modules/soundscape/presentation/cubit/soundscape_cubit.dart';
 import 'package:rvc_mobile_application/modules/soundscape/presentation/screens/soundscape_screen.dart';
@@ -68,6 +70,19 @@ class PlayerTestAudio extends AudioPlayerService {
   Future<void> dispose() async => statuses.close();
 }
 
+class _TestListeningTracker extends Fake implements ListeningTracker {
+  @override
+  void setPlaying(bool playing) {}
+
+  @override
+  Future<void> close() async {}
+}
+
+SoundscapeCubit _playerCubit(PlayerTestAudio audio) => SoundscapeCubit(
+  audioService: audio,
+  listeningTracker: _TestListeningTracker(),
+);
+
 Widget buildPlayerTestApp(
   SoundscapeCubit cubit, {
   bool dark = true,
@@ -100,9 +115,13 @@ Widget buildPlayerTestApp(
 
 Future<void> tapPlayer(WidgetTester tester, String key) async {
   final finder = find.byKey(Key(key));
-  await tester.ensureVisible(finder);
+  final visibility = tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+  await visibility;
   await tester.tap(finder);
-  await tester.pumpAndSettle();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
 }
 
 void main() {
@@ -116,22 +135,38 @@ void main() {
   setUp(() async {
     await (await SharedPreferences.getInstance()).clear();
   });
-  tearDown(() async => cubit.close());
+  void playerWidgetTest(
+    String description,
+    Future<void> Function(WidgetTester) body,
+  ) {
+    testWidgets(description, (tester) async {
+      try {
+        await body(tester);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        // The timer is cancelled synchronously. Stream shutdown can wait for
+        // listeners in the widget test's fake async zone.
+        unawaited(cubit.close());
+        await tester.pump();
+      }
+    });
+  }
 
-  test('every registered track has distinct artwork', () {
+  test('every registered track has distinct artwork', () async {
     audio = PlayerTestAudio();
-    cubit = SoundscapeCubit(audioService: audio);
+    cubit = _playerCubit(audio);
     final tracks = SoundscapeRegistry.allSoundscapes;
     final icons = tracks.map(SoundscapeTrackArtwork.iconFor).toSet();
     expect(icons, hasLength(tracks.length));
     expect(icons, isNot(contains(Icons.audiotrack_rounded)));
+    await cubit.close();
   });
 
-  testWidgets(
+  playerWidgetTest(
     'theme toggle updates player and sheets without resetting playback',
     (tester) async {
       audio = PlayerTestAudio();
-      cubit = SoundscapeCubit(audioService: audio);
+      cubit = _playerCubit(audio);
       var dark = true;
       late StateSetter updateTheme;
       await tester.pumpWidget(
@@ -146,7 +181,8 @@ void main() {
           },
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       await tapPlayer(tester, 'play_pause_button');
       final selected = cubit.state.selectedSoundscape;
       await tapPlayer(tester, 'toggle_theme_button');
@@ -186,7 +222,8 @@ void main() {
         Brightness.light,
       );
       await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       await tapPlayer(tester, 'toggle_theme_button');
       expect(
         Theme.of(tester.element(find.byType(SoundscapeHudHeader))).brightness,
@@ -200,44 +237,78 @@ void main() {
         findsNothing,
       );
       expect(cubit.state.isPlaying, isTrue);
-      await tapPlayer(tester, 'stop_session_button');
+      await tester.longPress(find.byKey(const Key('play_pause_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
     },
   );
 
-  testWidgets('timer changes and Zen mode preserve playback independently', (
+  playerWidgetTest(
+    'timer changes and Zen mode preserve playback independently',
+    (tester) async {
+      audio = PlayerTestAudio();
+      cubit = _playerCubit(audio);
+      await tester.pumpWidget(buildPlayerTestApp(cubit));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const Key('session_timer_button')), findsOneWidget);
+      expect(find.text('15 min'), findsNothing);
+      expect(find.byKey(const Key('audio_player_panel')), findsOneWidget);
+      await tapPlayer(tester, 'play_pause_button');
+      expect(cubit.state.isPlaying, isTrue);
+      await tapPlayer(tester, 'session_timer_button');
+      await tester.tap(find.text('15 min'));
+      await tester.pump();
+      await tapPlayer(tester, 'apply_session_duration');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(cubit.state.selectedDuration, const Duration(minutes: 15));
+      expect(cubit.state.isPlaying, isTrue);
+      expect(audio.plays, 1);
+      await tapPlayer(tester, 'clock_mode_button');
+      expect(find.byKey(const Key('session_ring_clock')), findsOneWidget);
+      expect(cubit.state.isPlaying, isTrue);
+      expect(cubit.state.selectedDuration, const Duration(minutes: 15));
+      await tapPlayer(tester, 'enter_zen_canvas');
+      expect(cubit.state.isControlsVisible, isFalse);
+      await tester.pump();
+      expect(find.byKey(const Key('audio_player_panel')), findsNothing);
+      expect(cubit.state.isPlaying, isTrue);
+      await tapPlayer(tester, 'exit_zen_button');
+      expect(find.byKey(const Key('session_ring_clock')), findsOneWidget);
+      await tapPlayer(tester, 'clock_mode_button');
+      expect(find.byKey(const Key('session_ring_clock')), findsNothing);
+      expect(find.byKey(const Key('audio_player_panel')), findsOneWidget);
+      await tester.longPress(find.byKey(const Key('play_pause_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(cubit.state.isPlaying, isFalse);
+      expect(cubit.state.remainingDuration, cubit.state.selectedDuration);
+    },
+  );
+
+  playerWidgetTest('Pomodoro uses its rhythm picker from the toolbar', (
     tester,
   ) async {
-    audio = PlayerTestAudio();
-    cubit = SoundscapeCubit(audioService: audio);
-    await tester.pumpWidget(buildPlayerTestApp(cubit));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('session_timer_panel')), findsOneWidget);
-    expect(find.byKey(const Key('audio_player_panel')), findsOneWidget);
-    await tapPlayer(tester, 'play_pause_button');
-    expect(cubit.state.isPlaying, isTrue);
-    await tester.ensureVisible(find.text('15M'));
-    await tester.tap(find.text('15M'));
-    await tester.pumpAndSettle();
-    expect(cubit.state.selectedDuration, const Duration(minutes: 15));
-    expect(cubit.state.isPlaying, isTrue);
-    expect(audio.plays, 1);
-    await tapPlayer(tester, 'enter_zen_canvas');
-    expect(cubit.state.isControlsVisible, isFalse);
+    await tester.pumpWidget(
+      buildPlayerTestApp(cubit = _playerCubit(PlayerTestAudio())),
+    );
     await tester.pump();
-    expect(find.byKey(const Key('audio_player_panel')), findsNothing);
-    expect(cubit.state.isPlaying, isTrue);
-    await tapPlayer(tester, 'exit_zen_button');
-    expect(find.byKey(const Key('audio_player_panel')), findsOneWidget);
-    await tapPlayer(tester, 'stop_session_button');
-    expect(cubit.state.isPlaying, isFalse);
-    expect(cubit.state.remainingDuration, cubit.state.selectedDuration);
+    await tester.runAsync(
+      () => cubit.selectCategory(SoundscapeCategory.pomodoro),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('session_timer_button')), findsNothing);
+    await tapPlayer(tester, 'pomodoro_selector');
+    expect(find.byKey(const Key('pomodoro_choices')), findsOneWidget);
   });
 
-  testWidgets('settings icon is visible and active', (tester) async {
+  playerWidgetTest('settings icon is visible and active', (tester) async {
     audio = PlayerTestAudio();
-    cubit = SoundscapeCubit(audioService: audio);
+    cubit = _playerCubit(audio);
     await tester.pumpWidget(buildPlayerTestApp(cubit));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
     expect(
@@ -249,41 +320,57 @@ void main() {
     expect(find.byTooltip('Settings'), findsOneWidget);
   });
 
-  testWidgets('track picker, effect gallery and auto mode stay connected', (
-    tester,
-  ) async {
-    audio = PlayerTestAudio();
-    cubit = SoundscapeCubit(audioService: audio);
-    await tester.pumpWidget(buildPlayerTestApp(cubit));
-    await tester.pumpAndSettle();
-    final track = cubit.state.availableSoundscapes[1];
-    await tapPlayer(tester, 'choose_track_button');
-    await tapPlayer(tester, 'track_${track.id}');
-    expect(cubit.state.selectedSoundscape.id, track.id);
-    await tapPlayer(tester, 'choose_visual_button');
-    await tapPlayer(tester, 'visual_bloom');
-    expect(cubit.state.manualWaveStyle, WaveStyle.bloom);
-    await tapPlayer(tester, 'choose_visual_button');
-    await tester.ensureVisible(find.byKey(const Key('visual_orbit')));
-    await tapPlayer(tester, 'visual_orbit');
-    expect(cubit.state.manualWaveStyle, WaveStyle.orbit);
-    await tapPlayer(tester, 'choose_visual_button');
-    await tapPlayer(tester, 'visual_auto');
-    expect(cubit.state.manualWaveStyle, isNull);
-    await tapPlayer(tester, 'tune_sound_button');
-    expect(find.byKey(const Key('tune_sound_pad')), findsOneWidget);
-    await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('tune_sound_pad')), findsNothing);
-  });
+  playerWidgetTest(
+    'track picker, effect gallery and auto mode stay connected',
+    (tester) async {
+      audio = PlayerTestAudio();
+      cubit = _playerCubit(audio);
+      await tester.pumpWidget(buildPlayerTestApp(cubit));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final track = cubit.state.availableSoundscapes[1];
+      await tapPlayer(tester, 'choose_track_button');
+      await tapPlayer(tester, 'track_${track.id}');
+      expect(cubit.state.selectedSoundscape.id, track.id);
+      await tapPlayer(tester, 'choose_visual_button');
+      await tester.tap(find.text('Geometric'));
+      await tester.pump();
+      expect(find.byKey(const Key('visual_aurora')), findsNothing);
+      expect(find.byKey(const Key('visual_mesh')), findsOneWidget);
+      await tapPlayer(tester, 'visual_bloom');
+      expect(cubit.state.manualWaveStyle, WaveStyle.bloom);
+      await tapPlayer(tester, 'choose_visual_button');
+      await tapPlayer(tester, 'visual_orbit');
+      expect(cubit.state.manualWaveStyle, WaveStyle.orbit);
+      await tapPlayer(tester, 'choose_visual_button');
+      await tapPlayer(tester, 'visual_auto');
+      expect(cubit.state.manualWaveStyle, isNull);
+      expect(
+        tester
+            .widget<SwitchListTile>(find.byKey(const Key('visual_auto')))
+            .value,
+        isTrue,
+      );
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tapPlayer(tester, 'tune_sound_button');
+      expect(find.byKey(const Key('tune_sound_pad')), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const Key('tune_sound_pad')), findsNothing);
+    },
+  );
 
-  testWidgets(
+  playerWidgetTest(
     'loading prevents duplicate playback and errors stay actionable',
     (tester) async {
       audio = PlayerTestAudio();
-      cubit = SoundscapeCubit(audioService: audio);
+      cubit = _playerCubit(audio);
       await tester.pumpWidget(buildPlayerTestApp(cubit));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       audio.update(AudioEngineStatus.loading);
       await tester.pump();
       await tester.pump();
@@ -294,44 +381,61 @@ void main() {
         isNull,
       );
       audio.update(AudioEngineStatus.error);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(
         find.text('Unable to play audio. Please try again.'),
         findsOneWidget,
       );
       await tapPlayer(tester, 'play_pause_button');
       expect(cubit.state.isPlaying, isTrue);
-      await tapPlayer(tester, 'stop_session_button');
+      await tester.longPress(find.byKey(const Key('play_pause_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
     },
   );
 
   for (final dark in [true, false]) {
-    testWidgets(
+    playerWidgetTest(
       '${dark ? 'Dark' : 'Light'} UI and sheets support 320px and large text',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(320, 640));
         addTearDown(() => tester.binding.setSurfaceSize(null));
         audio = PlayerTestAudio();
-        cubit = SoundscapeCubit(audioService: audio);
+        cubit = _playerCubit(audio);
         await tester.pumpWidget(
           buildPlayerTestApp(cubit, dark: dark, textScale: 1.5),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
         expect(tester.takeException(), isNull);
         await tapPlayer(tester, 'choose_track_button');
         expect(find.byType(SoundscapeTrackArtwork), findsWidgets);
         expect(tester.takeException(), isNull);
         await tapPlayer(tester, 'track_${cubit.state.selectedSoundscape.id}');
         await tapPlayer(tester, 'choose_visual_button');
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('visual_silk')),
+          180,
+          scrollable: find.descendant(
+            of: find.byKey(const Key('visual_space_scroll')),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Scrollable &&
+                  widget.axisDirection == AxisDirection.down,
+            ),
+          ),
+        );
         await tapPlayer(tester, 'visual_silk');
         expect(tester.takeException(), isNull);
         await tapPlayer(tester, 'tune_sound_button');
         expect(tester.takeException(), isNull);
         await tester.tap(find.byTooltip('Close'));
-        await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('CUSTOM'));
-        await tester.tap(find.text('CUSTOM'));
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tapPlayer(tester, 'clock_mode_button');
+        expect(find.byKey(const Key('session_ring_clock')), findsOneWidget);
+        await tapPlayer(tester, 'session_timer_button');
         expect(tester.takeException(), isNull);
         tester
             .widget<CupertinoTimerPicker>(
@@ -339,66 +443,71 @@ void main() {
             )
             .onTimerDurationChanged(const Duration(hours: 8));
         await tester.pump();
-        await tester.ensureVisible(find.text('APPLY'));
-        await tester.tap(find.text('APPLY'));
-        await tester.pumpAndSettle();
+        await tapPlayer(tester, 'apply_session_duration');
         expect(cubit.state.selectedDuration, const Duration(hours: 8));
       },
     );
   }
 
-  testWidgets(
-    'original layout places tracks above and selectors above centered playback',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      audio = PlayerTestAudio();
-      cubit = SoundscapeCubit(audioService: audio);
-      await tester.pumpWidget(buildPlayerTestApp(cubit));
-      await tester.pumpAndSettle();
-      final track = tester.getRect(
-        find.byKey(const Key('choose_track_button')),
-      );
-      final category = tester.getRect(find.byKey(const Key('category_relax')));
-      final visuals = tester.getRect(
-        find.byKey(const Key('choose_visual_button')),
-      );
-      final timer = tester.getRect(
-        find.byKey(const Key('session_timer_panel')),
-      );
-      final clock = tester.getRect(find.byKey(const Key('session_clock')));
-      final play = tester.getRect(find.byKey(const Key('play_pause_button')));
-      expect(track.top, lessThan(30));
-      expect(category.top, greaterThan(track.top));
-      expect(visuals.top - category.bottom, greaterThan(844 * .35));
-      expect(timer.top, greaterThan(visuals.top));
-      expect(clock.top, greaterThan(timer.top));
-      expect(play.top, greaterThan(clock.top));
-      expect(play.center.dx, closeTo(195, 1));
-      expect(find.text('15M'), findsOneWidget);
-      expect(
-        find.byKey(const Key('play_pause_button')).hitTestable(),
-        findsOneWidget,
-      );
-    },
-  );
-
-  testWidgets('wide layouts preserve the original top and bottom controls', (
+  playerWidgetTest('portrait layout aligns tools and centers playback', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(1024, 768));
+    await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     audio = PlayerTestAudio();
-    cubit = SoundscapeCubit(audioService: audio);
+    cubit = _playerCubit(audio);
     await tester.pumpWidget(buildPlayerTestApp(cubit));
-    await tester.pumpAndSettle();
-    final visual = tester.getSize(find.byKey(const Key('enter_zen_canvas')));
-    final controls = tester.getRect(
-      find.byKey(const Key('audio_player_panel')),
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final track = tester.getRect(find.byKey(const Key('choose_track_button')));
+    final category = tester.getRect(find.byKey(const Key('category_relax')));
+    final visuals = tester.getRect(
+      find.byKey(const Key('choose_visual_button')),
     );
-    expect(visual, const Size(1024, 768));
-    expect(controls.height, lessThan(310));
-    expect(controls.bottom, greaterThan(740));
-    expect(tester.takeException(), isNull);
+    final timer = tester.getRect(find.byKey(const Key('session_timer_button')));
+    final clock = tester.getRect(find.byKey(const Key('session_clock')));
+    final play = tester.getRect(find.byKey(const Key('play_pause_button')));
+    expect(track.top, lessThan(30));
+    expect(category.top, greaterThan(track.top));
+    expect(visuals.top - category.bottom, greaterThan(844 * .35));
+    expect(timer.top, closeTo(visuals.top, 1));
+    final quickVisuals = find.byKey(const Key('visual_quick_selector'));
+    expect(tester.getBottomLeft(quickVisuals).dy, lessThan(timer.top));
+    for (final label in ['Timer', 'Tune Sound', 'Visuals', 'Clock']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const ValueKey('quick_visual_aurora')));
+    await tester.pump();
+    expect(cubit.state.manualWaveStyle, WaveStyle.aurora);
+    expect(clock.bottom, lessThan(timer.top));
+    expect(find.byKey(const Key('stop_session_button')), findsNothing);
+    expect(play.center.dy, closeTo(clock.center.dy, 1));
+    expect(play.center.dx, greaterThan(clock.center.dx));
+    expect(find.text('15 min'), findsNothing);
+    expect(
+      find.byKey(const Key('play_pause_button')).hitTestable(),
+      findsOneWidget,
+    );
   });
+
+  playerWidgetTest(
+    'wide layouts preserve the original top and bottom controls',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1024, 768));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      audio = PlayerTestAudio();
+      cubit = _playerCubit(audio);
+      await tester.pumpWidget(buildPlayerTestApp(cubit));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final visual = tester.getSize(find.byKey(const Key('enter_zen_canvas')));
+      final controls = tester.getRect(
+        find.byKey(const Key('audio_player_panel')),
+      );
+      expect(visual, const Size(1024, 768));
+      expect(controls.height, lessThan(340));
+      expect(controls.bottom, greaterThan(740));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

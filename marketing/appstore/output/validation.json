@@ -8,7 +8,7 @@
         2868
       ],
       "mode": "RGB",
-      "bytes": 2124227,
+      "bytes": 2303689,
       "passed": true
     },
     {
@@ -18,7 +18,7 @@
         2868
       ],
       "mode": "RGB",
-      "bytes": 2035895,
+      "bytes": 2065928,
       "passed": true
     },
     {
@@ -28,37 +28,17 @@
         2868
       ],
       "mode": "RGB",
-      "bytes": 2179016,
+      "bytes": 1946496,
       "passed": true
     },
     {
-      "file": "04-a-gentler-start.png",
+      "file": "04-find-your-rhythm.png",
       "size": [
         1320,
         2868
       ],
       "mode": "RGB",
-      "bytes": 2397556,
-      "passed": true
-    },
-    {
-      "file": "05-shape-your-sound.png",
-      "size": [
-        1320,
-        2868
-      ],
-      "mode": "RGB",
-      "bytes": 1688589,
-      "passed": true
-    },
-    {
-      "file": "06-set-the-atmosphere.png",
-      "size": [
-        1320,
-        2868
-      ],
-      "mode": "RGB",
-      "bytes": 1789212,
+      "bytes": 2039241,
       "passed": true
     }
   ]
