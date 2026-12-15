@@ -1,0 +1,39 @@
+{
+  "tool": "built-in image_gen",
+  "basePrompt": "Use case: stylized-concept. Asset type: one square audio cover illustration for RESONA, a dark navy and purple ambient sound mobile app. Make a finished full bleed square illustration that remains recognizable as a small thumbnail. Style: premium cinematic painterly 3D, soft diffused atmospheric lighting, tactile matte surfaces, restrained fine film grain, rich deep indigo shadows and muted lavender highlights, a single strong focal subject and generous calm negative space. No text, letters, numbers, titles, logo, watermark, UI, border, collage, grid or humans. Scene: ",
+  "scenes": {
+    "relax_calm_ambient_synthwave": "A serene violet dusk horizon with a luminous lavender sun reflected on very still water, softly layered atmospheric hills and a subtle warm peach glow.",
+    "relax_a_shade": "The shelter of a single broad leafy tree beside a quiet lake, softly dappled violet shade and muted sage foliage, warm light filtered through leaves.",
+    "relax_city_lights": "A quiet city skyline at blue hour reflected in a rain-wet canal, a few soft lavender and amber window lights, tranquil evening haze.",
+    "relax_find_peace": "Three smooth balanced river stones beside a still reflecting pool and moss, a single soft lotus petal, gentle lavender mist.",
+    "relax_ambient_hope": "First warm peach sunrise breaking through lavender mountain mist, a clear luminous horizon and soft rolling hills, an uplifting open sky.",
+    "relax_monoliths": "Two immense dark smooth basalt monoliths standing in a quiet misty plain, lavender sky and a sliver of warm light between the stones.",
+    "focus_candle_smoke_slow_jam": "One lit amber candle on a dark desk, an elegant curl of lavender smoke rising into indigo shadows, warm intimate stillness.",
+    "focus_beach": "A clean sunlit turquoise coastline seen from a low coastal cliff, one pale sandy cove and a calm lavender-blue horizon.",
+    "focus_quiet_keys": "A close view of a few ivory and charcoal piano keys lit by a soft cool window glow, deep indigo surroundings and a gentle lavender reflection.",
+    "focus_rain_on_the_sill": "Raindrops beading on a dark window above a simple windowsill, one small leaf on the sill, soft lavender-blue outdoor bokeh.",
+    "focus_velour_midnight": "Rich midnight plum velvet fabric sculpted into smooth flowing folds, a soft silver-lavender crescent of reflected light, quiet tactile luxury.",
+    "focus_window_seat_study": "An open blank book on a wide window seat overlooking a peaceful violet evening landscape, a warm desk lamp and soft architectural shadows.",
+    "sleep_rain_meditation": "Gentle nighttime rainfall rippling a still forest pond, a single broad leaf in the foreground, indigo haze and muted moonlight.",
+    "sleep_first_snow": "A solitary fir tree under the first soft snowfall beside a smooth snowy hillside at blue hour, hushed powder-blue and lavender stillness.",
+    "sleep_into_the_caves": "The inside of a sheltered smooth rock cave opening toward a dim moonlit pool, deep navy layered stone and gentle violet reflected light.",
+    "sleep_night_garden_nocturne": "A nocturnal garden of delicate pale jasmine blooms and dark leafy silhouettes under a small crescent moon, soft lavender moonlit haze.",
+    "sleep_slow_tide": "Slow gentle ocean waves curling over a dark sandy shore under moonlight, broad simple shapes, soft indigo and lavender reflections.",
+    "sleep_deep_sea": "An underwater descent into a serene deep navy ocean, one soft shaft of blue light from the surface and quiet layered depths, no creatures.",
+    "activity_back_pocket": "A pair of compact plum headphones resting against the fold of an indigo denim jacket, warm golden edge light, a relaxed rhythmic composition.",
+    "activity_bright_weather_club": "A radiant warm sun over a bright terracotta walking path through soft lavender and sage hills, fresh uplifting open-air motion.",
+    "activity_back_to_the_80s": "A single vintage cassette tape with blank labels on a deep indigo surface, restrained neon magenta and violet rim lighting, subtle retro geometry.",
+    "activity_final_level": "An abstract ascending stairway of luminous violet and coral blocks toward a bright distant doorway, a bold arcade-like perspective and energizing composition.",
+    "activity_dance_activate": "A luminous flowing ribbon of electric violet and warm coral light tracing a single dynamic dance-like arc across a dark indigo space.",
+    "activity_morning_lap": "A curved running track beside a peaceful lake in the soft golden dawn, clean lavender lane shapes, a rising sun and fresh mist, no people.",
+    "adhd_glacier_breath": "A monumental blue glacier rising above glassy still water, one soft airy cloud, cool powder-blue and lavender light, steady quiet grounded composition.",
+    "adhd_balance": "Two smooth rounded stones in perfect balance reflected in a still shallow pool, soft sage and lavender hills, centered calm visual rhythm.",
+    "adhd_library_hush": "A warm reading alcove framed by a few tall dark bookshelves, one soft amber lamp above a closed blank book, indigo shadows and quiet refuge.",
+    "adhd_chill_cold": "A single translucent frosted ice sphere resting on a smooth slate surface, pale lavender light and clean cool blue shadows, crisp restrained composition.",
+    "adhd_rain_window_notes": "An open blank notebook and a simple pencil beside a rain-streaked window, cool lavender daylight and a soft warm light on the paper.",
+    "adhd_still_desk": "A minimal walnut desk with one closed blank notebook and a small smooth stone, muted lavender wall and gentle warm window light, grounded symmetry."
+  },
+  "promptOverrides": {
+    "relax_calm_ambient_synthwave": "Use case: stylized-concept. Asset type: square audio cover illustration for the RESONA ambient sound app, usable at 46px thumbnail and larger. Create ONE finished square cover for audio 'Calm Ambient': warm synthwave pads drifting into tranquil stillness. Scene: a serene violet dusk horizon with a luminous lavender sun reflected on very still water, softly layered atmospheric hills, subtle warm peach glow. Style: premium cinematic painterly 3D landscape, soft diffused light, tactile matte gradients, restrained fine film grain, rich deep indigo shadows and muted lavender highlights consistent with a dark navy purple wellness app. Strong simple composition with one recognizable focal point, generous breathing room, full bleed square image, no border. No words, letters, logos, watermark, album typography, interface, collage, grid, humans. Generate the image and make the local output file available for copying into project assets."
+  }
+}

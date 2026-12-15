@@ -6,6 +6,8 @@ import '../../domain/enums/soundscape_category.dart';
 const List<SoundscapeItem> relaxSoundscapes = [
   SoundscapeItem(
     id: 'relax_calm_ambient_synthwave',
+    artworkAsset:
+        'assets/images/audio_covers/relax_calm_ambient_synthwave.webp',
     title: 'Calm Ambient',
     subtitle: 'Warm synthwave pads drifting into tranquil stillness',
     category: SoundscapeCategory.relax,
@@ -14,6 +16,7 @@ const List<SoundscapeItem> relaxSoundscapes = [
   ),
   SoundscapeItem(
     id: 'relax_a_shade',
+    artworkAsset: 'assets/images/audio_covers/relax_a_shade.webp',
     title: 'A Shade',
     subtitle: 'Soft shaded harmonies easing tension and fatigue',
     category: SoundscapeCategory.relax,
@@ -22,6 +25,7 @@ const List<SoundscapeItem> relaxSoundscapes = [
   ),
   SoundscapeItem(
     id: 'relax_city_lights',
+    artworkAsset: 'assets/images/audio_covers/relax_city_lights.webp',
     title: 'City Lights',
     subtitle: 'Distant evening glow soothing a busy mind',
     category: SoundscapeCategory.relax,
@@ -30,6 +34,7 @@ const List<SoundscapeItem> relaxSoundscapes = [
   ),
   SoundscapeItem(
     id: 'relax_find_peace',
+    artworkAsset: 'assets/images/audio_covers/relax_find_peace.webp',
     title: 'Find Peace',
     subtitle: 'Gentle restorative tones for quiet reflection',
     category: SoundscapeCategory.relax,
@@ -38,6 +43,7 @@ const List<SoundscapeItem> relaxSoundscapes = [
   ),
   SoundscapeItem(
     id: 'relax_ambient_hope',
+    artworkAsset: 'assets/images/audio_covers/relax_ambient_hope.webp',
     title: 'Ambient Hope',
     subtitle: 'Luminous melodic warmth uplifting your mood',
     category: SoundscapeCategory.relax,
@@ -46,6 +52,7 @@ const List<SoundscapeItem> relaxSoundscapes = [
   ),
   SoundscapeItem(
     id: 'relax_monoliths',
+    artworkAsset: 'assets/images/audio_covers/relax_monoliths.webp',
     title: 'Monoliths',
     subtitle: 'Spacious resonant chords grounding body and mind',
     category: SoundscapeCategory.relax,

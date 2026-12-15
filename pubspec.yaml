@@ -94,6 +94,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/audio_covers/
     - assets/icons/
     - assets/lotties/
     - assets/audio/relax/

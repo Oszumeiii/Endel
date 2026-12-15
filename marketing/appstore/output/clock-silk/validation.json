@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "files": [
+    {
+      "file": "01-main-clock-silk.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "bytes": 2001255,
+      "passed": true
+    }
+  ]
+}

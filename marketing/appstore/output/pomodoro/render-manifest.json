@@ -1,0 +1,40 @@
+{
+  "app": "RESONA",
+  "locale": "en",
+  "size": [
+    1320,
+    2868
+  ],
+  "files": [
+    {
+      "filename": "01-pomodoro-focus.png",
+      "capture": "pomodoro.png",
+      "captureSha256": "754ddadb762bee20db7853ed25ca7829732e1f76d9eadd986b5e4b2d9e7349d9",
+      "headline": "Deep focus. Gentle breaks.",
+      "bad": [],
+      "natural": [
+        1206,
+        2622
+      ],
+      "rendered": [
+        264,
+        574
+      ]
+    },
+    {
+      "filename": "02-pomodoro-rhythms.png",
+      "capture": "pomodoro-modes.png",
+      "captureSha256": "c6ddf514305a6de28d393c9a53f10f986e8a372f84a18e2cbe8849f7df6ab151",
+      "headline": "Your focus. Your own pace.",
+      "bad": [],
+      "natural": [
+        1206,
+        2622
+      ],
+      "rendered": [
+        272,
+        591
+      ]
+    }
+  ]
+}

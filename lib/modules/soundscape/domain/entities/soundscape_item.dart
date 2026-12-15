@@ -13,6 +13,7 @@ class SoundscapeItem {
     required this.subtitle,
     required this.category,
     this.audioFile,
+    this.artworkAsset,
     String? audioPath,
     this.themeOverride,
     VisualThemeConfig? themeConfig,
@@ -26,6 +27,9 @@ class SoundscapeItem {
   final String subtitle;
   final SoundscapeCategory category;
   final String? audioFile;
+
+  /// Bundled cover for this audio, shared when the same audio is reused.
+  final String? artworkAsset;
   final String? _audioPath;
   final VisualThemeConfig? _themeConfig;
   final VisualThemeConfig? themeOverride;
@@ -57,6 +61,7 @@ class SoundscapeItem {
     String? subtitle,
     SoundscapeCategory? category,
     String? audioFile,
+    String? artworkAsset,
     String? audioPath,
     VisualThemeConfig? Function()? themeOverride,
     bool? isRemote,
@@ -68,6 +73,7 @@ class SoundscapeItem {
       subtitle: subtitle ?? this.subtitle,
       category: category ?? this.category,
       audioFile: audioFile ?? this.audioFile,
+      artworkAsset: artworkAsset ?? this.artworkAsset,
       audioPath: audioPath ?? _audioPath,
       themeConfig: themeOverride != null ? themeOverride() : _themeConfig,
       isRemote: isRemote ?? this.isRemote,

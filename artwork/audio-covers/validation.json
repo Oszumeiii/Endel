@@ -1,0 +1,45 @@
+{
+  "covers": {
+    "passed": true,
+    "count": 30,
+    "registeredTracks": 36,
+    "dimensions": [
+      512,
+      512
+    ],
+    "format": "WebP",
+    "mode": "RGB",
+    "totalBytes": 840854,
+    "distinctImages": 30
+  },
+  "assetAndHeaderTests": {
+    "passed": true,
+    "tests": 6
+  },
+  "realWidgetCapture": {
+    "passed": true,
+    "tests": 1,
+    "images": [
+      "player-preview.png",
+      "tracks-preview.png"
+    ]
+  },
+  "staticAnalysis": {
+    "passed": true,
+    "issues": 0
+  },
+  "existingPlayerSuite": {
+    "passed": 4,
+    "failed": 7,
+    "baselinePassed": 4,
+    "baselineFailed": 7,
+    "baselineCommit": "b243640d3d4589b84533e3e3a722d985b28b0e31",
+    "note": "The same seven failures were reproduced using unmodified HEAD source in an isolated temporary project. Old tests look for settings, clock and visual-gallery controls that are absent from the current layout."
+  },
+  "artworkDisplay": "audio picker only; original main header restored",
+  "pickerOnlyVerification": {
+    "passed": true,
+    "headerTests": 1,
+    "captureTests": 1
+  }
+}

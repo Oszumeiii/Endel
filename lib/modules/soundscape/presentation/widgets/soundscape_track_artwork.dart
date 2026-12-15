@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/soundscape_item.dart';
 
-/// Stable, track-specific artwork independent of the chosen visual effect.
+/// Bundled audio covers stay the same when the visual effect changes.
 class SoundscapeTrackArtwork extends StatelessWidget {
   const SoundscapeTrackArtwork({
     super.key,
@@ -76,12 +76,31 @@ class SoundscapeTrackArtwork extends StatelessWidget {
             color: colors.primary.withValues(alpha: selected ? .5 : .16),
           ),
         ),
-        child: Icon(
-          iconFor(track),
-          size: 24,
-          color: selected ? colors.onPrimary : colors.onPrimaryContainer,
-        ),
+        clipBehavior: Clip.antiAlias,
+        child: track.artworkAsset == null
+            ? _fallback(context)
+            : Image.asset(
+                track.artworkAsset!,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+                    .ceil()
+                    .clamp(1, 512)
+                    .toInt(),
+                errorBuilder: (context, error, stackTrace) =>
+                    _fallback(context),
+              ),
       ),
+    );
+  }
+
+  Widget _fallback(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Icon(
+      iconFor(track),
+      size: size * .52,
+      color: selected ? colors.onPrimary : colors.onPrimaryContainer,
     );
   }
 }

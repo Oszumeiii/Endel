@@ -6,6 +6,7 @@ import '../../domain/enums/soundscape_category.dart';
 const List<SoundscapeItem> adhdSoundscapes = [
   SoundscapeItem(
     id: 'adhd_glacier_breath',
+    artworkAsset: 'assets/images/audio_covers/adhd_glacier_breath.webp',
     title: 'Glacier Breath',
     subtitle: 'Cool steady ambience anchoring wandering thoughts',
     category: SoundscapeCategory.adhd,
@@ -14,6 +15,7 @@ const List<SoundscapeItem> adhdSoundscapes = [
   ),
   SoundscapeItem(
     id: 'adhd_balance',
+    artworkAsset: 'assets/images/audio_covers/adhd_balance.webp',
     title: 'Balance',
     subtitle: 'Even-keeled harmonic flow easing restless attention',
     category: SoundscapeCategory.adhd,
@@ -22,6 +24,7 @@ const List<SoundscapeItem> adhdSoundscapes = [
   ),
   SoundscapeItem(
     id: 'adhd_library_hush',
+    artworkAsset: 'assets/images/audio_covers/adhd_library_hush.webp',
     title: 'Library Hush',
     subtitle: 'Soft acoustic cocoon masking external distractions',
     category: SoundscapeCategory.adhd,
@@ -30,6 +33,7 @@ const List<SoundscapeItem> adhdSoundscapes = [
   ),
   SoundscapeItem(
     id: 'adhd_chill_cold',
+    artworkAsset: 'assets/images/audio_covers/adhd_chill_cold.webp',
     title: 'Chill Cold',
     subtitle: 'Crisp rhythmic pulse supporting sustained focus',
     category: SoundscapeCategory.adhd,
@@ -38,6 +42,7 @@ const List<SoundscapeItem> adhdSoundscapes = [
   ),
   SoundscapeItem(
     id: 'adhd_rain_window_notes',
+    artworkAsset: 'assets/images/audio_covers/adhd_rain_window_notes.webp',
     title: 'Rain Window Notes',
     subtitle: 'Gentle rain and soft notes for sensory regulation',
     category: SoundscapeCategory.adhd,
@@ -46,6 +51,7 @@ const List<SoundscapeItem> adhdSoundscapes = [
   ),
   SoundscapeItem(
     id: 'adhd_still_desk',
+    artworkAsset: 'assets/images/audio_covers/adhd_still_desk.webp',
     title: 'Still Desk',
     subtitle: 'Grounded minimal cadence keeping tasks on track',
     category: SoundscapeCategory.adhd,

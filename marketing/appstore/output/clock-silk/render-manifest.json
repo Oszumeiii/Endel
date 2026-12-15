@@ -1,0 +1,25 @@
+{
+  "app": "RESONA",
+  "locale": "en",
+  "size": [
+    1320,
+    2868
+  ],
+  "files": [
+    {
+      "filename": "01-main-clock-silk.png",
+      "capture": "main-clock-silk.png",
+      "captureSha256": "27d986d1fc661ddeecdb4ee9772e2c2ee78cf5eb34e394a5028d2c96eea189a3",
+      "headline": "Find calm. Feel the flow.",
+      "bad": [],
+      "natural": [
+        1206,
+        2622
+      ],
+      "rendered": [
+        278,
+        604
+      ]
+    }
+  ]
+}

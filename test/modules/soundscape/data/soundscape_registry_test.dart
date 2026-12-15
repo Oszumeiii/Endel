@@ -5,6 +5,35 @@ import 'package:rvc_mobile_application/modules/soundscape/data/soundscape_regist
 import 'package:rvc_mobile_application/modules/soundscape/domain/enums/soundscape_category.dart';
 
 void main() {
+  test(
+    'every audio has its own bundled cover, including reused Pomodoro audio',
+    () {
+      final coversByAudio = <String, String>{};
+      final audioByCover = <String, String>{};
+      for (final item in SoundscapeRegistry.allSoundscapes) {
+        final cover = item.artworkAsset;
+        expect(cover, isNotNull, reason: 'Missing cover for ${item.id}');
+        expect(
+          File(cover!).existsSync(),
+          isTrue,
+          reason: 'Missing cover: $cover',
+        );
+        expect(
+          coversByAudio.putIfAbsent(item.audioPath, () => cover),
+          cover,
+          reason: 'The same audio should keep its cover across categories',
+        );
+        expect(
+          audioByCover.putIfAbsent(cover, () => item.audioPath),
+          item.audioPath,
+          reason: 'Different audio files should have different covers',
+        );
+        expect(item.copyWith(title: 'Renamed').artworkAsset, cover);
+      }
+      expect(coversByAudio, hasLength(30));
+    },
+  );
+
   test('every registered soundscape exists on disk and uses mp3 or m4a', () {
     final all = SoundscapeRegistry.allSoundscapes;
     final ids = <String>{};

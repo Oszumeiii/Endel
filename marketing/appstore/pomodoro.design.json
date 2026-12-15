@@ -1,0 +1,37 @@
+{
+  "app": "RESONA",
+  "locale": "en",
+  "width": 1320,
+  "height": 2868,
+  "logicalSize": [
+    440,
+    956
+  ],
+  "output": "output/pomodoro",
+  "slides": [
+    {
+      "id": "01-pomodoro-focus",
+      "eyebrow": "POMODORO",
+      "headline": [
+        "Deep focus.",
+        "Gentle breaks."
+      ],
+      "description": "Make room for work. And for yourself.",
+      "capture": "pomodoro.png",
+      "layout": "focus",
+      "note": "YOUR TIME. YOUR RHYTHM."
+    },
+    {
+      "id": "02-pomodoro-rhythms",
+      "eyebrow": "FIND YOUR RHYTHM",
+      "headline": [
+        "Your focus.",
+        "Your own pace."
+      ],
+      "description": "Six rhythms. One that feels like you.",
+      "capture": "pomodoro-modes.png",
+      "layout": "rhythms",
+      "note": "CLASSIC \u00b7 DEEP FOCUS \u00b7 FLOWTIME & MORE"
+    }
+  ]
+}

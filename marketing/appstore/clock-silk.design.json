@@ -1,0 +1,21 @@
+{
+  "app": "RESONA",
+  "locale": "en",
+  "width": 1320,
+  "height": 2868,
+  "output": "output/clock-silk",
+  "slides": [
+    {
+      "id": "01-main-clock-silk",
+      "eyebrow": "YOUR DAILY RESET",
+      "headline": [
+        "Find calm.",
+        "Feel the flow."
+      ],
+      "description": "Immersive sound. A moment of your own.",
+      "capture": "main-clock-silk.png",
+      "layout": "clock-silk",
+      "note": "CLOCK MODE \u00b7 SILK VISUAL"
+    }
+  ]
+}

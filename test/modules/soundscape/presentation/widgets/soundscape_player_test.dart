@@ -152,7 +152,7 @@ void main() {
     });
   }
 
-  test('every registered track has distinct artwork', () async {
+  test('every registered track has a distinct fallback icon', () async {
     audio = PlayerTestAudio();
     cubit = _playerCubit(audio);
     final tracks = SoundscapeRegistry.allSoundscapes;
